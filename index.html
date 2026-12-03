@@ -254,6 +254,7 @@
   .shot:hover .frame{transform:translateY(-3px);box-shadow:0 20px 44px rgba(39,32,20,.13)}
   .shot img{width:100%;height:auto;object-fit:contain;background:#fff}
   .shot.poster img{aspect-ratio:9/16;object-fit:cover}
+  .shot.cover img{aspect-ratio:4/3;object-fit:cover}
   .shot figcaption{font-size:11px;color:var(--muted);line-height:1.6;padding:9px 2px 0;display:flex;gap:6px}
   .shot figcaption b{color:var(--ink-2);font-weight:600}
   .zoom-hint{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(23,22,19,.62);color:#fff;
@@ -261,6 +262,31 @@
   .shot:hover .zoom-hint{opacity:1}
   .shot .device{border-radius:26px;padding:7px;background:#141414;border:0}
   .shot .device img{border-radius:20px}
+
+  /* ---------- video cards ---------- */
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+  .vcard{margin:0;border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.5);
+    display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease}
+  .vcard:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(39,32,20,.12)}
+  .vcard .thumb{position:relative;aspect-ratio:3/4;overflow:hidden;background:#111}
+  .vcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .vcard .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;
+    border:0;background:rgba(255,255,255,.92);color:#171613;font-size:14px;cursor:pointer;display:grid;place-items:center;
+    box-shadow:0 10px 24px rgba(0,0,0,.3);transition:transform .2s ease}
+  .vcard:hover .play{transform:translate(-50%,-50%) scale(1.07)}
+  .vcard .vtag{position:absolute;left:8px;top:8px;font-size:9.5px;letter-spacing:.05em;padding:3px 8px;border-radius:999px;
+    background:rgba(23,22,19,.72);color:#fff;backdrop-filter:blur(2px)}
+  .vcard .vbody{padding:11px 12px 13px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .vcard h4{margin:0;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink)}
+  .vcard p{margin:0;font-size:11px;line-height:1.68;color:var(--muted)}
+  @media (max-width:560px){
+    .vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .vcard .vbody{padding:9px 10px 11px}
+    .vcard h4{font-size:11.5px}
+    .vcard p{font-size:10.2px;line-height:1.6}
+    .vcard .play{width:38px;height:38px;font-size:12px}
+    .vcard .vtag{font-size:8.6px;padding:2px 6px}
+  }
 
   /* ---------- ability / contact ---------- */
   .ability{padding:clamp(54px,7vw,96px) 0;border-top:1px solid var(--line);background:rgba(255,255,255,.28)}
@@ -561,7 +587,7 @@
               <li>靠客服回访快速迭代到 2.2.2 版本</li>
             </ul>
           </div>
-          <div class="skill-line"><span>需求定义</span><span>规则设计</span><span>上架合规</span><span>GEO 搜索优化</span><span>渠道运营</span></div>
+          <div class="skill-line"><span>需求定义</span><span>规则设计</span><span>上架合规</span><span>GEO 搜索优化</span><span>渠道运营</span><span>AI 生图</span><span>数字人视频</span><span>剪映剪辑</span></div>
         </div>
         <div class="reveal">
           <div class="case-links">
@@ -580,6 +606,45 @@
         <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-4.webp" alt="挪啦家人和紧急关键词界面" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>关键词</b> 家人、警报、紧急通知</figcaption></figure>
         <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-3.webp" alt="挪啦工作场景关键词界面" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>关键词</b> 工单、换班、VIP 客户</figcaption></figure>
         <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-6.webp" alt="挪啦全屏弹窗预警" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>预警</b> 全屏弹窗 + 高分贝铃声</figcaption></figure>
+      </div>
+
+      <div class="gallery-head reveal" id="nuola-content">
+        <div><h3>内容与投放</h3><p>视频号「峥嵘阁」5 条 + 抖音 1 条：数字人播报、3D 角色、剧情、合成广告、新版介绍、车内口播。</p></div>
+      </div>
+      <div class="vgrid reveal">
+        <figure class="vcard" data-video="digital">
+          <div class="thumb"><img src="assets/sph-3.webp" alt="挪啦数字人新闻播报视频封面" width="720" height="960" loading="lazy" decoding="async"><span class="vtag">AI 数字人</span><button class="play" type="button" aria-label="播放数字人新闻播报视频">▶</button></div>
+          <div class="vbody"><h4>数字人新闻播报</h4><p>西装主播 + 新闻直播间背景，克隆形象代替真人出镜，一条播报改文案就能批量复用。</p></div>
+        </figure>
+        <figure class="vcard" data-video="cg3d">
+          <div class="thumb"><img src="assets/sph-4.webp" alt="挪啦 3D 卡通角色讲解视频封面" width="720" height="960" loading="lazy" decoding="async"><span class="vtag">AI 生成 3D 角色</span><button class="play" type="button" aria-label="播放3D 角色讲功能视频">▶</button></div>
+          <div class="vbody"><h4>3D 角色讲功能</h4><p>3D 卡通角色 + 手机演示，把「全屏弹窗、高频振动、高分贝铃声」讲清楚。</p></div>
+        </figure>
+        <figure class="vcard" data-video="story">
+          <div class="thumb"><img src="assets/sph-1.webp" alt="挪啦泰国车主剧情视频封面" width="720" height="960" loading="lazy" decoding="async"><span class="vtag">剧情 · 真人口播</span><button class="play" type="button" aria-label="播放泰国车主剧情视频">▶</button></div>
+          <div class="vbody"><h4>泰国车主剧情</h4><p>真人剧情开头抛痛点：一年损失 4000，再落到「挪啦帮你」。</p></div>
+        </figure>
+        <figure class="vcard" data-video="synth">
+          <div class="thumb"><img src="assets/sph-2.webp" alt="挪啦场景合成广告封面" width="720" height="960" loading="lazy" decoding="async"><span class="vtag">AI 素材合成</span><button class="play" type="button" aria-label="播放场景合成广告视频">▶</button></div>
+          <div class="vbody"><h4>场景合成广告</h4><p>女模特举起整车 + 提示铃，AI 素材合成出停留力强的封面式广告。</p></div>
+        </figure>
+        <figure class="vcard" data-video="update">
+          <div class="thumb"><img src="assets/sph-5.webp" alt="挪啦新版上线介绍视频封面" width="720" height="960" loading="lazy" decoding="async"><span class="vtag">功能讲解</span><button class="play" type="button" aria-label="播放新版上线介绍视频">▶</button></div>
+          <div class="vbody"><h4>新版上线介绍</h4><p>自定义关键词 + 手机录屏，讲「怕错过什么就盯什么」。</p></div>
+        </figure>
+        <figure class="vcard" data-video="douyin">
+          <div class="thumb"><img src="assets/douyin.webp" alt="挪啦抖音车主口播视频封面" width="720" height="960" loading="lazy" decoding="async"><span class="vtag">AI 数字人 · 情景对话</span><button class="play" type="button" aria-label="播放数字人情景对话视频">▶</button></div>
+          <div class="vbody"><h4>数字人情景对话</h4><p>数字人演一段车内情景对话，讲「吃过亏才懂」的痛点，抖音同步发布。</p></div>
+        </figure>
+      </div>
+
+      <div class="gallery-head reveal">
+        <div><h3>AI 生成的封面</h3><p>同一痛点做多版测试：罚单、豪车反差、系列化封面。</p></div>
+      </div>
+      <div class="gallery reveal" data-gallery>
+        <figure class="shot cover"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/cover-fine.webp" alt="AI 生成的违停罚单痛点封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>痛点</b> 罚单贴满车窗，一眼看懂焦虑</figcaption></figure>
+        <figure class="shot cover"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/cover-lux.webp" alt="AI 生成的豪车场景反差封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>反差</b> 百万豪车配罚单，制造反差点击</figcaption></figure>
+        <figure class="shot cover"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/cover-zhihu.webp" alt="AI 生成的知乎平台封面图" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>移植</b> 同类「事后追悔」痛点，换到充电宝场景</figcaption></figure>
       </div>
     </div>
   </article>
@@ -858,6 +923,27 @@
     });
     $$('#menuOverlay a').forEach(function(a){ a.addEventListener('click', closeOverlays); });
   }
+
+  /* video cards：填入视频号 / 抖音链接即可生效 */
+  var NUOLA_VIDEOS = {
+    digital: "https://weixin.qq.com/sph/AJjHgi7G1Q",   /* 数字人新闻播报 */
+    cg3d:    "https://weixin.qq.com/sph/A1DQh5s9st",   /* 3D 角色讲功能 */
+    story:   "https://weixin.qq.com/sph/ANZq8uUFvV",   /* 泰国车主剧情 */
+    synth:   "https://weixin.qq.com/sph/AM73fDUsv8",   /* 场景合成广告 */
+    update:  "https://weixin.qq.com/sph/ANVNulNdMx",   /* 新版上线 */
+    douyin:  "https://v.douyin.com/ipWUwszdSbA/"      /* 抖音·数字人情景对话 */
+  };
+  $$('[data-video]').forEach(function(card){
+    var key = card.getAttribute('data-video');
+    card.querySelectorAll('.play').forEach(function(b){
+      b.addEventListener('click', function(e){
+        e.preventDefault();
+        var u = NUOLA_VIDEOS[key];
+        if(!u){ toast('这个视频的播放链接还没填，回头补上'); return; }
+        window.open(u, '_blank', 'noopener');
+      });
+    });
+  });
 
   /* gallery scroll buttons */
   $$('[data-scroll]').forEach(function(btn){
