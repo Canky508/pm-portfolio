@@ -255,6 +255,39 @@
   .shot img{width:100%;height:auto;object-fit:contain;background:#fff}
   .shot.poster img{aspect-ratio:9/16;object-fit:cover}
   .shot.cover img{aspect-ratio:4/3;object-fit:cover}
+  /* ---------- GEO block ---------- */
+  /* ---------- carousel ---------- */
+  .carousel{position:relative;margin-top:16px}
+  .cview{overflow:hidden;border-radius:20px;border:1px solid var(--line-soft);box-shadow:0 12px 34px rgba(39,32,20,.09);background:#fff}
+  .ctrack{display:flex;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+  .cslide{flex:0 0 100%;margin:0;position:relative;cursor:zoom-in}
+  .cslide .frame{position:static;border:0;border-radius:0;box-shadow:none;background:#fff}
+  .cslide .zoom-hint{display:none}
+  .cslide img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+  figure.cslide figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:56px 16px 14px;color:#fff;
+    font-size:11.5px;line-height:1.6;text-shadow:0 1px 3px rgba(0,0,0,.5);
+    background:linear-gradient(to top,rgba(0,0,0,.80),rgba(0,0,0,.42) 45%,rgba(0,0,0,0))}
+  figure.cslide figcaption b{color:#fff;font-weight:600}
+  .cnav{position:absolute;top:calc(50% - 18px);width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.9);color:#171613;display:grid;place-items:center;font-size:15px;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .2s ease,background .2s ease;z-index:2}
+  .cnav:hover{background:#fff;transform:scale(1.05)}
+  .cnav.prev{left:12px}.cnav.next{right:12px}
+  .cdots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+  .cdots button{width:6px;height:6px;padding:0;border:0;border-radius:999px;background:var(--line);cursor:pointer;transition:all .25s ease}
+  .cdots button.on{width:20px;background:var(--ink)}
+  @media (min-width:900px){ .cslide{flex:0 0 50%} }
+  .gsec{margin-top:clamp(34px,5vw,52px);border-top:1px solid var(--line);padding-top:clamp(24px,3vw,34px)}
+  .gsec-head h3{font-family:var(--serif);font-size:clamp(18px,2.2vw,24px);margin:0;letter-spacing:-.01em}
+  .gsec-head p{margin:6px 0 0;font-size:11.5px;color:var(--muted);max-width:600px;line-height:1.85}
+  .gsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line-soft);
+    border:1px solid var(--line-soft);border-radius:14px;margin-top:16px;overflow:hidden}
+  .gsteps>div{background:rgba(255,255,255,.55);padding:14px 16px}
+  .gsteps span{display:block;font-family:var(--serif);font-size:11px;color:var(--muted);letter-spacing:.12em}
+  .gsteps b{display:block;font-size:12.5px;margin:6px 0 5px;color:var(--ink)}
+  .gsteps p{margin:0;font-size:11px;line-height:1.7;color:var(--muted)}
+  .gkpis{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .gkpis span{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted);background:rgba(255,255,255,.45)}
   .shot figcaption{font-size:11px;color:var(--muted);line-height:1.6;padding:9px 2px 0;display:flex;gap:6px}
   .shot figcaption b{color:var(--ink-2);font-weight:600}
   .zoom-hint{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(23,22,19,.62);color:#fff;
@@ -444,7 +477,7 @@
         <div class="hero-copy reveal">
           <p class="eyebrow">PRODUCT PORTFOLIO · 2026</p>
           <h1>把需求，<br>做成<span class="hl">能上线</span>的产品。</h1>
-          <p class="lede">我是谭倩琪，产品经理 / AI 产品经理<br>南京大学企业管理硕士在读。不太会画饼，比较擅长把东西做出来。</p>
+          <p class="lede">我是谭倩琪，产品经理 / AI 产品经理<br>南京大学企业管理硕士在读。想做一个既懂产品、也懂市场与增长的通用型产品人。</p>
           <div class="hero-stats">
             <div><b>4</b><span>个从 0 到 1 的产品</span></div>
             <div><b>2,700+</b><span>累计用户</span></div>
@@ -587,7 +620,7 @@
               <li>靠客服回访快速迭代到 2.2.2 版本</li>
             </ul>
           </div>
-          <div class="skill-line"><span>需求定义</span><span>规则设计</span><span>上架合规</span><span>GEO 搜索优化</span><span>渠道运营</span><span>AI 生图</span><span>数字人视频</span><span>剪映剪辑</span></div>
+          <div class="skill-line"><span>需求定义</span><span>规则设计</span><span>上架合规</span><span>GEO · AI 搜索优化</span><span>AI 引用监测</span><span>渠道运营</span><span>AI 生图</span><span>数字人视频</span><span>剪映剪辑</span></div>
         </div>
         <div class="reveal">
           <div class="case-links">
@@ -639,12 +672,32 @@
       </div>
 
       <div class="gallery-head reveal">
-        <div><h3>AI 生成的封面</h3><p>同一痛点做多版测试：罚单、豪车反差、系列化封面。</p></div>
+        <div><h3>封面：一张图解决四件事</h3><p>痛点、文案、信息、人群，同一产品做多套封面做测试。</p></div>
       </div>
-      <div class="gallery reveal" data-gallery>
-        <figure class="shot cover"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/cover-fine.webp" alt="AI 生成的违停罚单痛点封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>痛点</b> 罚单贴满车窗，一眼看懂焦虑</figcaption></figure>
-        <figure class="shot cover"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/cover-lux.webp" alt="AI 生成的豪车场景反差封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>反差</b> 百万豪车配罚单，制造反差点击</figcaption></figure>
-        <figure class="shot cover"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/cover-zhihu.webp" alt="AI 生成的知乎平台封面图" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>移植</b> 同类「事后追悔」痛点，换到充电宝场景</figcaption></figure>
+      <div class="carousel reveal" data-gallery data-carousel>
+        <div class="cview"><div class="ctrack">
+          <figure class="shot cslide"><div class="frame"><img src="assets/cover-fine.webp" alt="AI 生成的违停罚单痛点封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>痛点</b> 罚单贴满车窗，一眼看懂焦虑</figcaption></figure>
+          <figure class="shot cslide"><div class="frame"><img src="assets/cover-ticket.webp" alt="违停等于罚款的信息型封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>文案</b> 违停＝罚款，把损失写成等式</figcaption></figure>
+          <figure class="shot cslide"><div class="frame"><img src="assets/cover-save.webp" alt="3D 插画风格用车省钱封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>信息</b> 3D 插画＋价格数字，讲省钱</figcaption></figure>
+          <figure class="shot cslide"><div class="frame"><img src="assets/cover-gd.webp" alt="广东司机人群封面" width="800" height="600" loading="lazy" decoding="async"></div><figcaption><b>人群</b> 按地域细分人群，换场景不换卖点</figcaption></figure>
+        </div></div>
+        <button class="cnav prev" type="button" aria-label="上一张">←</button>
+        <button class="cnav next" type="button" aria-label="下一张">→</button>
+        <div class="cdots" role="tablist" aria-label="封面切换"></div>
+      </div>
+
+      <div class="gsec reveal">
+        <div class="gsec-head">
+          <h3>GEO：让 AI 搜得到、也说对</h3>
+          <p>除应用商店外，挪啦约一半新用户来自 AI 助手的推荐回答。做法是把产品做成「AI 可引用的答案源」，再持续监测引用情况。</p>
+        </div>
+        <div class="gsteps">
+          <div><span>01</span><b>实体归一</b><p>统一品牌名、产品定位与场景表述，让「挪啦 / 重要短信提醒」在模型里指向同一个实体，避免同义混指。</p></div>
+          <div><span>02</span><b>问答对覆盖</b><p>按真实问句写 Q&amp;A：违停短信怎么第一时间知道、工单短信被淹没怎么办、重要短信总被划走怎么设。</p></div>
+          <div><span>03</span><b>结构化片段</b><p>用步骤、清单、对比表组织内容，让模型能整段抽取成引用，而不是断章取义。</p></div>
+          <div><span>04</span><b>多引擎监测</b><p>在豆包、元宝、Kimi、DeepSeek、夸克跑同一批长尾问句，记录被提及、引用位次与口径偏差。</p></div>
+        </div>
+        <div class="gkpis"><span>被提及率</span><span>引用位次</span><span>口径一致性</span><span>长尾问句覆盖</span><span>竞品占位</span><span>幻觉纠偏</span></div>
       </div>
     </div>
   </article>
@@ -923,6 +976,54 @@
     });
     $$('#menuOverlay a').forEach(function(a){ a.addEventListener('click', closeOverlays); });
   }
+
+  /* 轮播 */
+  $$('[data-carousel]').forEach(function(car){
+    var track = car.querySelector('.ctrack');
+    var slides = [].slice.call(track.children);
+    var dots = car.querySelector('.cdots');
+    var prev = car.querySelector('.cnav.prev');
+    var next = car.querySelector('.cnav.next');
+    var idx = 0, timer = null;
+
+    function per(){ return window.innerWidth >= 900 ? 2 : 1; }
+    function pages(){ return Math.max(1, slides.length - per() + 1); }
+
+    function build(){
+      dots.innerHTML = '';
+      for(var i=0;i<pages();i++){
+        var b=document.createElement('button');
+        b.type='button'; b.setAttribute('aria-label','第 '+(i+1)+' 张');
+        (function(n){ b.addEventListener('click', function(){ go(n); }); })(i);
+        dots.appendChild(b);
+      }
+    }
+    function render(){
+      if(idx > pages()-1) idx = pages()-1;
+      if(idx < 0) idx = 0;
+      track.style.transform = 'translateX(' + (-idx * (100/per())) + '%)';
+      [].slice.call(dots.children).forEach(function(b,i){ b.className = (i===idx) ? 'on' : ''; });
+      var many = pages() > 1;
+      prev.style.display = next.style.display = many ? 'grid' : 'none';
+      dots.style.display = many ? 'flex' : 'none';
+    }
+    function go(n){
+      idx = n;
+      if(idx < 0) idx = pages()-1;
+      if(idx > pages()-1) idx = 0;
+      render(); restart();
+    }
+    function restart(){ clearInterval(timer); timer = setInterval(function(){ idx=(idx+1)%pages(); render(); }, 4800); }
+
+    prev.addEventListener('click', function(e){ e.stopPropagation(); go(idx-1); });
+    next.addEventListener('click', function(e){ e.stopPropagation(); go(idx+1); });
+    car.addEventListener('mouseenter', function(){ clearInterval(timer); });
+    car.addEventListener('mouseleave', restart);
+    window.addEventListener('resize', function(){ build(); render(); });
+
+    build(); render();
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) restart();
+  });
 
   /* video cards：填入视频号 / 抖音链接即可生效 */
   var NUOLA_VIDEOS = {
