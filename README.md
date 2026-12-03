@@ -5,7 +5,7 @@
 1. 哒乐星 StarFun（校园社交 · 蒲公英内测）
 2. 挪啦（重要短信提醒 · Android 已上架）
 3. 漫画学雅思 / 芽芽英语（微信小程序 · 可交互原型）
-4. 金灵酒鬼（AI 调酒 Web MVP · 48h 黑客松）
+4. 金灵酒鬼（AI 调酒 Web MVP · 48h 黑客松 · 在线预览）
 
 ## 本地预览
 
@@ -24,15 +24,18 @@ npx serve .
 - `index.html`：作品集主页面（内联 CSS / JS，零依赖）
 - `demo/yaya/`：漫画学雅思可交互原型（来自漫画学雅思项目的交互原型）
 - `demo/starfun/`：哒乐星交互原型（来自 `starfun-app` 的 `docs/design/forest/prototype`，已去掉右侧说明面板，只保留主题切换与操作按钮）
+- `demo/jinling/`：金灵酒鬼在线预览（可交互完整流程，示例数据，不调用真实 AI）
 - `assets/`：截图、图标与二维码
 - `assets/qr-site.svg` / `qr-site.png`：指向线上地址的二维码
 - `assets/og.png`：分享封面图
 
-## 相关在线 Demo
+## 相关 Demo
 
 - 哒乐星交互原型：`/demo/starfun/index.html`
 - 漫画学雅思 H5 原型：`/demo/yaya/index.html`
-- 金灵酒鬼在线试玩：<https://canky508.github.io/LIngruiz1hejiu/>
+- 金灵酒鬼在线预览：`/demo/jinling/index.html`（示例数据，不调用真实 AI）
+
+> 金灵酒鬼在作品集中以「在线预览」形式展示，使用示例数据，不调用真实 AI。
 
 ## 部署
 
@@ -47,6 +50,8 @@ git push
 ```
 
 GitHub Pages 会自动更新（分支 `master`，根目录）。
+
+> 说明：GitHub Free 的 Pages 只支持公开仓库，仓库设为私有后公开页面会失效。因此作品集使用本地静态的「在线预览」展示金灵酒鬼效果，不依赖单独部署的 API 服务。
 
 ## 二维码
 

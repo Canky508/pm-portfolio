@@ -9,7 +9,7 @@
 <title>谭倩琪 · 产品作品集 2026</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="谭倩琪 · 产品作品集 2026">
-<meta property="og:description" content="哒乐星、挪啦、漫画学雅思、金灵酒鬼：4 个产品、2,600+ 用户、10% 付费转化、48h MVP。">
+<meta property="og:description" content="哒乐星、挪啦、漫画学雅思、金灵酒鬼：4 个产品、2,700+ 用户、付费转化 8.6%、48h MVP。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://canky508.github.io/pm-portfolio/assets/og.png">
 <style>
@@ -137,6 +137,7 @@
 
 
   .hero-stats{display:flex;flex-wrap:wrap;gap:22px 36px;margin-top:30px}
+  @media(max-width:560px){.hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 22px}}
   .hero-stats b{display:block;font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);line-height:1.05;letter-spacing:-.02em}
   .hero-stats span{display:block;font-size:10.5px;color:var(--muted);margin-top:5px;letter-spacing:.02em}
   .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -405,7 +406,7 @@
       <a class="btn small" href="mailto:TQQ14706849844@163.com">联系我 <span class="arw">↗</span></a>
     </div>
     <div class="menu-wrap">
-      <button class="icon-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="打开导航">☰</button>
+      <button class="icon-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menuOverlay" aria-label="打开导航">☰</button>
     </div>
   </div>
 </header>
@@ -420,8 +421,8 @@
           <p class="lede">我是谭倩琪，产品经理 / AI 产品经理<br>南京大学企业管理硕士在读。不太会画饼，比较擅长把东西做出来。</p>
           <div class="hero-stats">
             <div><b>4</b><span>个从 0 到 1 的产品</span></div>
-            <div><b>2,600+</b><span>累计用户</span></div>
-            <div><b>10%</b><span>付费转化率</span></div>
+            <div><b>2,700+</b><span>累计用户</span></div>
+            <div><b>8.6%</b><span>付费转化率</span></div>
             <div><b>48h</b><span>最快 MVP</span></div>
           </div>
           <div class="hero-actions">
@@ -442,10 +443,10 @@
 
       <nav class="index-strip" aria-label="产品索引">
         <ol>
-          <li><a href="#starfun" style="--accent:var(--starfun)"><span class="no">01 / SOCIAL</span><span class="nm">哒乐星 StarFun <span>↘</span></span><span class="tg">4 个主 Tab · 9 项真机验收</span><span class="st">内测可下载</span></a></li>
-          <li><a href="#nuola" style="--accent:var(--nuola)"><span class="no">02 / TOOL</span><span class="nm">挪啦 <span>↘</span></span><span class="tg">2,600+ 用户 · 10% 付费转化</span><span class="st">安卓已上架</span></a></li>
-          <li><a href="#yaya" style="--accent:var(--yaya)"><span class="no">03 / LEARNING</span><span class="nm">漫画学雅思 <span>↘</span></span><span class="tg">7 个页面 · 49 个单测</span><span class="st">H5 原型</span></a></li>
-          <li><a href="#jinling" style="--accent:var(--jl)"><span class="no">04 / AI</span><span class="nm">金灵酒鬼 <span>↘</span></span><span class="tg">48h · 4 段流程</span><span class="st">在线试玩</span></a></li>
+          <li><a href="#starfun" style="--accent:var(--starfun)"><span class="no">01 / SOCIAL</span><span class="nm">哒乐星 StarFun <span>↘</span></span><span class="tg">找搭子 + 组织活动</span><span class="st">内测可下载</span></a></li>
+          <li><a href="#nuola" style="--accent:var(--nuola)"><span class="no">02 / TOOL</span><span class="nm">挪啦 <span>↘</span></span><span class="tg">2,794 注册 · 8.6% 付费转化</span><span class="st">安卓已上架</span></a></li>
+          <li><a href="#yaya" style="--accent:var(--yaya)"><span class="no">03 / LEARNING</span><span class="nm">漫画学雅思 <span>↘</span></span><span class="tg">漫画 + 真题表达</span><span class="st">H5 原型</span></a></li>
+          <li><a href="#jinling" style="--accent:var(--jl)"><span class="no">04 / AI</span><span class="nm">金灵酒鬼 <span>↘</span></span><span class="tg">48h · 4 段流程</span><span class="st">在线预览</span></a></li>
         </ol>
       </nav>
     </div>
@@ -460,12 +461,12 @@
       <div class="matrix reveal" role="table" aria-label="能力与证据">
         <div class="matrix-row head" role="row"><span>能力</span><span>对应产出</span><span>量化结果</span></div>
         <div class="matrix-row" role="row" style="--c:var(--starfun)"><b><i></i>用户研究</b><span>哒乐星校园搭子调研、漫画学雅思考生定位</span><span class="ev">4 个产品均从具体用户场景切入</span></div>
-        <div class="matrix-row" role="row" style="--c:var(--yaya)"><b><i></i>产品规划</b><span>MVP 范围、版本拆解、需求文档</span><span class="ev">12 条 ADR</span></div>
-        <div class="matrix-row" role="row" style="--c:var(--starfun)"><b><i></i>交互原型</b><span>App / 小程序 / Web 原型</span><span class="ev">7 页小程序 · 4 Tab App</span></div>
-        <div class="matrix-row" role="row" style="--c:var(--jl)"><b><i></i>AI 应用</b><span>人格设定、提示词、失败降级</span><span class="ev">48h 完成 AI MVP</span></div>
-        <div class="matrix-row" role="row" style="--c:var(--nuola)"><b><i></i>上线与运营</b><span>安卓上架、软著 / 备案、推广与转化</span><span class="ev">2,600+ 用户 · 10% 付费 · 9 项真机验收</span></div>
+        <div class="matrix-row" role="row" style="--c:var(--yaya)"><b><i></i>产品规划</b><span>MVP 范围、版本拆解、需求文档</span><span class="ev">PRD · spec · 版本拆解</span></div>
+        <div class="matrix-row" role="row" style="--c:var(--starfun)"><b><i></i>交互原型</b><span>App / 小程序 / Web 原型</span><span class="ev">App / 小程序 / Web 均可点开</span></div>
+        <div class="matrix-row" role="row" style="--c:var(--jl)"><b><i></i>AI 应用</b><span>人格设定、提示词、超时降级</span><span class="ev">48h 完成 AI MVP · 10s 兜底</span></div>
+        <div class="matrix-row" role="row" style="--c:var(--nuola)"><b><i></i>上线与运营</b><span>安卓上架、软著 / 备案、推广与转化</span><span class="ev">2,794 注册 · 8.6% 付费</span></div>
       </div>
-      <div class="tools reveal"><span>HTML / CSS</span><span>微信开发者工具</span><span>React Native</span><span>AI 编程</span><span>数据分析</span></div>
+      <div class="tools reveal"><span>HTML / CSS</span><span>React Native</span><span>微信开发者工具</span><span>Claude / Codex</span><span>ComfyUI</span><span>n8n</span><span>Prompt / Agent</span><span>SPSS / Excel</span><span>SQL 基础</span></div>
     </div>
   </section>
 
@@ -480,7 +481,7 @@
           <div class="status" style="margin-top:16px">蒲公英内测 · 可直接下载</div>
         </div>
         <div class="case-meta reveal">
-          <div><small>身份</small><b>项目发起人 / 产品负责人</b></div>
+          <div><small>身份</small><b>产品负责人 / 全栈开发</b></div>
           <div><small>时间</small><b>2026.05 — 至今</b></div>
           <div><small>团队</small><b>产品 / 设计 / 开发协作</b></div>
           <div><small>关键词</small><b>LBS · 社区 · 信任机制</b></div>
@@ -488,18 +489,18 @@
       </header>
       <div class="case-metrics reveal"><div class="metric-grid">
             <div class="metric"><b>4</b><span>主 Tab + 发布</span></div>
+            <div class="metric"><b>2</b><span>核心场景</span></div>
             <div class="metric"><b>4</b><span>核心模块</span></div>
-            <div class="metric"><b>9</b><span>项真机验收</span></div>
           </div>
           </div>
       <div class="case-body">
         <div class="case-text reveal">
           <div class="block"><h3>我做了什么</h3>
             <ul class="do-list">
-              <li>把「找搭子 + 组活动」拆成双场景，做了 4 个主 Tab + 发布入口</li>
-              <li>把账号、认证、群聊、举报 4 个模块从 0 拧到能用</li>
-              <li>实名 / 学校认证 + 信用机制，让陌生人组局不只靠运气</li>
-              <li>推进 Android 内测、官网、备案 / 软著，真机验收也磨了多轮</li>
+              <li>针对校园「找搭子难 + 活动少」，把找搭子和组织活动合成双场景</li>
+              <li>主导市场调研、PRD / 技术 spec、交互原型与上线推进</li>
+              <li>用 React Native + TypeScript + JavaScript 搭云端数据库，把功能整体跑通</li>
+              <li>推进安卓蒲公英内测、完成软著申请，继续做小程序 / 苹果端</li>
             </ul>
           </div>
           <div class="skill-line"><span>需求分析</span><span>信息架构</span><span>交互原型</span><span>合规与上线</span></div>
@@ -517,11 +518,11 @@
         <div class="gallery-nav"><button class="icon-btn" type="button" data-scroll="-1" aria-label="向左看">←</button><button class="icon-btn" type="button" data-scroll="1" aria-label="向右看">→</button></div>
       </div>
       <div class="gallery reveal" data-gallery>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-map.webp" alt="哒乐星地图找搭子界面" width="780" height="1600" loading="lazy"></div><figcaption><b>地图</b> 附近的人与活动，一眼可见</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-square.webp" alt="哒乐星校园活动界面" width="780" height="1600" loading="lazy"></div><figcaption><b>广场</b> 校园活动与动态，按时间筛选</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-messages.webp" alt="哒乐星消息界面" width="780" height="1600" loading="lazy"></div><figcaption><b>消息</b> 待处理、报名进展与会话</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-profile.webp" alt="哒乐星个人主页界面" width="780" height="1600" loading="lazy"></div><figcaption><b>我的</b> 认证、兴趣与内容记录</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-filter.webp" alt="哒乐星筛选搭子界面" width="780" height="1600" loading="lazy"></div><figcaption><b>筛选</b> 按时间、距离、兴趣找搭子</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-map.webp" alt="哒乐星地图找搭子界面" width="780" height="1600" loading="lazy" decoding="async"></div><figcaption><b>地图</b> 附近的人与活动，一眼可见</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-square.webp" alt="哒乐星校园活动界面" width="780" height="1600" loading="lazy" decoding="async"></div><figcaption><b>广场</b> 校园活动与动态，按时间筛选</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-messages.webp" alt="哒乐星消息界面" width="780" height="1600" loading="lazy" decoding="async"></div><figcaption><b>消息</b> 待处理、报名进展与会话</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-profile.webp" alt="哒乐星个人主页界面" width="780" height="1600" loading="lazy" decoding="async"></div><figcaption><b>我的</b> 认证、兴趣与内容记录</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/starfun-filter.webp" alt="哒乐星筛选搭子界面" width="780" height="1600" loading="lazy" decoding="async"></div><figcaption><b>筛选</b> 按时间、距离、兴趣找搭子</figcaption></figure>
       </div>
     </div>
   </article>
@@ -534,37 +535,39 @@
           <div class="case-kicker"><span class="case-no">02</span><span class="case-cat">UTILITY · ANDROID</span></div>
           <h2>挪啦</h2>
           <p class="case-tagline">重要短信，别再被划走。<b>已上架、有人付费。</b></p>
-          <div class="status" style="margin-top:16px">Android 已上架 · 2,600+ 用户</div>
+          <div class="status" style="margin-top:16px">Android 已上架 · 2,794 注册</div>
         </div>
         <div class="case-meta reveal">
-          <div><small>身份</small><b>联合发起人 / 产品</b></div>
+          <div><small>身份</small><b>联合发起人 / 产品与运营</b></div>
           <div><small>上架</small><b>2026.02</b></div>
           <div><small>关键词</small><b>工具 · 通知 · 上架</b></div>
           <div><small>渠道</small><b>多安卓商店</b></div>
         </div>
       </header>
       <div class="case-metrics reveal"><div class="metric-grid">
-            <div class="metric"><b>2,600+</b><span>累计用户</span></div>
-            <div class="metric"><b>10%</b><span>付费转化率</span></div>
-            <div class="metric"><b>6+</b><span>关键词场景模板</span></div>
+            <div class="metric"><b>2,794</b><span>累计注册</span></div>
+            <div class="metric"><b>239</b><span>付费用户</span></div>
+            <div class="metric"><b>8.6%</b><span>付费转化率</span></div>
           </div>
           </div>
       <div class="case-body">
         <div class="case-text reveal">
           <div class="block"><h3>我做了什么</h3>
             <ul class="do-list">
-              <li>把「关键词 + 号码」做成双触发，覆盖 6+ 场景</li>
-              <li>全屏弹窗 + 铃声 / 震动 + 提醒记录，专治「看了一眼就划走」</li>
-              <li>权限引导做到位，减少「装了但没开」的电子摆设</li>
-              <li>软著 / 隐私 / 上架材料 + 多渠道推广，一条龙</li>
+              <li>用「关键词 + 手机号码」绑定提醒，覆盖生意、面试、医保等场景</li>
+              <li>全屏弹窗 + 高频震动 + 高分贝铃声，专治「看了一眼就划走」</li>
+              <li>独自负责软著申请、合规备案与隐私政策，多渠道上架</li>
+              <li>用 GEO 搜索优化提升 AI 引用概率，约一半客户来自 AI 推荐</li>
+              <li>靠客服回访快速迭代到 2.2.2，复购 34.3%、ARPPU ¥30.8（客单价 ¥18.78）</li>
             </ul>
           </div>
-          <div class="skill-line"><span>需求定义</span><span>规则设计</span><span>上架合规</span><span>渠道运营</span></div>
+          <div class="skill-line"><span>需求定义</span><span>规则设计</span><span>上架合规</span><span>GEO 搜索优化</span><span>渠道运营</span></div>
         </div>
         <div class="reveal">
           <div class="case-links">
             <a class="btn small" href="https://m.malink.cn/s/Ebyqiu" target="_blank" rel="noopener">安卓下载体验 <span class="arw">↗</span></a>
           </div>
+          <p class="case-note">复购 34.3% · ARPPU ¥30.8 · 客单价 ¥18.78 · 已迭代到 2.2.2 版本</p>
         </div>
       </div>
 <div class="gallery-head reveal" id="nuola-gallery">
@@ -572,11 +575,11 @@
         <div class="gallery-nav"><button class="icon-btn" type="button" data-scroll="-1" aria-label="向左看">←</button><button class="icon-btn" type="button" data-scroll="1" aria-label="向右看">→</button></div>
       </div>
       <div class="gallery reveal" data-gallery>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-2.webp" alt="挪啦监测首页" width="900" height="1600" loading="lazy"></div><figcaption><b>首页</b> 开启监测，持续守护</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-5.webp" alt="挪啦关键词管理界面" width="900" height="1600" loading="lazy"></div><figcaption><b>关键词</b> 生意、面试、医保等重要场景</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-4.webp" alt="挪啦家人和紧急关键词界面" width="900" height="1600" loading="lazy"></div><figcaption><b>关键词</b> 家人、警报、紧急通知</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-3.webp" alt="挪啦工作场景关键词界面" width="900" height="1600" loading="lazy"></div><figcaption><b>关键词</b> 工单、换班、VIP 客户</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-6.webp" alt="挪啦全屏弹窗预警" width="900" height="1600" loading="lazy"></div><figcaption><b>预警</b> 全屏弹窗 + 高分贝铃声</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-2.webp" alt="挪啦监测首页" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>首页</b> 开启监测，持续守护</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-5.webp" alt="挪啦关键词管理界面" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>关键词</b> 生意、面试、医保等重要场景</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-4.webp" alt="挪啦家人和紧急关键词界面" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>关键词</b> 家人、警报、紧急通知</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-3.webp" alt="挪啦工作场景关键词界面" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>关键词</b> 工单、换班、VIP 客户</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/nuola-6.webp" alt="挪啦全屏弹窗预警" width="900" height="1600" loading="lazy" decoding="async"></div><figcaption><b>预警</b> 全屏弹窗 + 高分贝铃声</figcaption></figure>
       </div>
     </div>
   </article>
@@ -589,32 +592,26 @@
           <div class="case-kicker"><span class="case-no">03</span><span class="case-cat">LEARNING · WECHAT MINI PROGRAM</span></div>
           <h2>漫画学雅思 <span style="font-size:.42em;letter-spacing:0;color:var(--muted);font-family:var(--sans);font-weight:500">/ 芽芽英语</span></h2>
           <p class="case-tagline">不先背单词，先读故事。<b>把阅读做成闭环。</b></p>
-          <div class="status" style="margin-top:16px">微信小程序 v0.4 · H5 原型可体验</div>
+          <div class="status" style="margin-top:16px">小程序体验版已完成 · H5 原型可体验</div>
         </div>
         <div class="case-meta reveal">
-          <div><small>身份</small><b>产品负责人 / 独立设计</b></div>
+          <div><small>身份</small><b>产品负责人 / 开发者</b></div>
           <div><small>时间</small><b>2026.10 — 至今</b></div>
           <div><small>关键词</small><b>学习闭环 · 内容结构 · 交互</b></div>
-          <div><small>阶段</small><b>框架完成 · 补内容中</b></div>
+          <div><small>阶段</small><b>体验版完成 · 补内容中</b></div>
         </div>
       </header>
-      <div class="case-metrics reveal"><div class="metric-grid">
-            <div class="metric"><b>7</b><span>个页面</span></div>
-            <div class="metric"><b>49</b><span>个单测</span></div>
-            <div class="metric"><b>1.8MB</b><span>小程序包体</span></div>
-          </div>
-          </div>
       <div class="case-body">
         <div class="case-text reveal">
           <div class="block"><h3>我做了什么</h3>
             <ul class="do-list">
-              <li>调研后定下「阅读 → 四维训练 → D1/D3/D7 复习」闭环</li>
-              <li>写 12 条 ADR，先把「不做什么」吵清楚，再做 7 个页面原型</li>
-              <li>5 张分镜 / 10 句对白 / 6 个目标表达，内容自己盯</li>
-              <li>49 个单测 + 14 步冒烟，把 1.8MB 的包稳稳送进开发者工具</li>
+              <li>调研 20 多名 5–6 分雅思考生：卡点不是词汇量，而是长难句读不懂</li>
+              <li>用「漫画 + 真题表达」做视觉 + 听觉的沉浸式阅读，设计「阅读 → 词义 → 搭配 → 复习」闭环</li>
+              <li>建立雅思单词与真题知识库，用 ComfyUI + 本地 SDXL 搭自动化漫画内容工作流</li>
+              <li>完成小程序体验版，补上审核过的漫画与试题即可上线</li>
             </ul>
           </div>
-          <div class="skill-line"><span>学习产品设计</span><span>交互原型</span><span>内容结构</span><span>测试验收</span></div>
+          <div class="skill-line"><span>学习产品设计</span><span>交互原型</span><span>ComfyUI / SDXL</span><span>内容结构</span><span>测试验收</span></div>
         </div>
         <div class="reveal">
           <div class="case-links">
@@ -628,11 +625,11 @@
         <div class="gallery-nav"><button class="icon-btn" type="button" data-scroll="-1" aria-label="向左看">←</button><button class="icon-btn" type="button" data-scroll="1" aria-label="向右看">→</button></div>
       </div>
       <div class="gallery reveal" data-gallery>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-home.webp" alt="芽芽英语首页" width="780" height="1688" loading="lazy"></div><figcaption><b>首页</b> 今天，和芽芽一起读懂一个故事</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-comic.webp" alt="芽芽英语漫画阅读页" width="780" height="1688" loading="lazy"></div><figcaption><b>阅读</b> 点气泡听读，展开中文</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-meaning.webp" alt="芽芽英语词义训练页" width="780" height="1688" loading="lazy"></div><figcaption><b>词义</b> 先猜义，再看解释</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-phrase.webp" alt="芽芽英语搭配训练页" width="780" height="1688" loading="lazy"></div><figcaption><b>搭配</b> 把词块重新拼回来</figcaption></figure>
-        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-review.webp" alt="芽芽英语延迟复习页" width="780" height="1688" loading="lazy"></div><figcaption><b>复习</b> D1 / D3 / D7 三档提示强度</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-home.webp" alt="芽芽英语首页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>首页</b> 今天，和芽芽一起读懂一个故事</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-comic.webp" alt="芽芽英语漫画阅读页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>阅读</b> 点气泡听读，展开中文</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-meaning.webp" alt="芽芽英语词义训练页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>词义</b> 先猜义，再看解释</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-phrase.webp" alt="芽芽英语搭配训练页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>搭配</b> 把词块重新拼回来</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yaya-review.webp" alt="芽芽英语延迟复习页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>复习</b> D1 / D3 / D7 三档提示强度</figcaption></figure>
       </div>
     </div>
   </article>
@@ -645,7 +642,7 @@
           <div class="case-kicker"><span class="case-no">04</span><span class="case-cat">AI · HACKATHON MVP</span></div>
           <h2>金灵酒鬼</h2>
           <p class="case-tagline">拍瓶酒，AI 帮你识酒、调酒、组局。<b>48h 做出 MVP。</b></p>
-          <div class="status" style="margin-top:16px">抖音创变者黑客松 · 48h MVP</div>
+          <div class="status" style="margin-top:16px">48h 黑客松 MVP · 在线预览</div>
         </div>
         <div class="case-meta reveal">
           <div><small>身份</small><b>队长 / 产品 + 前端</b></div>
@@ -664,19 +661,19 @@
         <div class="case-text reveal">
           <div class="block"><h3>我做了什么</h3>
             <ul class="do-list">
-              <li>2 人 48h，需求、信息架构、交互、前端、路演一把梭</li>
-              <li>先定「女调酒师」人设和说话边界，AI 才不至于满嘴跑火车</li>
-              <li>识酒 → 调酒 → 配菜 → 组局，4 段链路现场能讲完</li>
-              <li>接口一挂就自动切 Mock，演示不掉链子</li>
+              <li>2 人 48h，负责需求拆解、客群定位、前端设计、后端字节视觉理解模型 API 调用、部署与路演</li>
+              <li>设计「金灵酒鬼」AI 调酒师 IP：幽默可爱的女调酒师，把人设边界写进系统提示，稳定输出风格</li>
+              <li>软件工程上做接口超时兜底与降级文案，现场演示不断链</li>
+              <li>输出「识酒 → 调酒 → 配菜 → 组局」4 段体验，48h 跑通完整链路</li>
             </ul>
           </div>
-          <div class="skill-line"><span>AI 产品化</span><span>提示词</span><span>MVP 交付</span><span>路演</span></div>
+          <div class="skill-line"><span>AI 产品化</span><span>提示词</span><span>API 调用与降级</span><span>MVP 交付</span><span>路演</span></div>
         </div>
         <div class="reveal">
           <div class="case-links">
-            <a class="btn small" href="https://canky508.github.io/LIngruiz1hejiu/" target="_blank" rel="noopener">在线试玩 <span class="arw">↗</span></a>
-            <a class="btn ghost small" href="https://github.com/Canky508/LIngruiz1hejiu" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn small" href="demo/jinling/index.html" target="_blank" rel="noopener">在线预览 <span class="arw">↗</span></a>
           </div>
+          <p class="case-note">在线预览使用示例数据展示完整流程，不调用大模型。</p>
         </div>
       </div>
 <div class="gallery-head reveal" id="jinling-gallery">
@@ -684,10 +681,10 @@
         <div class="gallery-nav"><button class="icon-btn" type="button" data-scroll="-1" aria-label="向左看">←</button><button class="icon-btn" type="button" data-scroll="1" aria-label="向右看">→</button></div>
       </div>
       <div class="gallery reveal" data-gallery>
-        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-home.webp" alt="金灵酒鬼首页" width="780" height="1688" loading="lazy"></div><figcaption><b>首页</b> 拍一瓶酒，开始识酒</figcaption></figure>
-        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-wine.webp" alt="金灵酒鬼识酒结果页" width="780" height="1688" loading="lazy"></div><figcaption><b>识酒</b> 酒款信息、参考价与下一步</figcaption></figure>
-        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-food.webp" alt="金灵酒鬼下酒菜页" width="780" height="1688" loading="lazy"></div><figcaption><b>配菜</b> 三档下酒菜与搭配理由</figcaption></figure>
-        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-share.webp" alt="金灵酒鬼酒局邀请页" width="780" height="1688" loading="lazy"></div><figcaption><b>组局</b> 一键生成酒局邀请卡</figcaption></figure>
+        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-home.webp" alt="金灵酒鬼首页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>首页</b> 拍一瓶酒，开始识酒</figcaption></figure>
+        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-wine.webp" alt="金灵酒鬼识酒结果页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>识酒</b> 酒款信息、参考价与下一步</figcaption></figure>
+        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-food.webp" alt="金灵酒鬼下酒菜页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>配菜</b> 三档下酒菜与搭配理由</figcaption></figure>
+        <figure class="shot"><div class="frame device"><span class="zoom-hint">＋</span><img src="assets/jl-share.webp" alt="金灵酒鬼酒局邀请页" width="780" height="1688" loading="lazy" decoding="async"></div><figcaption><b>组局</b> 一键生成酒局邀请卡</figcaption></figure>
       </div>
     </div>
   </article>
@@ -705,7 +702,7 @@
           <a class="btn" href="mailto:TQQ14706849844@163.com?subject=%E4%BA%A7%E5%93%81%E7%BB%8F%E7%90%86%E5%B2%97%E4%BD%8D%E6%B2%9F%E9%80%9A">发邮件给我 <span class="arw">↗</span></a>
           <button class="btn ghost" type="button" data-qr>扫码保存</button>
         </div>
-        <div class="contact-info"><span>TQQ14706849844@163.com</span><span>南京大学 · 企业管理硕士在读</span><span>产品经理 / AI 产品经理</span></div>
+        <div class="contact-info"><span>TQQ14706849844@163.com</span><span>南京大学 · 企业管理硕士在读 · 2028 届</span><span>2026.12—2027.04 · 4–5 天/周</span><span>上海 / 杭州 / 南京 / 北京</span></div>
       </div>
       <div class="contact-card reveal">
         <img src="assets/qr-site.svg" alt="谭倩琪产品作品集二维码">
@@ -759,7 +756,7 @@
   <button class="close" type="button" data-close aria-label="关闭">✕</button>
   <button class="lb-nav prev" type="button" id="lbPrev" aria-label="上一张">←</button>
   <div class="lightbox-inner">
-    <img id="lbImg" src="" alt="">
+    <img id="lbImg" alt="">
     <div class="lightbox-cap" id="lbCap"></div>
   </div>
   <button class="lb-nav next" type="button" id="lbNext" aria-label="下一张">→</button>

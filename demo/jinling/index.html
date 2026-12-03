@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="金灵酒鬼 · 在线预览：跟着灵瑞体验「识酒 → 调酒 → 配菜 → 组局 → 酒馆」完整交互流程，示例数据，不调用大模型。">
+<title>金灵酒鬼 · 在线预览 | 谭倩琪产品作品集</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --red:#8d1f2e;--red-2:#741924;--gold:#e0a02f;
+    --ink:#161411;--ink-2:#3b3831;--muted:#7d776b;
+    --paper:#f7f4ee;--card:#fff;
+    --line:rgba(23,22,19,.13);--line-soft:rgba(23,22,19,.07);
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans);background:radial-gradient(1200px 640px at 50% -10%,#2b2520,#141210 70%);
+    color:var(--ink);-webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  input{font:inherit}
+  img{display:block}
+  svg{display:block}
+  ::selection{background:var(--red);color:#fff}
+
+  .stage{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding:16px 14px}
+  @media(min-height:920px){.stage{justify-content:center;padding:26px 14px}}
+  .phone{
+    width:min(400px,100%);height:min(852px,calc(100dvh - 54px));
+    background:#0b0b0b;border-radius:42px;padding:9px;position:relative;
+    box-shadow:0 44px 110px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.06);
+  }
+  .phone::before{content:"";position:absolute;top:15px;left:50%;transform:translateX(-50%);width:96px;height:20px;border-radius:0 0 13px 13px;background:#0b0b0b;z-index:6}
+  .app{
+    height:100%;border-radius:33px;overflow:hidden;display:flex;flex-direction:column;
+    padding-top:28px;
+    background:var(--paper);color:var(--ink);transition:background .35s ease,color .35s ease;
+  }
+  .app[data-theme="dark"]{background:#060606;color:#f4f1ea}
+
+  /* header */
+  .app-head{display:flex;align-items:center;justify-content:space-between;height:54px;padding:0 14px;flex:0 0 auto;position:relative;z-index:4}
+  .app[data-theme="dark"] .app-head{border-bottom:1px solid rgba(255,255,255,.07)}
+  .app[data-theme="light"] .app-head{border-bottom:1px solid var(--line-soft);background:rgba(247,244,238,.92);backdrop-filter:blur(10px)}
+  .icon-btn{width:34px;height:34px;border:0;background:none;color:inherit;font-size:18px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .icon-btn:active{background:rgba(128,128,128,.18)}
+  .brand{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:15px;letter-spacing:.12em;font-weight:600}
+  .brand .avatar{width:29px;height:29px;border-radius:50%;background:#f7f4ee;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.16);flex:0 0 auto}
+  .brand .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+  .brand small{font-family:var(--sans);font-size:8.5px;letter-spacing:.18em;opacity:.5;margin-left:2px;font-weight:600}
+
+  /* stepper */
+  .stepper{display:flex;gap:5px;padding:0 16px 10px;flex:0 0 auto}
+  .stepper span{height:3px;flex:1;border-radius:3px;background:rgba(23,22,19,.12);transition:background .3s}
+  .app[data-theme="dark"] .stepper span{background:rgba(255,255,255,.13)}
+  .stepper span.on{background:var(--red)}
+
+  /* screens */
+  .screens{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+  .screens::-webkit-scrollbar{display:none}
+  .screen{display:none;padding:4px 22px 40px;animation:fade .34s ease}
+  .screen.is-active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+  .eyebrow{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--red);font-weight:700;margin:16px 0 6px}
+  .app[data-theme="dark"] .eyebrow{color:var(--gold)}
+
+  /* home */
+  .home-title{font-family:var(--serif);font-size:30px;line-height:1.28;letter-spacing:-.02em;margin:6px 0 8px;font-weight:700}
+  .home-title em{font-style:normal;color:var(--gold)}
+  .home-sub{color:rgba(244,241,234,.6);font-size:12.5px;line-height:1.8;margin:0 0 4px}
+  .hero-ip{display:flex;justify-content:center;margin:2px 0 2px}
+  .hero-ip img{
+    width:100%;max-width:346px;height:auto;
+    -webkit-mask-image:radial-gradient(115% 100% at 50% 48%,#000 60%,transparent 94%);
+    mask-image:radial-gradient(115% 100% at 50% 48%,#000 60%,transparent 94%);
+  }
+  .section-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,234,.5);margin:14px 0 9px;font-weight:600}
+  .sample-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .sample-card{border:0;background:none;padding:0;text-align:left;color:inherit}
+  .sample-thumb{display:block;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#1a1815;position:relative}
+  .sample-thumb img{width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(.92) brightness(.82);transition:filter .35s,transform .35s}
+  .sample-card:hover .sample-thumb img{filter:grayscale(0) brightness(1);transform:scale(1.03)}
+  .sample-card.on .sample-thumb{box-shadow:0 0 0 2px var(--red);border-color:transparent}
+  .sample-card.on .sample-thumb img{filter:none}
+  .sample-card b{display:block;font-size:11.5px;line-height:1.3;font-weight:650;margin:7px 0 0}
+  .sample-card span.sample-name{display:block;font-size:8.5px;color:rgba(244,241,234,.42);margin-top:2px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* buttons */
+  .primary{width:100%;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:650;font-size:14.5px;padding:15px 18px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .16s,background .16s}
+  .primary:hover{background:var(--red-2)}
+  .primary:active{transform:scale(.98)}
+  .app[data-theme="dark"] .primary{background:#f4f1ea;color:#111}
+  .app[data-theme="dark"] .primary:hover{background:#fff}
+  .ghost{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:14px;font-weight:600;font-size:13.5px}
+
+  /* loading */
+  .loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;text-align:center;padding-top:48px}
+  .scan-frame{position:relative;width:156px;height:212px;border:1px solid rgba(255,255,255,.16);border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:24px;background:rgba(255,255,255,.02)}
+  .scan-frame img{height:100%;width:auto;max-width:none;object-fit:cover;opacity:.94}
+  .scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 18px 4px rgba(255,255,255,.35);animation:scan 1.1s ease-in-out infinite alternate}
+  @keyframes scan{from{top:9%}to{top:88%}}
+  .loading-text{font-family:var(--serif);font-size:17px;margin:0}
+  .loading-sub{font-size:10.5px;color:rgba(244,241,234,.45);margin-top:8px}
+  .loading-ip{height:96px;width:auto;margin-top:22px;opacity:.9}
+
+  /* shared light bits */
+  .back-link{border:0;background:none;color:var(--muted);font-size:12px;padding:14px 0 6px;display:inline-flex;gap:6px;align-items:center}
+  .back-link:hover{color:var(--ink)}
+  .wine-stage{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:2px;padding:8px 0 4px;margin:2px 0 6px;min-height:250px}
+  .wine-photo{height:244px;width:auto;max-width:56%;border-radius:16px;object-fit:cover;box-shadow:0 20px 44px rgba(0,0,0,.2);position:relative;z-index:1}
+  .wine-ip{position:static;height:236px;width:auto;max-width:46%;margin-left:auto;flex:0 0 auto;object-fit:contain;pointer-events:none;z-index:2;filter:drop-shadow(0 14px 26px rgba(0,0,0,.14))}
+  h2.title{font-family:var(--serif);font-size:24px;line-height:1.32;text-align:center;margin:8px 0 10px;letter-spacing:-.01em}
+  .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:14px}
+  .tag{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--ink-2);background:rgba(255,255,255,.6)}
+  .attr-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .attr{background:#fff;border:1px solid var(--line-soft);border-radius:12px;padding:8px 13px;text-align:center;min-width:66px}
+  .attr small{display:block;font-size:8.5px;color:var(--muted);letter-spacing:.08em;margin-bottom:2px}
+  .attr b{font-size:12.5px}
+  .price{text-align:center;margin:0 0 18px}
+  .price b{font-family:var(--serif);font-size:26px;color:var(--red);letter-spacing:-.01em}
+  .price small{display:block;font-size:9.5px;color:var(--muted);margin-top:4px}
+  .take{display:flex;gap:10px;background:linear-gradient(135deg,rgba(141,31,46,.075),rgba(141,31,46,.02));border:1px solid rgba(141,31,46,.16);border-radius:16px;padding:13px 14px;margin:0 0 14px}
+  .take .avatar{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#f7f4ee;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .take .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+  .take p{margin:0;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+  .info-block{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;margin-bottom:9px}
+  .info-block h3{margin:0 0 5px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .info-block p{margin:0;font-size:12px;line-height:1.7;color:var(--ink-2)}
+  .evidence{background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+  .evidence h3{margin:0 0 6px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .evidence ul{margin:0;padding-left:15px;color:var(--muted);font-size:11px;line-height:1.75}
+
+  /* section head with IP */
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 10px;position:relative}
+  .sec-head .sec-txt{min-width:0}
+  .sec-head .sec-txt h2{font-family:var(--serif);font-size:23px;line-height:1.3;margin:0 0 2px}
+  .sec-head .sec-txt p{font-size:11.5px;color:var(--muted);margin:0;line-height:1.6}
+  .sec-head .sec-ip{height:104px;width:auto;flex:0 0 auto;object-fit:contain;transform:translateY(10px);filter:drop-shadow(0 10px 20px rgba(0,0,0,.12))}
+  .sec-head .sec-ip.tall{height:118px}
+  .sec-head .sec-ip.small{height:88px}
+
+  /* cocktail */
+  .plan-name{font-family:var(--serif);font-size:26px;margin:4px 0 3px;letter-spacing:-.01em}
+  .plan-meta{font-size:11px;color:var(--muted);margin:0 0 12px;letter-spacing:.02em}
+  .cocktail-stage{position:relative;margin:2px 0 14px}
+  .cocktail-photo{width:100%;height:232px;object-fit:cover;border-radius:18px;display:block;box-shadow:0 16px 34px rgba(0,0,0,.16)}
+  .cocktail-photo.contain{object-fit:contain;background:linear-gradient(180deg,#f3ede4,#fbf8f2)}
+  .flavor{font-size:12.5px;line-height:1.8;color:var(--ink-2);margin:0 0 16px}
+  .cost-row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:12px}
+  .cost-row span{font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+  .cost-row b{font-family:var(--serif);font-size:22px;color:var(--red)}
+  .material{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px}
+  .material small{color:var(--muted);font-size:10.5px;margin-left:5px}
+  .material span{color:var(--ink-2);white-space:nowrap}
+  .h3{font-family:var(--serif);font-size:16px;margin:20px 0 8px}
+  .steps{margin:2px 0 0;padding:0;list-style:none;counter-reset:s}
+  .steps li{position:relative;padding:0 0 14px 30px;font-size:12.5px;line-height:1.7;color:var(--ink-2);counter-increment:s}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .chip{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--ink-2);background:#fff}
+
+  /* food */
+  .tier-tabs{display:flex;gap:5px;background:rgba(23,22,19,.055);padding:4px;border-radius:12px;margin:0 0 13px}
+  .tier-tab{flex:1;border:0;background:none;font-size:11.5px;font-weight:650;padding:9px 4px;border-radius:9px;color:var(--muted);transition:.16s}
+  .tier-tab.on{background:var(--ink);color:#fff}
+  .dish{display:flex;gap:11px;background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:11px;margin-bottom:9px}
+  .dish-thumb{width:74px;height:74px;border-radius:11px;object-fit:cover;flex:0 0 74px;background:#f2ece3}
+  .dish-main{min-width:0;flex:1}
+  .dish-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .dish-head b{font-size:13px}
+  .dish-head span{font-size:11px;color:var(--red);white-space:nowrap}
+  .dish p{margin:4px 0 0;font-size:11px;line-height:1.65;color:var(--muted)}
+  .dish .meta{font-size:9.5px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+  .custom-dish{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .input-row{display:flex;gap:8px}
+  .input-row input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;font-size:13px;outline:none;color:var(--ink)}
+  .input-row input:focus{border-color:var(--red)}
+  .input-row button{border:0;background:var(--red);color:#fff;border-radius:12px;padding:0 16px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .analysis{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .rating{display:inline-block;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+  .rating.good{background:rgba(56,142,60,.12);color:#2e7d32}
+  .rating.ok{background:rgba(224,160,47,.16);color:#a5711a}
+  .rating.bad{background:rgba(198,40,40,.12);color:#b3261e}
+  .analysis p{margin:5px 0;font-size:11.5px;line-height:1.7;color:var(--ink-2)}
+  .analysis .sub{color:var(--muted)}
+
+  /* share */
+  .invite{background:#fff;border-radius:20px;padding:22px 20px 20px;box-shadow:0 18px 44px rgba(23,22,19,.13);position:relative;overflow:hidden;border:1px solid var(--line-soft)}
+  .invite::after{content:"金灵";position:absolute;right:-4px;bottom:-18px;font-family:var(--serif);font-size:74px;color:rgba(141,31,46,.06);font-weight:700;pointer-events:none}
+  .invite .k{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:700}
+  .invite h3{font-family:var(--serif);font-size:21px;margin:7px 0 12px;line-height:1.35}
+  .invite .row{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:7px 0;border-top:1px dashed var(--line)}
+  .invite .row span{color:var(--muted)}
+  .invite .row b{font-weight:600;text-align:right}
+  .note-edit{margin:12px 0 16px;border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.7;color:var(--ink-2);outline:none}
+  .note-edit:focus{border-color:var(--red)}
+  .btn-row{display:flex;gap:8px}
+  .btn-row .ghost,.btn-row .primary{flex:1}
+
+  /* bars */
+  .bar{background:#fff;border:1px solid var(--line-soft);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .bar-cover{width:100%;height:96px;object-fit:cover;display:block;background:#eee}
+  .bar-body{padding:11px 13px 12px}
+  .bar-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .bar-head b{font-size:13.5px}
+  .bar-head span{font-size:11px;color:#c8871f;font-weight:700;white-space:nowrap}
+  .bar .meta{font-size:10px;color:var(--muted);margin-top:2px}
+  .bar p{margin:6px 0 0;font-size:11px;line-height:1.65;color:var(--ink-2)}
+
+  /* toast + caption */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:#161411;color:#f7f4ee;font-size:12px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .preview-note{font-size:10px;color:rgba(244,241,234,.42);text-align:center;line-height:1.7}
+  .preview-note a{color:rgba(244,241,234,.72);border-bottom:1px solid rgba(244,241,234,.25);text-decoration:none}
+
+  @media(max-width:520px){
+    .stage{padding:0;justify-content:flex-start;gap:0}
+    .phone{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+    .phone::before{display:none}
+    .app{border-radius:0;padding-top:6px}
+    .preview-note{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .scan-line{animation:none;top:48%}
+    .screen{animation:none}
+    .sample-thumb img{transition:none}
+    *{transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone">
+    <div class="app" id="app" data-theme="dark">
+      <header class="app-head">
+        <button class="icon-btn" id="backBtn" type="button" aria-label="返回">←</button>
+        <div class="brand"><span class="avatar"><img src="assets/ip-avatar.png" alt="灵瑞"></span>金灵酒鬼<small>JINLING</small></div>
+        <button class="icon-btn" id="shareBtn" type="button" aria-label="复制邀请">↗</button>
+      </header>
+      <div class="stepper" id="stepper"></div>
+
+      <div class="screens" id="screens">
+
+        <!-- 1. 首页 -->
+        <section class="screen is-active" data-screen="upload">
+          <p class="eyebrow">JINLING · AI BARTENDER</p>
+          <h1 class="home-title">什么？<em>灵瑞</em>在喝酒!!</h1>
+          <p class="home-sub">拍一瓶酒，帮你识酒、调酒、配菜、组局。</p>
+          <div class="hero-ip"><img src="assets/home-hero.webp" alt="灵瑞端着红酒杯，旁边放着红酒和芝士" width="1024" height="684" fetchpriority="high" decoding="async"></div>
+          <p class="section-label">选一瓶示例酒</p>
+          <div class="sample-grid" id="sampleGrid"></div>
+          <button class="primary" id="startBtn" type="button" style="margin-top:18px">开始识酒 →</button>
+          <p class="section-label" style="margin-top:14px;text-transform:none;letter-spacing:.02em;font-size:9.5px;color:rgba(244,241,234,.34)">在线预览 · 示例数据，不调用大模型</p>
+        </section>
+
+        <!-- 2. 识酒中 -->
+        <section class="screen" data-screen="loading">
+          <div class="loading-wrap">
+            <div class="scan-frame">
+              <img id="scanBottle" alt="正在识别的酒">
+              <div class="scan-line"></div>
+            </div>
+            <p class="loading-text" id="loadingText">灵瑞正在认真看酒标…</p>
+            <p class="loading-sub">示例数据 · 约 2 秒出结果</p>
+            <img class="loading-ip" src="assets/ip-wine-guide.png" alt="">
+          </div>
+        </section>
+
+        <!-- 3. 识酒结果 -->
+        <section class="screen" data-screen="wine">
+          <button class="back-link" type="button" data-go="upload">← 重新识酒</button>
+          <div class="wine-stage">
+            <img class="wine-photo" id="winePhoto" alt="识别的酒">
+            <img class="wine-ip" src="assets/ip-wine-guide.png" alt="灵瑞在评酒">
+          </div>
+          <h2 class="title" id="wineName">—</h2>
+          <div class="tags" id="wineTags"></div>
+          <div class="attr-row" id="wineAttrs"></div>
+          <div class="price"><b id="priceRange">—</b><small id="priceNote"></small></div>
+          <blockquote class="take"><div class="avatar"><img src="assets/ip-avatar.png" alt="灵瑞"></div><p id="bartenderTake"></p></blockquote>
+          <div class="info-block"><h3>口感</h3><p id="tasteSummary"></p></div>
+          <div class="info-block"><h3>香气</h3><p id="aromaSummary"></p></div>
+          <div class="evidence"><h3>识酒依据</h3><ul id="evidenceList"></ul></div>
+          <button class="primary" id="toCocktailBtn" type="button">生成调酒方案 →</button>
+        </section>
+
+        <!-- 4. 调酒方案 -->
+        <section class="screen" data-screen="cocktail">
+          <button class="back-link" type="button" data-go="wine">← 识酒结果</button>
+          <p class="eyebrow">COCKTAIL PLAN</p>
+          <h2 class="plan-name" id="planName">调酒方案</h2>
+          <p class="plan-meta" id="planMeta"></p>
+          <div class="cocktail-stage"><img class="cocktail-photo" id="cocktailPhoto" alt="调酒成品"></div>
+          <p class="flavor" id="flavorNote"></p>
+          <div class="cost-row"><span>材料成本</span><b id="totalCost">—</b></div>
+          <div id="materialsList"></div>
+          <div class="sec-head" style="margin-top:22px">
+            <div class="sec-txt"><h3 class="h3" style="margin:0 0 2px">调制步骤</h3><p style="font-size:11px;color:var(--muted);margin:0">跟着灵瑞一步一步来</p></div>
+            <img class="sec-ip small" src="assets/ip-cocktail-shake.png" alt="灵瑞摇酒">
+          </div>
+          <ol class="steps" id="stepsList"></ol>
+          <h3 class="h3">工具</h3>
+          <div class="chips" id="toolsList"></div>
+          <button class="primary" id="toFoodBtn" type="button" style="margin-top:22px">继续：配下酒菜 →</button>
+        </section>
+
+        <!-- 5. 下酒菜 -->
+        <section class="screen" data-screen="food">
+          <button class="back-link" type="button" data-go="cocktail">← 调酒方案</button>
+          <p class="eyebrow">FOOD PAIRING</p>
+          <div class="sec-head">
+            <div class="sec-txt">
+              <h2>三档下酒菜</h2>
+              <p>从居家小食到精致酒局，都给你搭好</p>
+            </div>
+            <img class="sec-ip" src="assets/ip-food-tray.png" alt="灵瑞端着下酒菜">
+          </div>
+          <div class="tier-tabs" id="tierTabs"></div>
+          <div id="dishList"></div>
+          <div class="custom-dish">
+            <div class="sec-head" style="margin-bottom:9px">
+              <div class="sec-txt"><p style="font-size:11.5px;color:var(--muted);margin:0">想吃的菜，让灵瑞评一评</p></div>
+              <img class="sec-ip small" src="assets/ip-dish-review.png" alt="灵瑞在试菜" style="height:82px">
+            </div>
+            <div class="input-row">
+              <input id="customDish" value="麻辣小龙虾" aria-label="输入想吃的菜">
+              <button id="analyzeBtn" type="button">点评</button>
+            </div>
+            <div id="dishAnalysis"></div>
+          </div>
+          <button class="primary" id="toShareBtn" type="button" style="margin-top:20px">确认，生成酒局邀请 →</button>
+        </section>
+
+        <!-- 6. 组局 -->
+        <section class="screen" data-screen="share">
+          <button class="back-link" type="button" data-go="food">← 配菜</button>
+          <p class="eyebrow">INVITATION</p>
+          <div class="sec-head">
+            <div class="sec-txt"><h2>酒局邀请卡</h2><p>分享给好友，一起改酒单和菜单</p></div>
+            <img class="sec-ip tall" src="assets/ip-party-share.png" alt="灵瑞举杯组局">
+          </div>
+          <div class="invite" id="sharePreview"></div>
+          <div class="note-edit" id="collabNote" contenteditable="true" spellcheck="false">今晚 8 点，我带酒，你带小龙虾改良版</div>
+          <div class="btn-row">
+            <button class="ghost" id="copyBtn" type="button">复制邀请</button>
+            <button class="primary" id="toBarsBtn" type="button">看看附近酒馆 →</button>
+          </div>
+        </section>
+
+        <!-- 7. 酒馆 -->
+        <section class="screen" data-screen="bars">
+          <button class="back-link" type="button" data-go="share">← 邀请卡</button>
+          <p class="eyebrow">NEARBY BARS</p>
+          <div class="sec-head">
+            <div class="sec-txt"><h2>附近酒馆</h2><p>不想在家调？帮你找合适的店</p></div>
+            <img class="sec-ip" src="assets/ip-bars-map.png" alt="灵瑞看地图">
+          </div>
+          <div id="barsList"></div>
+          <button class="primary" id="finishBtn" type="button" style="margin-top:14px">完成，再看一遍 ↺</button>
+        </section>
+
+      </div>
+    </div>
+  </div>
+  <p class="preview-note">金灵酒鬼 · 在线预览 · 示例数据，不调用大模型 · <a href="../../index.html#jinling">返回作品集</a></p>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var SAMPLES = [
+    { id:'whisky', label:'威士忌', name:'麦卡伦 12 年', photo:'assets/bottle-whisky.webp' },
+    { id:'red',    label:'红酒',   name:'波尔多红酒',  photo:'assets/bottle-red.webp' },
+    { id:'baijiu', label:'白酒',   name:'茅台飞天',    photo:'assets/bottle-baijiu.webp' }
+  ];
+
+  var DATA = {
+    whisky: {
+      wine: {
+        wineName:'麦卡伦 12 年双雪莉桶', wineType:'单一麦芽威士忌', brand:'Macallan',
+        origin:'苏格兰 · 斯佩塞', vintage:'12 年', abv:'40%', color:'琥珀色',
+        taste:{ summary:'入口圆润，雪莉桶果干甜感明显，酒精感柔和，醇厚饱满，余韵带木香。' },
+        aroma:{ primary:['葡萄干','香草','柑橘皮'], summary:'以雪莉桶果香为主，层次温润，无烟熏泥煤感。' },
+        referencePrice:{ min:480, max:650, note:'国内市场参考区间，不同渠道会有浮动' },
+        servingTips:'纯饮或加一块大冰球；推荐古典杯。', confidence:'high',
+        visibleEvidence:['酒标可见 Macallan 品牌','酒体呈琥珀色','标签标注 12 Years Old'],
+        bartenderTake:'琥珀色一眼就对上了——雪莉桶养的，果干甜、入口柔，慢品才有意思。别兑可乐，算这瓶酒求你。'
+      },
+      cocktail: {
+        planName:'琥珀暖冬', planSubtitle:'冬天喝一口，从胃里暖到指尖', style:'鸡尾酒', difficulty:'入门',
+        image:'assets/cocktail-amber.webp', contain:false,
+        materials:[
+          { name:'麦卡伦 12 年', amount:'45ml', subtotal:38 },
+          { name:'甜味美思', amount:'15ml', subtotal:2 },
+          { name:'安哥斯图拉苦精', amount:'2 dash', subtotal:1 },
+          { name:'橙皮', amount:'1 片', subtotal:1 }
+        ],
+        tools:['调酒杯','吧勺','古典杯','冰块'],
+        steps:['古典杯里丢一块大方冰，先让它凉着。','调酒杯倒入威士忌和甜味美思，加冰搅拌 15 秒——这一步别偷懒。','滤进古典杯，滴 2 dash 苦精。','橙皮挤油再扔进去，香气一出来就齐活。'],
+        totalCost:42,
+        flavorNote:'麦卡伦的果干甜留着，甜味美思让它更圆润，苦精收尾利落——像冬天裹了条薄毯子，暖但不闷。'
+      },
+      tiers: {
+        casual:{ label:'平民', dishes:[
+          { name:'盐焗花生米', img:'assets/dish-peanuts.webp', reason:'别嫌土，居家局神器。花生香托住威士忌的甜，一口酒一粒花生，能嗑一晚上。', calories:'约 280kcal', cost:'¥12' },
+          { name:'卤牛肉切片', img:'assets/dish-beef.webp', reason:'咸鲜提层次，配威士忌刚刚好，油脂还能压一压酒精感。', calories:'约 320kcal', cost:'¥35' }
+        ]},
+        lifestyle:{ label:'精致', dishes:[
+          { name:'芝士坚果拼盘', reason:'奶脂柔化酒精刺激，周末小聚刚刚好。', calories:'约 450kcal', cost:'¥68' },
+          { name:'烟熏三文鱼', reason:'烟熏感跟橡木桶香呼应，仪式感有了。', calories:'约 280kcal', cost:'¥58' }
+        ]},
+        premium:{ label:'高端', dishes:[
+          { name:'和牛炙烤', reason:'油脂丰富，配得上这瓶麦卡伦。', calories:'约 520kcal', cost:'¥198' },
+          { name:'法式鹅肝', reason:'细腻脂香与雪莉甜感绝配，庆祝局首选。', calories:'约 380kcal', cost:'¥168' }
+        ]}
+      },
+      dishAnalysis:{ '麻辣小龙虾':{
+        rating:'可以', ratingClass:'ok',
+        analysis:'麻辣小龙虾？热闹局行，但麦卡伦那点果香全被辣盖过去了——实在想吃，试试蒜香版，别跟好酒过不去。',
+        tastePairing:'辣度与酒精双重刺激，建议威士忌加冰或冰镇。',
+        utility:'油脂丰富可解辣，但虾味鲜香会抢酒香。',
+        calories:'约 450–600kcal/份'
+      }}
+    },
+    red: {
+      wine: {
+        wineName:'拉菲传奇 波尔多红葡萄酒', wineType:'干红葡萄酒', brand:'Légende R',
+        origin:'法国 · 波尔多', vintage:'2020', abv:'13.5%', color:'深宝石红',
+        taste:{ summary:'中等酒体，单宁柔顺，黑色水果风味，酸度平衡。' },
+        aroma:{ primary:['黑醋栗','樱桃'], summary:'典型波尔多果香，带淡淡香草桶香。' },
+        referencePrice:{ min:180, max:280, note:'电商渠道参考价' },
+        servingTips:'醒酒 20 分钟后饮用。', confidence:'high',
+        visibleEvidence:['酒标 Bordeaux 字样','深红色酒体','2020 年份'],
+        bartenderTake:'波尔多入门款，果香干净、单宁不凶——红酒新手从这瓶开始，稳得很。'
+      },
+      cocktail: {
+        planName:'红酒桑格利亚', planSubtitle:'夏天喝更爽快', style:'鸡尾酒', difficulty:'入门',
+        image:'assets/bottle-red.webp', contain:true,
+        materials:[
+          { name:'波尔多红酒', amount:'150ml', subtotal:25 },
+          { name:'橙片', amount:'2 片', subtotal:2 },
+          { name:'苏打水', amount:'50ml', subtotal:2 },
+          { name:'蜂蜜', amount:'10ml', subtotal:1 }
+        ],
+        tools:['大水壶','长饮杯','冰块'],
+        steps:['壶中倒入红酒、蜂蜜搅匀。','加橙片和冰块。','倒入苏打水轻搅。','长饮杯盛装。'],
+        totalCost:30,
+        flavorNote:'果香更活泼，单宁涩感被气泡带走——派对友好款。'
+      },
+      tiers: {
+        casual:{ label:'平民', dishes:[
+          { name:'番茄炒蛋', reason:'酸甜柔和单宁，家常菜里的红酒搭档。', calories:'约 220kcal', cost:'¥15' }
+        ]},
+        lifestyle:{ label:'精致', dishes:[
+          { name:'意式火腿蜜瓜', reason:'咸甜经典，红酒入门教科书搭配。', calories:'约 300kcal', cost:'¥78' }
+        ]},
+        premium:{ label:'高端', dishes:[
+          { name:'慢烤羊排', reason:'油脂与单宁中和，庆祝局撑得住场面。', calories:'约 580kcal', cost:'¥228' }
+        ]}
+      },
+      dishAnalysis:{ '麻辣小龙虾':{
+        rating:'建议换一道', ratingClass:'bad',
+        analysis:'直说啊：麻辣跟红酒单宁犯冲，涩感会被放大，换道菜更舒服。',
+        tastePairing:'重辣重油不适合干红。',
+        utility:'解腻但破坏酒香。',
+        calories:'约 500kcal/份'
+      }}
+    },
+    baijiu: {
+      wine: {
+        wineName:'贵州茅台 飞天 53 度', wineType:'酱香型白酒', brand:'茅台',
+        origin:'中国 · 贵州茅台镇', vintage:'2023', abv:'53%', color:'透明微黄',
+        taste:{ summary:'酱香突出，酒体醇厚，空杯留香持久，刺激感较强。' },
+        aroma:{ primary:['酱香','曲香','粮香'], summary:'典型茅香风格，复合香气浓郁。' },
+        referencePrice:{ min:2400, max:2800, note:'渠道差异大，仅供参考' },
+        servingTips:'小杯慢饮，配温热菜肴更顺口。', confidence:'high',
+        visibleEvidence:['飞天茅台包装','53% vol','酱香型标识'],
+        bartenderTake:'酱香标杆，闻香就知道对不对路——拿它做特调，窖香才真的有用武之地。'
+      },
+      cocktail: {
+        planName:'酱香青柠干姜', planSubtitle:'酱香别怕玩花样，气泡一托就顺口', style:'特调', difficulty:'入门',
+        image:'assets/bottle-baijiu.webp', contain:true,
+        materials:[
+          { name:'茅台飞天', amount:'30ml', subtotal:120 },
+          { name:'鲜榨青柠汁', amount:'20ml', subtotal:3 },
+          { name:'干姜汽水', amount:'80ml', subtotal:4 },
+          { name:'蜂蜜糖浆', amount:'10ml', subtotal:2 }
+        ],
+        tools:['高球杯','吧勺','冰块','青柠角'],
+        steps:['高球杯装满冰块，先凉杯。','倒入茅台 30ml，加青柠汁和蜂蜜糖浆，轻搅 5 秒。','沿杯壁缓倒入干姜汽水，保留气泡。','挤一片青柠皮油，插青柠角装饰，趁冷喝。'],
+        totalCost:129,
+        flavorNote:'茅香厚重，青柠的酸和干姜汽水的辛香气泡把它托起来——像给酱香套了层清爽外套，家宴派对都能端。'
+      },
+      tiers: {
+        casual:{ label:'平民', dishes:[
+          { name:'凉拌黄瓜', reason:'清爽解腻，烈酒必备凉菜。', calories:'约 80kcal', cost:'¥8' }
+        ]},
+        lifestyle:{ label:'精致', dishes:[
+          { name:'白切鸡', reason:'鲜香不抢酒香，粤菜酒局经典。', calories:'约 350kcal', cost:'¥48' }
+        ]},
+        premium:{ label:'高端', dishes:[
+          { name:'清蒸石斑鱼', reason:'鲜味与酱香相得益彰，商务局有面子。', calories:'约 400kcal', cost:'¥288' }
+        ]}
+      },
+      dishAnalysis:{ '麻辣小龙虾':{
+        rating:'强烈推荐', ratingClass:'good',
+        analysis:'酱香白酒配麻辣？中式酒局经典组合，这搭配可以盖章。',
+        tastePairing:'茅台酱香能穿透麻辣，越吃越香。',
+        utility:'解腻提香。',
+        calories:'约 550kcal/份'
+      }}
+    }
+  };
+
+  var BARS = [
+    { name:'琥珀威士忌吧', img:'assets/bar-1.webp', distance:'1.2km', avgPrice:'¥128/人', rating:4.7, specialty:'单一麦芽威士忌吧', reason:'麦卡伦现货齐全，吧台氛围专业，懒得在家折腾就来这儿，靠谱。' },
+    { name:'半酌小馆', img:'assets/bar-2.webp', distance:'2.5km', avgPrice:'¥88/人', rating:4.5, specialty:'餐酒搭配小馆', reason:'暖光木质内饰，芝士拼盘和烟熏小食都有，配果香威士忌刚好。' },
+    { name:'金夜酒廊', img:'assets/bar-3.webp', distance:'3.8km', avgPrice:'¥158/人', rating:4.6, specialty:'鸡尾酒与烈酒', reason:'深色酒廊环境，调酒师手艺稳，不想动手直接点经典鸡尾酒。' }
+  ];
+
+  var FLOW = ['upload','loading','wine','cocktail','food','share','bars'];
+  var STEP_OF = { wine:0, cocktail:1, food:2, share:3, bars:4 };
+  var STEP_NAMES = ['识酒','调酒','配菜','组局','酒馆'];
+
+  var app = $('#app'), screens = $('#screens'), stepper = $('#stepper');
+  var toastEl = $('#toast');
+  var sampleId = 'whisky', tier = 'casual', current = 'upload', scanTimer = null, toastTimer = null;
+
+  function curSample(){ return SAMPLES.filter(function(s){ return s.id === sampleId; })[0] || SAMPLES[0]; }
+  function curData(){ return DATA[sampleId] || DATA.whisky; }
+
+  function renderStepper(){
+    var active = STEP_OF[current];
+    stepper.innerHTML = STEP_NAMES.map(function(n, i){
+      return '<span class="' + (active !== undefined && i <= active ? 'on' : '') + '"></span>';
+    }).join('');
+  }
+
+  function renderSamples(){
+    var grid = $('#sampleGrid');
+    grid.innerHTML = SAMPLES.map(function(s){
+      return '<button class="sample-card ' + (s.id === sampleId ? 'on' : '') + '" type="button" data-sample="' + s.id + '">' +
+        '<span class="sample-thumb"><img src="' + s.photo + '" alt="' + s.name + '" loading="lazy" decoding="async"></span>' +
+        '<b>' + s.label + '</b><span class="sample-name">' + s.name + '</span></button>';
+    }).join('');
+    $$('.sample-card').forEach(function(el){
+      el.addEventListener('click', function(){
+        sampleId = el.getAttribute('data-sample');
+        renderSamples();
+      });
+    });
+  }
+
+  function go(screen){
+    current = screen;
+    $$('.screen').forEach(function(s){
+      s.classList.toggle('is-active', s.getAttribute('data-screen') === screen);
+    });
+    app.setAttribute('data-theme', (screen === 'upload' || screen === 'loading') ? 'dark' : 'light');
+    renderStepper();
+    screens.scrollTop = 0;
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1800);
+  }
+
+  function renderWine(){
+    var w = curData().wine, s = curSample();
+    $('#winePhoto').src = s.photo;
+    $('#winePhoto').alt = w.wineName;
+    $('#wineName').textContent = w.wineName;
+    $('#wineTags').innerHTML = [w.wineType, w.origin, w.vintage, w.abv].filter(Boolean)
+      .map(function(t){ return '<span class="tag">' + t + '</span>'; }).join('');
+    var attrs = [['酒精度', w.abv], ['年份', w.vintage], ['颜色', w.color]];
+    $('#wineAttrs').innerHTML = attrs.filter(function(x){ return x[1]; })
+      .map(function(x){ return '<div class="attr"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('');
+    $('#priceRange').textContent = '¥' + w.referencePrice.min + '–' + w.referencePrice.max;
+    $('#priceNote').textContent = w.referencePrice.note;
+    $('#bartenderTake').textContent = w.bartenderTake;
+    $('#tasteSummary').textContent = w.taste.summary;
+    $('#aromaSummary').textContent = w.aroma.summary;
+    $('#evidenceList').innerHTML = (w.visibleEvidence || []).map(function(e){ return '<li>' + e + '</li>'; }).join('');
+  }
+
+  function renderCocktail(){
+    var c = curData().cocktail;
+    var img = $('#cocktailPhoto');
+    img.src = c.image;
+    img.className = 'cocktail-photo' + (c.contain ? ' contain' : '');
+    img.alt = c.planName + ' 成品图';
+    $('#planName').textContent = c.planName;
+    $('#planMeta').textContent = c.style + ' · ' + c.difficulty + (c.planSubtitle ? ' · ' + c.planSubtitle : '');
+    $('#flavorNote').textContent = c.flavorNote;
+    $('#totalCost').textContent = '¥' + c.totalCost;
+    $('#materialsList').innerHTML = c.materials.map(function(m){
+      return '<div class="material"><div>' + m.name + '<small>' + m.amount + '</small></div><span>¥' + m.subtotal + '</span></div>';
+    }).join('');
+    $('#stepsList').innerHTML = c.steps.map(function(s){ return '<li>' + s + '</li>'; }).join('');
+    $('#toolsList').innerHTML = c.tools.map(function(t){ return '<span class="chip">' + t + '</span>'; }).join('');
+  }
+
+  function renderFood(){
+    var tiers = curData().tiers;
+    $('#tierTabs').innerHTML = Object.keys(tiers).map(function(k){
+      return '<button class="tier-tab ' + (k === tier ? 'on' : '') + '" type="button" data-tier="' + k + '">' + tiers[k].label + '</button>';
+    }).join('');
+    $$('.tier-tab').forEach(function(b){
+      b.addEventListener('click', function(){ tier = b.getAttribute('data-tier'); renderFood(); });
+    });
+    var list = (tiers[tier] || tiers.casual).dishes;
+    $('#dishList').innerHTML = list.map(function(d){
+      var thumb = d.img ? '<img class="dish-thumb" src="' + d.img + '" alt="' + d.name + '" loading="lazy" decoding="async">' : '';
+      return '<div class="dish">' + thumb + '<div class="dish-main">' +
+        '<div class="dish-head"><b>' + d.name + '</b><span>' + (d.cost || '') + '</span></div>' +
+        '<p>' + d.reason + '</p><div class="meta">' + (d.calories || '') + '</div></div></div>';
+    }).join('');
+  }
+
+  function analyzeDish(){
+    var name = ($('#customDish').value || '').trim() || '麻辣小龙虾';
+    var da = curData().dishAnalysis || {};
+    var a = da[name];
+    if(!a){
+      $('#dishAnalysis').innerHTML = '<div class="analysis"><p class="sub">这是示例预览，暂时只准备了「麻辣小龙虾」的点评，点一下默认值试试。</p></div>';
+      return;
+    }
+    $('#dishAnalysis').innerHTML =
+      '<div class="analysis"><span class="rating ' + a.ratingClass + '">' + a.rating + '</span>' +
+      '<p>' + a.analysis + '</p>' +
+      '<p class="sub">口感：' + (a.tastePairing || '') + '</p>' +
+      '<p class="sub">功效：' + (a.utility || '') + '</p>' +
+      '<p class="sub">热量：' + (a.calories || '') + '</p></div>';
+  }
+
+  function renderShare(){
+    var d = curData(), w = d.wine, c = d.cocktail;
+    var dish = (d.tiers[tier] || d.tiers.casual).dishes[0];
+    var dishCost = dish && dish.cost ? (parseInt(String(dish.cost).replace(/[^0-9]/g, ''), 10) || 0) : 0;
+    var total = c.totalCost + dishCost;
+    $('#sharePreview').innerHTML =
+      '<div class="k">JINLING · 今晚酒局</div>' +
+      '<h3>' + w.wineName + '</h3>' +
+      '<div class="row"><span>调酒方案</span><b>' + c.planName + '</b></div>' +
+      '<div class="row"><span>下酒菜</span><b>' + (dish ? dish.name : '') + '</b></div>' +
+      '<div class="row"><span>材料成本（酒+菜）</span><b>¥' + total + '</b></div>' +
+      '<div class="row"><span>参考酒价</span><b>¥' + w.referencePrice.min + '–' + w.referencePrice.max + '</b></div>';
+  }
+
+  function renderBars(){
+    $('#barsList').innerHTML = BARS.map(function(b){
+      return '<div class="bar"><img class="bar-cover" src="' + b.img + '" alt="' + b.name + ' 店内环境" loading="lazy" decoding="async">' +
+        '<div class="bar-body"><div class="bar-head"><b>' + b.name + '</b><span>★ ' + b.rating + '</span></div>' +
+        '<div class="meta">' + b.specialty + ' · ' + b.distance + ' · ' + b.avgPrice + '</div>' +
+        '<p>' + b.reason + '</p></div></div>';
+    }).join('');
+  }
+
+  function copyInvite(){
+    var d = curData();
+    var noteEl = $('#collabNote');
+    var note = noteEl ? (noteEl.innerText || noteEl.textContent || '') : '';
+    var text = '【金灵酒鬼 · 今晚酒局】\n酒款：' + d.wine.wineName + '\n方案：' + d.cocktail.planName + '\n' + note;
+    var done = function(){ toast('邀请文案已复制'); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); cb();
+  }
+
+  // wire up
+  $('#startBtn').addEventListener('click', function(){
+    $('#scanBottle').src = curSample().photo;
+    $('#loadingText').textContent = '灵瑞正在认真看酒标…';
+    go('loading');
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(function(){ renderWine(); go('wine'); }, 1600);
+  });
+  $('#toCocktailBtn').addEventListener('click', function(){ renderCocktail(); go('cocktail'); });
+  $('#toFoodBtn').addEventListener('click', function(){ renderFood(); go('food'); });
+  $('#toShareBtn').addEventListener('click', function(){ renderShare(); go('share'); });
+  $('#toBarsBtn').addEventListener('click', function(){ renderBars(); go('bars'); });
+  $('#finishBtn').addEventListener('click', function(){
+    sampleId = 'whisky'; tier = 'casual';
+    $('#dishAnalysis').innerHTML = '';
+    renderSamples(); go('upload');
+  });
+  $('#analyzeBtn').addEventListener('click', analyzeDish);
+  $('#copyBtn').addEventListener('click', copyInvite);
+  $('#shareBtn').addEventListener('click', copyInvite);
+  $('#backBtn').addEventListener('click', function(){
+    if(current === 'upload'){ location.href = '../../index.html#jinling'; return; }
+    var i = FLOW.indexOf(current);
+    var prev = FLOW[i - 1];
+    if(!prev || prev === 'loading'){ prev = 'upload'; }
+    go(prev);
+  });
+  $$('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){ go(el.getAttribute('data-go')); });
+  });
+
+  renderSamples();
+  renderStepper();
+  go('upload');
+})();
+</script>
+</body>
+</html>
