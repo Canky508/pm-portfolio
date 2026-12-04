@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品设计方法实操手册 · 漫芽学英语</title>
+<style>
+:root{
+  --bg:#0f1115; --bg-soft:#151922; --panel:#1a1f2b; --line:#2a3243; --line-soft:#232b3a;
+  --tx:#e6e9f0; --tx-2:#b3bdd0; --dim:#8b97ad;
+  --acc:#6ea8fe; --acc-2:#8b7cf6; --ok:#4ec9a0; --warn:#f0a860; --bad:#ef6b73; --prod:#f5c26b;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Sarasa Mono SC",monospace;
+  --sans:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15.5px;line-height:1.78}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc-2));z-index:99}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1440px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:26px 16px 60px;
+  border-right:1px solid var(--line-soft);background:var(--bg-soft);font-size:13.5px}
+nav h4{font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin:24px 0 9px}
+nav h4:first-child{margin-top:0}
+nav a{display:block;color:var(--tx-2);text-decoration:none;padding:5px 10px;border-radius:6px;border-left:2px solid transparent;margin-bottom:1px}
+nav a:hover{background:#20263422;color:#fff}
+nav a.on{color:var(--acc);border-left-color:var(--acc);background:#20263422}
+main{padding:0 52px 130px;min-width:0}
+header.hero{padding:58px 0 40px;border-bottom:1px solid var(--line-soft)}
+.kick{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:38px;line-height:1.25;margin:15px 0 14px;font-weight:750;letter-spacing:-.015em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--prod),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:16.5px;color:var(--tx-2);max-width:76ch;margin:0}
+section{padding:46px 0 10px;border-top:1px solid var(--line-soft)}
+.tag{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc-2);margin-bottom:10px}
+h2{font-size:28px;margin:0 0 8px;font-weight:720;letter-spacing:-.012em}
+h2 .n{font:600 13px/1 var(--mono);color:var(--dim);margin-right:12px}
+h3{font-size:18px;margin:38px 0 12px;font-weight:680;display:flex;align-items:center;gap:10px}
+h3 .ic{font:600 10.5px/1 var(--mono);color:var(--acc);background:#20304a;padding:5px 8px;border-radius:5px;letter-spacing:.08em;flex:none}
+h4{font-size:15.5px;margin:24px 0 8px;color:#fff}
+p{margin:0 0 14px}
+.sub{color:var(--dim);font-size:15px;margin:0 0 26px}
+b{color:#fff;font-weight:660}
+code{font-family:var(--mono);font-size:.86em;background:#232c3d;color:#c8d6f0;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+a.s{color:var(--acc);text-decoration:none;border-bottom:1px dashed #3d5b8f}
+a.s:hover{border-bottom-style:solid}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+li::marker{color:var(--dim)}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:14px}
+th{text-align:left;font:600 10.5px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--tx-2)}
+td:first-child{color:var(--tx);font-weight:600}
+tbody tr:hover{background:#1b2130}
+pre{background:#0b0e13;border:1px solid var(--line-soft);border-radius:11px;padding:16px 18px;overflow-x:auto;
+  font-family:var(--mono);font-size:12.8px;line-height:1.75;margin:14px 0 22px;color:#c5cfdf}
+pre .c{color:#5f6b80} pre .k{color:var(--acc)} pre .g{color:var(--ok)} pre .y{color:var(--warn)} pre .r{color:var(--bad)} pre .v{color:var(--acc-2)} pre .p{color:var(--prod)}
+.note,.warn,.key,.bad{border-radius:11px;padding:15px 19px;margin:18px 0;border:1px solid var(--line-soft);font-size:14.5px}
+.key{background:#16233a;border-color:#2b4670}
+.note{background:#15211f;border-color:#26463f}
+.warn{background:#251d16;border-color:#4d3822}
+.bad{background:#241b1d;border-color:#4d2f34}
+.lbl{display:block;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.key .lbl{color:var(--acc)} .note .lbl{color:var(--ok)} .warn .lbl{color:var(--warn)} .bad .lbl{color:var(--bad)}
+
+/* worked example block */
+.ex{border:1px solid #4a3c22;border-left:4px solid var(--prod);border-radius:12px;background:#1c1810;
+  padding:20px 24px;margin:22px 0 26px}
+.ex>.h{font:600 11.5px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--prod);margin-bottom:14px}
+.ex p,.ex li{font-size:14.5px;color:#e3dcc9}
+.ex b{color:#ffe6b8}
+.ex code{background:#2a2418;color:#f0dcae}
+.ex pre{background:#14110b;border-color:#3a3222;color:#ddd0b0}
+.ex table td{border-bottom-color:#3a3222}
+.ex table th{border-bottom-color:#4a3c22;color:#a8946a}
+
+/* empathy map grid */
+.em{display:grid;grid-template-columns:1fr 130px 1fr;grid-template-rows:auto auto auto;gap:9px;margin:18px 0 24px}
+.em>div{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px;font-size:13.5px}
+.em .q{grid-column:1;grid-row:1}
+.em .q2{grid-column:3;grid-row:1}
+.em .who{grid-column:2;grid-row:1/4;background:#16233a;border-color:#2b4670;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.em .q3{grid-column:1;grid-row:2}
+.em .q4{grid-column:3;grid-row:2}
+.em .bot{grid-column:1;grid-row:3}
+.em .bot2{grid-column:3;grid-row:3}
+.em .t{font:600 11.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:9px}
+.em .t{color:var(--acc)}
+.em .bot .t{color:var(--bad)} .em .bot2 .t{color:var(--ok)}
+.em ul{margin:0;padding-left:17px}
+.em li{margin-bottom:6px;color:var(--tx-2);line-height:1.6}
+.em .who .nm{font-weight:700;font-size:15px;color:#fff;margin-bottom:5px}
+.em .who .d{font-size:12px;color:var(--dim);line-height:1.55}
+@media(max-width:760px){.em{grid-template-columns:1fr}.em>div,.em .q,.em .q2,.em .q3,.em .q4,.em .bot,.em .bot2,.em .who{grid-column:1;grid-row:auto}}
+
+/* stack */
+.stack{display:grid;gap:9px;margin:18px 0 24px}
+.st{display:grid;grid-template-columns:150px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px;font-size:14px}
+.st .k{font:600 12.5px/1.4 var(--mono);color:var(--acc)}
+.st .v{color:var(--tx-2)}
+.st.g .k{color:var(--ok)} .st.y .k{color:var(--warn)} .st.r .k{color:var(--bad)}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.fp{flex:1 1 118px;min-width:112px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 12px}
+.fp .a{font:600 12px/1.3 var(--mono);color:var(--acc);margin-bottom:4px}
+.fp .b{font-size:12.2px;color:var(--dim);line-height:1.5}
+.arrow{align-self:center;color:var(--line);flex:none}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line-soft);color:var(--dim);font-size:13px}
+@media(max-width:1080px){.wrap{grid-template-columns:1fr}nav{display:none}main{padding:0 22px 80px}h1{font-size:29px}
+ .st{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="wrap">
+<nav id="toc">
+  <h4>开始</h4>
+  <a href="#s0">00 一条主线：证据等级</a>
+  <h4>Part A · 理解用户</h4>
+  <a href="#s1">01 同理心地图（详解）</a>
+  <a href="#s2">02 双钻模型</a>
+  <a href="#s3">03 JTBD 用户目标理论</a>
+  <h4>Part B · 定义价值</h4>
+  <a href="#s4">04 价值主张画布 VPC</a>
+  <a href="#s5">05 商业模式画布 BMC</a>
+  <h4>Part C · 收敛与验证</h4>
+  <a href="#s6">06 Build-Measure-Learn</a>
+  <a href="#s7">07 MoSCoW 排范围</a>
+  <a href="#s8">08 用户故事 + 验收例子</a>
+  <h4>Part D · 交给工程</h4>
+  <a href="#s9">09 Spec Kit 端到端走法</a>
+  <a href="#s10">10 一页速查表</a>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="kick">Practical Handbook · 2026-11-25</div>
+  <h1>产品设计方法<em>实操手册</em></h1>
+  <p class="lede">每个方法讲三件事：<b>它到底是什么</b>（不是名字，是机制）、<b>具体怎么填</b>（格子、字段、顺序）、<b>用你的产品走一遍</b>（漫芽学英语 · 雅思 5.5→6.5 备考）。金色块都是可直接照抄的实操例子。</p>
+</header>
+
+<!-- 00 -->
+<section id="s0">
+<div class="tag">The Thread</div>
+<h2><span class="n">00</span>一条主线：证据等级</h2>
+<p class="sub">这套技能 24 行里反复出现的是同一件事。所有方法都在服务它，所有例子我都会标注它。</p>
+
+<div class="stack">
+  <div class="st g"><div class="k">一级 · 观察到的</div><div class="v"><b>你亲眼看见 / 数据里读到的行为。</b>最硬。例：他手机里装了 3 个背词 App，最近一次打开是 5 天前。</div></div>
+  <div class="st"><div class="k">二级 · 用户说的</div><div class="v"><b>他在访谈里的原话。</b>可靠但有限——人会说不清、会说谎、会把自己没做的说成做了。例："单词我背过，但文章里见到反应不过来。"</div></div>
+  <div class="st y"><div class="k">三级 · 你的假设</div><div class="v"><b>团队推断出来的，没有来源。</b>不是不能用，但<b>必须标出来</b>，否则它会伪装成事实进入决策。例："用户觉得漫画太幼稚。"</div></div>
+</div>
+
+<div class="key"><span class="lbl">对你项目的直接判断</span>
+<code>project-target-learners</code> 里那句"<b>项目里没有任何一手失分数据</b>"，翻译成这条主线就是：<b>你现在几乎全是三级证据。</b>
+所以顺序不是"先设计题型"，也不是"先铺词表"，而是<b>先用一轮访谈 + 一次小测，把关键格子从三级升到二级和一级</b>。下面每个方法我都会指出：它能帮你把哪一格升上去。
+</div>
+
+<p>SKILL.md 第 12 行原文要求框架问题时"区分 user statements、observed facts、your hypotheses"——这就是这条主线的出处。它不是一句风格建议，它是整套流程的<b>质量控制轴</b>。</p>
+</section>
+
+<!-- 01 -->
+<section id="s1">
+<div class="tag">Part A · 理解用户</div>
+<h2><span class="n">01</span>同理心地图 Empathy Map</h2>
+<p class="sub">斯坦福 d.school 的工具。这是你点名要细讲的，我把它讲透。</p>
+
+<h3><span class="ic">机制</span>它到底是什么</h3>
+<p>同理心地图<b>不是人物画像的另一种画法</b>，它是一台<b>证据分拣机</b>。</p>
+<p>你做完 5 场访谈，手里有一堆乱糟糟的笔记、录音、截图。同理心地图用六个格子把这些材料按<b>"这句话/这个行为属于哪一类认知"</b>归位。归位的过程会强迫你回答三个平时回避的问题：</p>
+<ol>
+<li>这条是<b>他说的</b>还是<b>我猜他在想的</b>？（Says vs Thinks 的边界 = 一级二级证据和三级证据的边界）</li>
+<li>他<b>说的</b>和他<b>做的</b>一致吗？（不一致就是金矿）</li>
+<li>哪个格子<b>是空的</b>？（空格子 = 下一轮访谈该问什么）</li>
+</ol>
+<div class="note"><span class="lbl">所以它的产出不是那张图</span>
+产出是两份清单：<b>已被材料支撑的认识</b> + <b>空着/只有推测的格子</b>。图只是过程记录。做完图如果没得出"下轮该问什么"，这张图就白画了。
+</div>
+
+<h3><span class="ic">结构</span>六个格子分别填什么</h3>
+<table>
+<thead><tr><th style="width:14%">格子</th><th style="width:30%">填什么</th><th>判据 / 常见错误</th></tr></thead>
+<tbody>
+<tr><td>中心</td><td><b>一个具体的人</b>，有名字、有情境</td><td>❌ "25-35 岁白领" 填不出 Says。要么具体到人，要么用"最典型的那一个"。</td></tr>
+<tr><td>Says 说什么</td><td><b>逐字引用</b>，带引号，最好标来源（访谈 #3）</td><td>判据：你能不能想象他说话的声音？如果你写的是"他认为词汇量不够"，那是概括，不是 Says。</td></tr>
+<tr><td>Thinks 想什么</td><td>他没说出口但能推断的<b>内心独白、顾虑、自我对话</b></td><td>判据：必须能指出推断依据（"他说 X + 他做了 Y，所以他在想 Z"）。<b>这一格是三级证据聚集地，要逐条标来源。</b></td></tr>
+<tr><td>Does 做什么</td><td><b>可观察的行为</b>，不是声称的行为</td><td>判据：有摄像头能拍到吗？"他会坚持每天学习"是声称；"他收藏了 20 篇经验贴，执行过 0 篇"是 Does。</td></tr>
+<tr><td>Feels 感受</td><td>情绪状态 + <b>为什么</b></td><td>只写"焦虑"没用。写"焦虑——离 deadline 4 个月，分数两次没动"。情绪要挂在具体的因果上才能设计出缓解方案。</td></tr>
+<tr><td>Pains 痛点</td><td>三类：<b>阻碍</b>（正在挡住他的）、<b>问题</b>（已经发生的）、<b>风险</b>（他担心会发生的）</td><td>判据：痛点要具体到"能被某个功能缓解"。"学习效率低"太虚；"做错题但不知道为什么错，导致重复犯错"可用。</td></tr>
+<tr><td>Gains 收益</td><td>三类：<b>必需</b>（没有不行）、<b>期望</b>（有更好）、<b>意外</b>（没想到但很惊喜）</td><td>判据：收益要能度量。"进步"不可度量；"阅读单项从 5.5 到 6.5"可度量。</td></tr>
+</tbody>
+</table>
+
+<h3><span class="ic">操作</span>填写顺序（六步，别乱填）</h3>
+<ol>
+<li><b>先攒素材，不要先画图。</b>至少 3–5 场访谈或观察记录。空着手开画 = 全员脑补。</li>
+<li><b>便利贴阶段：一条素材一张贴，只许抄不许概括。</b>一张贴只写一句原话或一个观察行为。这一步最反人性但最关键——概括留到下一步。</li>
+<li><b>归类。</b>把贴放进六格。放不进去的贴单独堆在一边——那堆东西往往是你还没建立的概念，值得注意。</li>
+<li><b>找 Says/Does 矛盾。</b>把同一个人在两格里的内容对照读一遍。<b>矛盾不许抹平</b>，把它写进 Pains 或 Thinks 并标为"待查"。</li>
+<li><b>找空格子。</b>空着的那格直接翻译成问题，写进下一轮访谈提纲。</li>
+<li><b>输出两份清单</b>（不是图）：已证实 / 未证实+待查。</li>
+</ol>
+
+<h3><span class="ic">实操</span>用你的产品走一遍</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · 典型学员同理心地图</div>
+<div class="em">
+  <div class="q">
+    <div class="t">Says 他说（二级）</div>
+    <ul>
+      <li>"单词我是背过的，但文章里见到就是反应不过来。"</li>
+      <li>"经验贴看了太多，反而不知道哪条适合我。"</li>
+      <li>"漫画学英语……那不是给小孩看的吗？"</li>
+      <li>"一天最多一小时，再多真的挤不出来。"</li>
+    </ul>
+  </div>
+  <div class="who">
+    <div class="nm">小周</div>
+    <div class="d">大三 · 目标出国<br>两次雅思总分 5.5<br>卡在阅读 + 写作<br>距申请 deadline 4 个月</div>
+  </div>
+  <div class="q2">
+    <div class="t">Thinks 他在想（三级，需标依据）</div>
+    <ul>
+      <li>"别再花钱买了一堆用不上的东西。"（依据：他说看过太多经验贴）</li>
+      <li>"我到底是方法问题还是基础问题？"（依据：他从不分析错因）</li>
+      <li>"如果真有用，为什么我室友不用？"</li>
+    </ul>
+  </div>
+  <div class="q3">
+    <div class="t">Does 他做（一级 · 最硬）</div>
+    <ul>
+      <li>装了 3 个背词 App，最近一次打开是 <b>5 天前</b></li>
+      <li>真题做了 4 套，<b>只核对答案，不分析错因</b></li>
+      <li>小红书搜"雅思阅读"收藏 20 篇，<b>执行过 0 篇</b></li>
+      <li>背词 App 里加过 1200 词，但没在真题语境里验证过</li>
+    </ul>
+  </div>
+  <div class="q4">
+    <div class="t">Feels 他的感受</div>
+    <ul>
+      <li><b>焦虑</b> — 离 deadline 4 个月，分数两次没动</li>
+      <li><b>羞耻</b> — 不敢说自己是 5.5，怕被建议"再考一年"</li>
+      <li><b>怀疑</b> — 开始怀疑自己适不适合走这条路</li>
+    </ul>
+  </div>
+  <div class="bot">
+    <div class="t">Pains 痛点</div>
+    <ul>
+      <li><b>阻碍</b>：背的词和读的文章之间断开</li>
+      <li><b>问题</b>：长难句读不懂；做错不知道为什么错 → 重复犯错</li>
+      <li><b>问题</b>：不知道哪种题型值得优先攻</li>
+      <li><b>风险</b>：再考一次还是 5.5，赶不上申请</li>
+    </ul>
+  </div>
+  <div class="bot2">
+    <div class="t">Gains 收益</div>
+    <ul>
+      <li><b>必需</b>：阅读单项 5.5 → 6.5（可度量）</li>
+      <li><b>期望</b>：一条不用再自己判断的路径</li>
+      <li><b>期望</b>：即时反馈——错在哪、下一步做什么</li>
+      <li><b>意外</b>：不用"硬学"也能推进</li>
+    </ul>
+  </div>
+</div>
+
+<h4>这张图真正的产出：三份清单</h4>
+<table>
+<thead><tr><th style="width:20%">结论</th><th>依据</th><th style="width:22%">证据等级</th></tr></thead>
+<tbody>
+<tr><td><b>已证实：背词与阅读脱钩</b></td><td>Says「背过但认不出来」+ Does「加了 1200 词、没在真题验证」<b>双向支撑</b></td><td>二级 + 一级 ✓</td></tr>
+<tr><td><b>已证实：缺错因分析</b></td><td>Does「4 套真题只核对答案」——纯观察，无需他说</td><td>一级 ✓✓</td></tr>
+<tr><td><b>已证实：对手是"没有执行结构"</b></td><td>Does「收藏 20 篇执行 0 篇」</td><td>一级 ✓✓</td></tr>
+<tr><td><b>未证实：漫画会被嫌低幼</b></td><td>只有 1 条 Says，且可能是客套。<b>这是你产品最大的风险假设，现在只有一级证据都没有</b></td><td>二级（单点）→ 需专门测</td></tr>
+<tr><td><b>空白 → 下轮访谈问</b></td><td>① 他做错一道题之后<b>具体</b>做什么？② 他怎么判断一道题"值得再练"？③ 那 3 个背词 App 分别为什么放弃了？</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3><span class="ic">易错</span>四个典型失败模式</h3>
+<div class="bad"><span class="lbl">① 投射</span>把团队自己的想法写进 Thinks，还写成事实。防法：<b>Thinks 每条必须附"依据"</b>——"因为他说了 X 并做了 Y"。写不出依据的就删掉或标为假设。</div>
+<div class="bad"><span class="lbl">② 用人群标签代替人</span>中心写"雅思考生"。这种图只能产出陈词滥调。防法：中心必须是一个能想象出声音的人。</div>
+<div class="bad"><span class="lbl">③ 抹平矛盾</span>发现 Says「我每天学两小时」和 Does「最近打开是 5 天前」冲突，就删掉一条。防法：<b>矛盾是发现，不是脏数据</b>。它通常指向"他声称的意图"和"实际的阻力"之间的落差，而落差就是产品机会。</div>
+<div class="bad"><span class="lbl">④ 一次做太多角色</span>五张地图每张都浮于表面。防法：先做<b>最典型那一个</b>，做到能预测他的行为为止。</div>
+
+<div class="key"><span class="lbl">它交给下游什么</span>
+Says/Thinks/Does/Feels 是原料；<b>Pains 和 Gains 是产品输入</b>——它们直接进价值主张画布的左半边（下一节）。这就是 SKILL.md 第 2 步（发现）到第 3 步（描述需求）的接口。
+</div>
+</section>
+
+<!-- 02 -->
+<section id="s2">
+<div class="tag">Part A · 理解用户</div>
+<h2><span class="n">02</span>双钻模型 Double Diamond</h2>
+<p class="sub">Design Council 的流程模型。它的价值不在"四个阶段"，在一条纪律。</p>
+
+<h3><span class="ic">机制</span>核心纪律</h3>
+<div class="key"><span class="lbl">一句话</span>
+<b>发散和收敛必须交替，而且每一次只能收窄"问题"或"方案"中的一个——不能同时收窄两者。</b>
+</div>
+<p>为什么这条重要：团队最自然的动作是<b>一边讨论问题一边想方案</b>，结果就是问题还没定义清楚就锁死了一个方案，然后花三个月实现它、上线、发现解决的是个错问题。双钻把这两件事在时间上强制隔开。</p>
+
+<table>
+<thead><tr><th style="width:15%">阶段</th><th style="width:11%">动作</th><th style="width:22%">具体做什么</th><th>产出</th></tr></thead>
+<tbody>
+<tr><td>Discover 发现</td><td>问题·发散</td><td>访谈、观察、客服/评论数据、桌面研究。<b>禁止讨论方案。</b></td><td>原始材料池 + 同理心地图草稿</td></tr>
+<tr><td>Define 定义</td><td>问题·收敛</td><td>从材料里挑出<b>一个</b>要解决的问题，写成可执行的问题陈述</td><td>问题陈述、优先级、已证实 vs 待查清单</td></tr>
+<tr><td>Develop 发展</td><td>方案·发散</td><td>头脑风暴、竞品分析、原型、共创。<b>此阶段禁止评判可行性。</b></td><td>3–5 个可行方向，各自带假设</td></tr>
+<tr><td>Deliver 交付</td><td>方案·收敛</td><td>可用性测试、A/B、上线、验证</td><td>选定的方案 + 验收标准</td></tr>
+</tbody>
+</table>
+
+<div class="warn"><span class="lbl">最常见的误读</span>
+把双钻当<b>瀑布</b>——走完一遍就结束。实际上它是<b>菱形群（diamonds）</b>：每个子问题、每个功能都各自走一遍小钻石。你做一个"差异词就地解释"功能，它内部就有一个完整的双钻。SKILL.md 也说它是"prompts to explore alternatives, not a mandatory ceremony"——用来提醒你别跳过发散，不是让你画四个格子交差。
+</div>
+
+<h3><span class="ic">实操</span>用你的产品走一遍：题型设计</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · 题型该按什么维度设计</div>
+<p><b>背景</b>：<code>project-target-learners</code> 里你写了一句很关键的话——<b>"题型是待设计产物，不是照抄雅思官方题型清单"</b>。这句话本质上就是在说：官方清单是别人收敛的结果，直接拿来用等于跳过自己的 Discover。</p>
+<table>
+<thead><tr><th style="width:14%">阶段</th><th>你在这里该做什么</th></tr></thead>
+<tbody>
+<tr><td><b>Discover</b></td><td>收一手材料：5.5 分考生的<b>逐题正误数据</b>（不是官方题型正确率，官方 descriptor 不给这个）+ 他们做错时<b>具体错在哪一步</b>。你 memory 里列的候选补法（内测群人工收一次带逐题标注的小测）就是这一步的动作。</td></tr>
+<tr><td><b>Define</b></td><td>收敛成一句可执行的问题陈述：<b>"对已认识 NGSL 高频词、但缺 B2–C1 学术词、词性转换和搭配、读不懂长句的人，哪些题型族最能拉开 5.5 与 7 分的差距？"</b>——注意这句话里没有"漫画""AI 导师"，因为它还没到方案阶段。</td></tr>
+<tr><td><b>Develop</b></td><td>三个方向并列，先不评判：<br>① 按<b>考点类型</b>分（事实/因果/指代/表达替换/整体理解）<br>② 按<b>实测失分率</b>分（哪类题这个分段的人错得最多）<br>③ 按<b>词汇差异带</b>分（5.5 文本 ↔ 7 文本的差异词密集度）</td></tr>
+<tr><td><b>Deliver</b></td><td>拿小样本验证：三种分法各自能不能<b>预测</b>实际得分？预测力最弱的分法淘汰掉。</td></tr>
+</tbody>
+</table>
+<p><b>关于你的挂起项</b>：五类考点标了"先不急"——用双钻的语言说，这是<b>因为 Discover 的证据没到位，所以正确地停在第一个钻石里</b>。这不是拖延，这是纪律。反过来说：如果哪天你直接开始按五类考点出题了，那就是在没有 Discover 的情况下跳到了 Deliver。</p>
+</div>
+</section>
+
+<!-- 03 -->
+<section id="s3">
+<div class="tag">Part A · 理解用户</div>
+<h2><span class="n">03</span>JTBD 用户目标理论</h2>
+<p class="sub">Christensen Institute。核心：人"雇佣"产品来完成一项<b>进步</b>，不是购买功能。</p>
+
+<h3><span class="ic">机制</span>三个层面</h3>
+<p>SKILL.md 第 3 步明确点名了这三个层面，这是它区分"功能清单"和"真需求"的地方：</p>
+<div class="stack">
+  <div class="st"><div class="k">功能 Functional</div><div class="v">把事情做成。<b>大多数人只写这一层。</b></div></div>
+  <div class="st y"><div class="k">情感 Emotional</div><div class="v">他因此<b>感觉</b>如何——自信、安心、免于焦虑、不用解释。</div></div>
+  <div class="st g"><div class="k">社会 Social</div><div class="v">在别人眼里他<b>显得</b>如何——在认真准备、靠谱、有规划。</div></div>
+</div>
+<p>为什么必须三层都写：功能层的解法通常是"加个功能"，情感层和社交层的解法往往是<b>改变反馈的方式、措辞、节奏</b>——这些便宜得多，而且常常更有效。</p>
+
+<h3><span class="ic">写法</span>Job Story 格式</h3>
+<pre><span class="c"># 比"作为X我想Y以便Z"更好用，因为它强制情境具体化</span>
+当 [情境]，我想要 [动机]，以便 [预期结果]
+
+<span class="c"># ★ 判据：「以便」后面必须是<b>另一个 Job</b>，不是功能</span>
+<span class="r">✗ 以便我能看到生词高亮</span>        <span class="c">← 这是功能，不是 job</span>
+<span class="c">往下追问：看到高亮之后你能做什么？→ 不用打断阅读去查词</span>
+<span class="c">再追问：为什么那很重要？→ 我能一次读完一篇而不放弃</span>
+<span class="g">✓ 以便我能一次读完一篇文章而不中途放弃</span>   <span class="c">← 这才是 job</span></pre>
+
+<h3><span class="ic">访谈</span>四问（问过去的具体事件，不问未来的意愿）</h3>
+<ol>
+<li><b>发现</b>：你第一次意识到这个问题是什么时候？当时发生了什么让你注意到？</li>
+<li><b>考虑</b>：在那之前你怎么应付的？试过哪些别的方法？</li>
+<li><b>交换</b>：是什么让你最终决定换（或决定不换）？<b>犹豫的点是什么？</b></li>
+<li><b>结果</b>：用了之后什么算成功？什么让你失望？</li>
+</ol>
+<div class="bad"><span class="lbl">不要问</span>"你想要什么功能？""你会不会用漫画学英语？"——这是把设计工作外包给用户。用户是需求专家，不是方案专家。</div>
+
+<h3><span class="ic">实操</span>用你的产品走一遍</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · Job 清单</div>
+<table>
+<thead><tr><th style="width:12%">层面</th><th>Job Story</th><th style="width:26%">设计含义</th></tr></thead>
+<tbody>
+<tr><td><b>功能</b></td><td>当 [距申请还有 4 个月、分数卡在 5.5]，我想要 [一条不用再自己判断该怎么选的提分路径]，以便 [把有限的学习时间全押在真会涨分的地方]。</td><td>产品的<b>默认状态应该是"下一步做什么"</b>，而不是"这里有一堆内容你自己挑"。收藏 20 篇执行 0 篇已经证明"选择自由"是负担。</td></tr>
+<tr><td><b>情感</b></td><td>当 [别人问起我考得怎么样]，我想要 [不必解释我考了几次]，以便 [不被看成"还没准备好的人"]。</td><td>→ 需要<b>可见的进度感</b>。哪怕分数还没涨，"这周我推进了 3 个题型族"也能缓解。这是措辞和反馈设计问题，不是功能问题，很便宜。</td></tr>
+<tr><td><b>社会</b></td><td>当 [向家人和中介说明进度]，我想要 [能说出具体在做什么]，以便 [被认为在认真准备]。</td><td>→ 一个可截图、可转述的<b>周进度摘要</b>，价值可能高于再加 2000 词。</td></tr>
+</tbody>
+</table>
+
+<h4>★ 竞争性替代：这一步最有力</h4>
+<p>JTBD 的杀手锏是<b>把真正的对手列出来</b>——它通常不是同类 App：</p>
+<div class="flow">
+  <div class="fp"><div class="a">小红书经验贴</div><div class="b">免费、可信度高、<b>但没有执行结构</b></div></div>
+  <div class="fp"><div class="a">纸质单词书</div><div class="b">系统、<b>脱离语境</b></div></div>
+  <div class="fp"><div class="a">B 站免费课</div><div class="b">讲得好、<b>不针对我的分段</b></div></div>
+  <div class="fp"><div class="a">再考一次</div><div class="b">默认选项，<b>成本最高</b></div></div>
+  <div class="fp"><div class="a">放弃留学</div><div class="b">真实的退出选项，<b>会随挫败感上升</b></div></div>
+</div>
+<p><b>结论</b>：从 Does 那格（收藏 20 篇执行 0 篇）看，最强对手"经验贴"的弱点是<b>没有执行结构</b>。所以你的定位不是"内容比经验贴好"，而是<b>"把内容变成每天一小时能走完的一步"</b>。这句话可以直接写进价值主张。</p>
+
+<h4>进阶：Job Map（能直接告诉你该做哪个功能）</h4>
+<p>把整个备考过程拆成 8–12 步，逐步标<b>重要性</b>和<b>当前满意度</b>：</p>
+<pre><span class="p">择校 → 定目标分 → 买资料 → 背词 → 练题 → 批改 → 分析错因 → 重练 → 模考 → 报名 → 考试 → 出分</span>
+              重要性  满意度              <span class="r">重要性  满意度</span>
+背词            高       低 ← 机会        <span class="k">分析错因   高     极低 ★★ 最大机会</span>
+练题            高       中              <span class="y">重练       高      低（因为不知道练什么）</span>
+<span class="c">→ 规则：重要性高 + 满意度低 = 机会点。你的两个最大机会（分析错因、重练）是连在一起的，</span>
+<span class="c">  而且都不是"更多内容"，而是"反馈闭环"。这跟 VPC 那节的结论会撞上——见下一节。</span></pre>
+</div>
+</section>
+
+<!-- 04 -->
+<section id="s4">
+<div class="tag">Part B · 定义价值</div>
+<h2><span class="n">04</span>价值主张画布 Value Proposition Canvas</h2>
+<p class="sub">Strategyzer。左右两块拼图。<b>它的目的不是"对齐"，是让错配变得可见。</b></p>
+
+<h3><span class="ic">机制</span>字段级说明</h3>
+<table>
+<thead><tr><th style="width:16%">侧</th><th style="width:22%">块</th><th>填什么</th></tr></thead>
+<tbody>
+<tr><td rowspan="3"><b>客户画像</b><br><span style="color:var(--dim);font-size:12px">必须来自访谈/观察</span></td><td>任务 Jobs</td><td>功能 / 社交 / 情感三类（JTBD 的产出直接搬进来）</td></tr>
+<tr><td>痛点 Pains</td><td>阻碍 · 问题 · 风险三类</td></tr>
+<tr><td>收益 Gains</td><td>必需 · 期望 · 意外三类 + 效用</td></tr>
+<tr><td rowspan="4"><b>价值图谱</b><br><span style="color:var(--dim);font-size:12px">你的产品</span></td><td>产品与服务</td><td>你实际交付的东西</td></tr>
+<tr><td>痛点缓解方案<br>Pain Relievers</td><td><b>每个必须一一对应到左边某个具体 Pain</b>。指不到 = 自嗨。</td></tr>
+<tr><td>收益创造方案<br>Gain Creators</td><td>对应到某个具体 Gain</td></tr>
+<tr><td>功能特性</td><td>吸引型功能（有它更酷，不是必须）</td></tr>
+</tbody>
+</table>
+
+<h3><span class="ic">操作</span>用法（顺序决定成败）</h3>
+<ol>
+<li><b>先只画左边</b>，而且左边必须来自材料。团队一起脑补客户侧 = 这张图作废。</li>
+<li>再画右边。</li>
+<li><b>正向连线</b>：每个 Pain Reliever 指向它缓解的那个 Pain。<b>指不到的，标为「未匹配功能」</b>——这是该砍的清单。</li>
+<li><b>反向连线</b>：每个 Pain 有没有解法？<b>空着的标为「未被满足的痛点」</b>——这是该补的清单。</li>
+<li>产出就是这两张清单。SKILL.md 第 14 行原话：<i>"map proposed features to those needs; mark unmatched features and unmet pains"</i>——<b>标出错配就是这张画布的终点，不是"画得满"。</b></li>
+</ol>
+
+<h3><span class="ic">实操</span>用你的产品走一遍</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · VPC 连线结果</div>
+<table>
+<thead><tr><th style="width:30%">已证实的痛点（来自同理心地图）</th><th style="width:34%">你现在的缓解方案</th><th>连线判定</th></tr></thead>
+<tbody>
+<tr><td>① 背的词和读的文章断开<br><span style="color:var(--ok);font-size:12px">一级+二级支撑</span></td><td>词只在真实漫画语境里出现，且按 <b>5.5↔7 差异词</b>加权选词</td><td><b>✓ 连上了</b>，而且连得很准——加权方式正是针对"背了认不出来"</td></tr>
+<tr><td>② 长难句读不懂</td><td>漫画分镜把句子结构可视化</td><td><b>✓ 连上了</b>（但需验证：分镜可视化对长句是否真的有效）</td></tr>
+<tr><td>③ 做错不知道为什么错 → 重复犯错<br><span style="color:var(--ok);font-size:12px">一级证据，最硬</span></td><td>AI 导师给错因</td><td><b>⚠ 目前是承诺，没有实现证据。</b>而且这是 Job Map 里"重要性高+满意度极低"的最大机会点。</td></tr>
+<tr><td>④ 不知道哪种题型值得优先攻</td><td>—</td><td><b>✗ 未被满足的痛点</b>（题型设计正是你的挂起项）</td></tr>
+<tr><td>⑤ 一天只有 1 小时</td><td>单话 24 屏、6+8+8 配比</td><td><b>⚠ 参数未验证</b>（你自己标了"等试读数据"）</td></tr>
+</tbody>
+</table>
+
+<h4>★ 未匹配功能清单（该砍）</h4>
+<div class="bad"><span class="lbl">8000 词全铺</span>
+<code>project-target-learners</code> 里你自己写了"8000 词全铺目标<b>可能超出所需范围</b>"。用 VPC 的语言说清为什么：<b>它连不到任何一个已证实的痛点。</b>因为小周的痛点不是"认识的词不够多"，而是"背了但认不出来"——这两个是不同的问题，前者靠容量解决，后者靠<b>语境重复 + 差异词加权</b>解决。铺到 8000 词是在用错误的解法回答一个更贵的问题。
+</div>
+
+<h4>这张图的决策产出</h4>
+<ul>
+<li><b>8000 词全铺</b>：从 Must 降级（下一节 MoSCoW 里执行）</li>
+<li><b>错因分析（痛点③）</b>：从"挂起"升级为 Must——它是唯一有<b>一级证据</b>、且当前<b>完全没有实现</b>的核心痛点</li>
+<li><b>题型优先级（痛点④）</b>：仍然未满足，但它是 Discover 未完成的问题，不能靠加功能解决 → 回到双钻</li>
+</ul>
+</div>
+
+<div class="note"><span class="lbl">和商业模式画布的分工</span>
+VPC 只管<b>单个价值点成不成立</b>。它不回答"这生意能不能赚钱"——那是下一节 BMC。SKILL.md 说 BMC 只在"economics matter"时用，就是这个意思。
+</div>
+</section>
+
+<!-- 05 -->
+<section id="s5">
+<div class="tag">Part B · 定义价值</div>
+<h2><span class="n">05</span>商业模式画布 Business Model Canvas</h2>
+<p class="sub">九格，描述价值如何被<b>创造、交付、捕获</b>。只在需要判断"这盘账算不算得过"时打开。</p>
+
+<h3><span class="ic">结构</span>九块与填写顺序</h3>
+<p>编号不是填写顺序。<b>从中间两块开始，向外辐射</b>：</p>
+<pre><span class="c">        ┌─ ⑦关键合作 ─⑥关键资源 ─┐        ┌─ ⑧成本结构 ─⑨收入流</span>
+<span class="p">①客户细分 ──→ ②价值主张 ──→ ③渠道 ──→ ④客户关系</span>
+<span class="c">        └─ ⑤关键活动 ─────────┘</span>
+
+<span class="k">填写顺序</span>：①CS → ②VP → ⑤KA → ⑥KR → ⑦KP → ③CH → ④CR → ⑧C$ → ⑨RS
+<span class="c">左半 = 价值创造（前台）    右半 = 价值捕获（后台）    中间 = 价值主张（VPC 的产出搬到这里）</span></pre>
+
+<h3><span class="ic">实操</span>对你最有用的两个用法</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · BMC 两处关键检查</div>
+
+<h4>① 成本结构要按「边际」算，不要按「总量」算</h4>
+<p>你的六段流水线每一段都有边际成本，这是这个产品的特殊之处——<b>内容生产本身就是成本中心</b>：</p>
+<table>
+<thead><tr><th style="width:34%">流水线段</th><th style="width:22%">成本随什么增长</th><th>决策含义</th></tr></thead>
+<tbody>
+<tr><td>资料采集 → 教学计划</td><td>一次性（前期投入）</td><td>摊到全部课程，越往后越便宜</td></tr>
+<tr><td>剧情设计</td><td>每新增一话</td><td>人工为主 → <b>话数是你最贵的变量</b></td></tr>
+<tr><td>生图提示词 → 生图</td><td>每屏</td><td>API 计费，随屏数线性</td></tr>
+<tr><td>音频合成</td><td>每句对白</td><td>对白密度直接影响成本</td></tr>
+<tr><td>AI 辅助审校</td><td>每话 + 低置信项数量</td><td>低置信率下降 = 成本下降 → 值得优化</td></tr>
+</tbody>
+</table>
+<p><b>算"每新增一话的成本"和"每个学员每月摊多少"</b>，比算总成本有用得多——它直接决定定价，也直接决定"24 屏 6+8+8"这个配比该不该改。<b>单话长度不只是体验参数，它是成本参数。</b>这一点很容易被漏掉。</p>
+
+<h4>② 收入流必须和价值主张同构</h4>
+<div class="warn"><span class="lbl">一个具体的矛盾</span>
+你的价值主张（JTBD 功能层）是"<b>一条不用再自己判断的确定路径</b>"。<br>
+如果收费模式做成"<b>按词库容量分级</b>（基础 3000 词 / 高级 8000 词）"——那就在<b>卖容量</b>，而用户买的是<b>确定性</b>。两者矛盾，而且这种定价会<b>反向强化那个错的功能选择</b>（8000 词全铺），因为容量分级需要容量差来支撑。<br>
+<b>同构的收费方式</b>：按<b>阶段/进度</b>收费（"5.5→6.5 突破营，8 周"），或按<b>结果</b>收费。它卖的是路径，跟价值主张一致。
+</div>
+</div>
+
+<div class="key"><span class="lbl">什么时候不用 BMC</span>
+"这个功能要不要做"不需要 BMC——那是 VPC 的活儿。BMC 是判断<b>整盘生意</b>的。SKILL.md 用词很准："Examine an entire business model <b>when economics matter</b>"。
+</div>
+</section>
+
+<!-- 06 -->
+<section id="s6">
+<div class="tag">Part C · 收敛与验证</div>
+<h2><span class="n">06</span>Build–Measure–Learn</h2>
+<p class="sub">Lean Startup 的循环。SKILL.md 只取"有用的那部分"：<b>给每个重要假设命名——什么证据能推翻它，以及最小可行的验证步骤。</b></p>
+
+<h3><span class="ic">机制</span>先找 Riskiest Assumption</h3>
+<p>不是所有假设都值得测。把计划画成<b>假设瀑布</b>，从最上游开始测——因为上游为假时，下游测了也白测：</p>
+<div class="flow">
+  <div class="fp"><div class="a">问题假设</div><div class="b">用户真有这个问题吗<br><b>← 你在这里</b></div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">方案假设</div><div class="b">这个方案能解决吗</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">触达假设</div><div class="b">他们能找到并用吗</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">价值/增长假设</div><div class="b">愿意付钱、会留下吗</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">可执行假设</div><div class="b">我们做得出来吗</div></div>
+</div>
+
+<h3><span class="ic">写法</span>每个假设三行（这是可操作的判据）</h3>
+<pre><span class="k">假设</span>：______            <span class="c"># 必须可证伪。"用户会喜欢"不可证伪 → 不合格</span>
+<span class="y">反证证据</span>：如果 ______ 发生，这个假设就是错的
+<span class="g">最小实验</span>：用 ______ 方法，在 ______ 天内，成本 ______</pre>
+
+<h3><span class="ic">MVP</span>类型（MVP 不是"功能少一点的产品"）</h3>
+<table>
+<thead><tr><th style="width:22%">类型</th><th>怎么做</th><th style="width:24%">适合测什么</th></tr></thead>
+<tbody>
+<tr><td>落地页<br>Landing page</td><td>页面 + "立即购买"按钮，后面接等待列表</td><td>需求是否存在、愿不愿意付钱</td></tr>
+<tr><td><b>绿野仙踪</b><br>Wizard of Oz</td><td><b>后台人工，前台看起来是自动的</b></td><td><b>实现成本高的功能</b>——比如你的"AI 导师给错因"</td></tr>
+<tr><td>门房<br>Concierge</td><td>先手动服务 5 个人，摸清流程再自动化</td><td>流程本身该长什么样</td></tr>
+<tr><td>冒烟测试<br>Smoke test</td><td><b>先做一个产品介绍页、演示或试玩入口，承诺某个尚未实现的功能</b>，看用户是否点击、申请或付费；功能本体还没做</td><td><b>用户是否想要这个方案</b>。它是需求/意向测试，不是技术冒烟测试，也不是效果测试</td></tr>
+<tr><td>拼装<br>Piecemeal</td><td>用现成工具拼：表单 + 群 + 文档</td><td>几乎零成本，最适合你现在的阶段</td></tr>
+</tbody>
+</table>
+
+<div class="warn"><span class="lbl">虚荣指标 vs 可行动指标</span>
+注册数、DAU、总时长、累计学习天数——这些是<b>虚荣的</b>：涨了不代表产品在变好，跌了不代表要改。<br>
+<b>可行动指标要能回答"哪个动作导致了这个结果"</b>：改一个变量，另一个是否跟着变。例：把"差异词加权"关掉一周，看该批学员的<b>阅读题正确率</b>是否下降——这才叫验证。
+</div>
+
+<h3><span class="ic">实操</span>你现在最该测的两个假设</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · 假设卡</div>
+
+<h4>假设 A · Riskiest（问题假设层）</h4>
+<pre><span class="k">假设</span>：雅思 5.5–6.5 段的人，主要失分原因是
+      <b>"认得出高频词但读不懂长句 / 识别不了题干改写"</b>，
+      而<b>不是</b>词汇量本身不足。
+
+<span class="y">反证证据</span>：给一批 5.5 分考生同时做「纯词汇量测试」和「长句理解测试」，
+      如果<b>词汇量分数与总分的相关性更高</b>，本假设错误。
+
+<span class="g">最小实验</span>：一份 20 题小测（10 题词汇 + 10 题长句），
+      发给内测群，<b>人工收带逐题标注的结果</b>。
+      时间：一个周末。成本：¥0。方法：拼装型（表单 + 群）。
+</pre>
+<p><b>为什么这是最上游</b>：如果这个假设错了（真瓶颈是词汇量），那"漫画语境 + 差异词加权"整条路线都在解决一个不存在的问题，而"8000 词全铺"反而是对的。<b>你所有下游决策都压在这一条上，而它现在是三级证据。</b></p>
+<p>这也正是 <code>project-target-learners</code> 里列的第一个候选补法。区别在于：<b>它不是"顺便收点数据"，它是基石假设的验证。</b>这个定位差别会决定你愿意为它花多少力气设计题目。</p>
+
+<h4>假设 B · 方案假设层</h4>
+<pre><span class="k">假设</span>：漫画形式不会被 5.5–6.5 备考人群视为<b>低幼、不适合备考场景</b>。
+
+<span class="y">反证证据</span>：访谈/试读中 <b>≥1/3</b> 的人主动表达"像给小孩看的 / 不够学术"，
+      或试读后<b>不主动读完</b>。
+
+<span class="g">最小实验</span>：Greenlight 测试 —— 给 10 个人各看两篇<b>同等难度</b>材料：
+      一话漫画 + 一篇普通学术文章。
+      问："哪个更像你要的备考材料 / 你愿意为哪个付钱"，
+      并<b>观察</b>是否主动读完（不是问，是看）。
+</pre>
+<p>同理心地图里那条 Says（"那不是给小孩看的吗"）目前<b>只有 1 条孤证</b>，而且可能是客套。这条假设的代价是<b>整条内容路线</b>——所以它值得一个专门实验，而不是"我觉得应该没问题"。</p>
+</div>
+
+<div class="key"><span class="lbl">关于 ADR 0010 零埋点：一个值得写下来的澄清</span>
+零埋点<b>不妨碍</b> Build-Measure-Learn。因为 BML 的最小实验本来就是<b>主动的、一次性的、人工的</b>——小测、访谈、绿野仙踪、门房式服务，全都不需要持续遥测。
+<b>"不能自动收集答题数据" ≠ "不能验证假设"。</b>这个区分很重要，否则容易把 ADR 0010 当成不做验证的理由。
+</div>
+</section>
+
+<!-- 07 -->
+<section id="s7">
+<div class="tag">Part C · 收敛与验证</div>
+<h2><span class="n">07</span>MoSCoW：把范围切成四类</h2>
+<p class="sub">SKILL.md 特别加了一句限定：<b>"with a clear boundary between Must and Should"</b>——因为绝大多数团队的真实问题是<b>什么都标 Must</b>。</p>
+
+<h3><span class="ic">判据</span>不是感觉，是问句</h3>
+<table>
+<thead><tr><th style="width:16%">类</th><th style="width:34%">定义</th><th>用这一句自测</th></tr></thead>
+<tbody>
+<tr><td><b>Must</b></td><td>这个版本<b>没有它，产品就不成立 / 无法交付</b></td><td>"如果这个不做，这次发布还有意义吗？" → 答<b>没有</b> = Must</td></tr>
+<tr><td><b>Should</b></td><td>重要，但这次不做产品仍然成立；会明显影响体验</td><td>"不做会不会有人骂？" → 答<b>会，但还能用</b> = Should</td></tr>
+<tr><td><b>Could</b></td><td>有它更好，资源有余才做</td><td>成本极低且能带来明显收益</td></tr>
+<tr><td><b>Won't<br>(this time)</b></td><td><b>这次</b>明确不做</td><td>注意措辞：不是"不做"，是<b>"这一版不做"</b>——下一版可能升上来</td></tr>
+</tbody>
+</table>
+<div class="bad"><span class="lbl">硬指标</span>
+<b>Must 超过 60% 就是没在排优先级。</b>全是 Must = 没有 Must。经验分布：Must ≤ 60%，Should ≤ 20%，Could ≤ 20%，<b>且必须有 Won't 条目</b>——一个都没有 Won't 的清单，说明你没真的收缩过范围。
+</div>
+
+<h3><span class="ic">反直觉但有效</span>先写 Won't，再写 Must</h3>
+<p>从"要做什么"开始列，人会倾向于什么都留着。从"<b>这次明确不做什么</b>"开始，能立刻把范围收缩，剩下的才好在 Must / Should 之间分辨。</p>
+
+<h3><span class="ic">实操</span>用你的产品走一遍：六段流水线 v1</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · 内容流水线范围切分</div>
+<table>
+<thead><tr><th style="width:10%">类</th><th style="width:30%">条目</th><th>为什么在这里（判据）</th></tr></thead>
+<tbody>
+<tr><td><b>Must</b></td><td>单词教学计划</td><td>它是下游<b>全部四段的输入契约</b>。没有它，剧情、生图、音频都无处对齐 → "不做这次发布还有意义吗"= 没有</td></tr>
+<tr><td><b>Must</b></td><td>按教学计划结合真题设计漫画剧情</td><td>剧情是生图提示词的<b>唯一来源</b>；且它承载已证实痛点①②的解法</td></tr>
+<tr><td><b>Must</b></td><td><b>错因分析（AI 导师）</b></td><td>VPC 结论：唯一有<b>一级证据</b>、当前完全没实现的核心痛点（③）。Job Map 里"重要性高 + 满意度极低"的最大机会点。<br><span style="color:var(--warn)">→ 可以用<b>绿野仙踪</b>先做：后台人工给错因，验证有效性再自动化，不必等模型</span></td></tr>
+<tr><td><b>Should</b></td><td>音频合成</td><td>没有它产品可用（阅读主线成立），但听力场景缺失 → "会有人不满，但还能用"</td></tr>
+<tr><td><b>Should</b></td><td>可转述的周进度摘要</td><td>承载情感层 + 社交层 Job，成本极低（措辞与反馈设计问题，不是功能问题）</td></tr>
+<tr><td><b>Could</b></td><td>多模型可插拔 + 对比试验台</td><td>你定的是"一点点试"——<b>现在只需要能换，不需要能对比</b>。对比是 Could</td></tr>
+<tr><td><b>Won't<br>(this time)</b></td><td>生图与音频支线的实现</td><td>你自己写的"只钉接口约定（<code>panelId</code> 引用、<code>line.id</code> 即音频文件名），先不实现" ✓ <b>这就是标准的 Won't-this-time 写法</b>：留了接口，砍了实现</td></tr>
+<tr><td><b>Won't<br>(this time)</b></td><td><b>8000 词全铺</b></td><td>VPC 判定为<b>未匹配功能</b>：连不到任何已证实痛点。从 Must 降级至此。<b>不是"永远不做"</b>——如果假设 A 被推翻（真瓶颈是词汇量），它升回 Must</td></tr>
+<tr><td><b>Won't<br>(this time)</b></td><td>题型按五类考点分</td><td>Discover 未完成（无一手失分数据）。<b>没有证据时停在钻石里，而不是猜一个方向做出来</b></td></tr>
+</tbody>
+</table>
+<p><b>检查</b>：Must 3 条 / 共 9 条 ≈ 33% ✓ 有 Won't 三条 ✓ 收缩是真的发生了 ✓</p>
+</div>
+</section>
+
+<!-- 08 -->
+<section id="s8">
+<div class="tag">Part C · 收敛与验证</div>
+<h2><span class="n">08</span>INVEST：把一个故事打磨到可交付</h2>
+<p class="sub">INVEST 不是六个按顺序执行的步骤，而是<b>同一个用户故事的六道验收门</b>。任何一门明显不过关，就先改故事，不要急着交给工程。</p>
+
+<div class="key"><span class="lbl">先记住一条切分原则</span>
+<b>一个用户故事 = 一个可以单独交付、单独验证的用户进展。</b><br>
+如果一句话里出现“并且还能……”“同时支持……”，先问：这是不是一个应该拆出去的独立故事？
+</div>
+
+<h3><span class="ic">第一步</span>先写故事，再检查</h3>
+<pre><span class="k">作为</span> [具体的用户]，
+<span class="k">我想要</span> [一个具体能力/进展]，
+<span class="k">以便</span> [这个能力带给用户的价值]。</pre>
+<p>写完后用 <b>3C</b> 检查：Card 是待讨论的行为；Conversation 是产品、设计、工程谈出的边界与异常；Confirmation 是用验收例子确认“怎样算做完”。</p>
+
+<h3><span class="ic">第二步</span>你的产品：先把“大故事”拆开</h3>
+<div class="ex">
+<div class="h">漫芽学英语 · 差异词就地解释</div>
+<h4>不合格初稿：一个故事装了三个功能</h4>
+<pre><span class="r">作为</span> 阅读学习者，我想要点击差异词查看解释、重复词不重复展开、并把查过的词存起来，
+<span class="r">以便</span> 学会这些词。</pre>
+<p>它包含<b>解释、去重、历史记录</b>三个可分别上线的行为，违反 Independent 和 Small。</p>
+<h4>本轮只交付 US1</h4>
+<pre><span class="p">US1 · 在当前阅读语境中理解差异词（P1）</span>
+作为 卡在 5.5、经常“背过却认不出来”的阅读学习者，
+我想要 在阅读当前漫画时点击一个差异词，就看到它在真实语境中的用法，
+以便 不离开当前阅读材料，也能理解并记住这个词的用法。</pre>
+<table>
+<thead><tr><th style="width:14%">故事</th><th style="width:36%">单独交付的行为</th><th>本轮处理</th></tr></thead>
+<tbody>
+<tr><td><b>US1 · P1</b></td><td>点击差异词，查看词性、语境例句、搭配</td><td><b>本轮做</b>；单独就能缓解核心痛点。</td></tr>
+<tr><td>US2 · P2</td><td>已解释过的词再次出现时，只标记、不自动展开</td><td>下一轮；US1 没有它也能用。</td></tr>
+<tr><td>US3 · P2</td><td>查看本机保存的“我查过的词”</td><td>下一轮；涉及存储边界。</td></tr>
+<tr><td>US4 · Won't</td><td>根据查词记录自动推荐练习</td><td>本轮不做；推荐策略尚未决定。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3><span class="ic">第三步</span>逐条过 INVEST，看到 ⚠ 就改</h3>
+<table>
+<thead><tr><th style="width:15%">门</th><th style="width:30%">问自己什么</th><th>US1 的结果与修正</th></tr></thead>
+<tbody>
+<tr><td><b>I</b>ndependent<br>独立</td><td>不依赖其他故事，能否单独上线并产生价值？</td><td><b>✓</b> 只依赖已有漫画屏幕和词条；不依赖去重、历史、生图、音频。</td></tr>
+<tr><td><b>N</b>egotiable<br>可协商</td><td>有没有写死弹窗、接口、数据库等做法？</td><td><b>⚠ 修正</b>：不写“用弹窗”，改写“解释不应迫使学员离开当前阅读语境”。约束效果，不约束做法。</td></tr>
+<tr><td><b>V</b>aluable<br>有价值</td><td>删掉它，用户会失去什么明确进展？</td><td><b>✓</b> 缓解已证实痛点①：背了词，阅读时却认不出来、用不上。</td></tr>
+<tr><td><b>E</b>stimable<br>可估算</td><td>数据来源、边界、异常是否都清楚？</td><td><b>⚠ 未过</b>：真题例句许可、无例句时的降级规则未定。先澄清。</td></tr>
+<tr><td><b>S</b>mall<br>够小</td><td>一次迭代内能否完成并演示闭环？</td><td><b>✓</b> 只做“点击 → 解释 → 返回继续阅读”；其余已拆出。</td></tr>
+<tr><td><b>T</b>estable<br>可测</td><td>能否用 Given/When/Then 判对错？</td><td><b>✓</b> 正常、无合格例句、加载失败三种情况都可验收。</td></tr>
+</tbody>
+</table>
+<div class="note"><span class="lbl">关键</span>
+不是六项都打 ✓ 就结束。<b>⚠ 表示故事还没准备好。</b>US1 当前卡在 E：“例句从哪来”没有答案，工程只能猜，所以还不能进入 plan。
+</div>
+
+<h3><span class="ic">第四步</span>把验收写清楚</h3>
+<pre><span class="p">US1 · 验收例子</span>
+
+<span class="k">AC1 · 正常解释</span>
+<span class="g">Given</span> 当前屏幕中有一个已确认可引用的差异词
+<span class="g">When</span> 学员点击它
+<span class="g">Then</span> 展示词性、至少一条带出处的真题语境例句、一个搭配短语
+<span class="g">And</span> 查看后能返回刚才的阅读位置
+
+<span class="k">AC2 · 没有合格例句</span>
+<span class="g">Given</span> 某词没有符合许可与质量要求的真题例句
+<span class="g">When</span> 学员点击它
+<span class="g">Then</span> 展示词性和搭配，并提示“暂无可引用的真题例句”
+<span class="g">And</span> 不展示来源不明或未经许可的例句
+
+<span class="k">AC3 · 加载失败</span>
+<span class="g">Given</span> 点击差异词后，解释内容暂时无法加载
+<span class="g">When</span> 加载失败
+<span class="g">Then</span> 显示失败提示和重试入口
+<span class="g">And</span> 不把失败误报为“没有例句”
+
+<span class="y">范围外</span>：重复展开规则、查词历史、自动推荐。</pre>
+
+<h3><span class="ic">第五步</span>只澄清真正影响产品决策的问题</h3>
+<ol>
+<li><b>许可边界</b>：哪些来源可以展示原句？无法确认许可时是否一律不用？</li>
+<li><b>无例句行为</b>：采用 AC2 降级，还是本轮不支持该词？</li>
+<li><b>是否保存查词记录</b>：建议 v1 不保存，历史记录留给 US3。</li>
+</ol>
+<div class="warn"><span class="lbl">Spec Kit 的实际限制</span>
+当前 <code>specify.md</code> 最多标记 <b>3 个</b>高影响 <code>[NEEDS CLARIFICATION]</code>；<code>clarify</code> 一轮最多问 <b>5 个</b>问题。先收敛范围，再澄清，不要把规格写成无限问题清单。
+</div>
+
+<h3><span class="ic">交付</span>交给 Spec Kit 的输入包</h3>
+<pre><span class="p">功能</span>：阅读中的差异词就地解释
+<span class="p">用户</span>：卡在雅思 5.5、背过词但阅读时认不出来的学习者
+<span class="p">范围</span>：US1；不含重复展开、查词历史、推荐练习
+<span class="p">价值</span>：不离开当前阅读语境，也能理解差异词在真题语境中的用法
+<span class="p">验收</span>：AC1 正常 / AC2 无合格例句 / AC3 加载失败
+<span class="p">约束</span>：保留 Episode 与现有校验；例句来源和许可可追溯；不新增遥测
+<span class="p">未决</span>：许可边界、无例句降级、v1 是否保存记录</pre>
+<div class="key"><span class="lbl">一句话记住 INVEST</span>
+<b>独立交付、不写死做法、对用户有价值、团队估得准、小到能做完、结果能验收。</b><br>
+Spec Kit 不会替你完成这层产品思考；它从已经收敛的故事与验收开始。
+</div>
+</section>
+
+<!-- 09 -->
+<section id="s9">
+<div class="tag">Part D · 交给工程</div>
+<h2><span class="n">09</span>Spec Kit：从 US1 一路走到代码</h2>
+<p class="sub">不再按“九个命令各讲一遍”，而是用同一个 US1 走一遍。每一步只回答：<b>输入什么、产出什么、你 review 什么。</b></p>
+
+<h3><span class="ic">前提</span>短路径与完整路径</h3>
+<table>
+<thead><tr><th style="width:18%">路径</th><th style="width:42%">顺序</th><th>什么时候用</th></tr></thead>
+<tbody>
+<tr><td><b>短路径</b></td><td><code>specify → plan → tasks → implement → converge</code></td><td>范围清楚、歧义少、较小且已理解的变化。</td></tr>
+<tr><td><b>完整路径</b></td><td><code>constitution</code>（每项目一次）<br><code>specify → clarify → plan → checklist → tasks → analyze → implement → converge</code></td><td>生产功能；有重要歧义，需要需求质量门和一致性检查。</td></tr>
+</tbody>
+</table>
+<div class="warn"><span class="lbl">顺序纠正</span>
+<code>checklist</code> 在 <code>plan</code> 之后、<code>tasks</code> 之前。它检查<b>规格是否完整、可验收</b>，不是检查代码是否正确。
+</div>
+<p>US1 有例句许可等未决项，下面演示完整路径；决策都清楚时可走短路径。</p>
+
+<h3><span class="ic">0</span>只做一次：安装与项目原则</h3>
+<p>终端只负责安装和初始化；其余命令在 Agent 聊天里逐个调用。</p>
+<pre><span class="c"># 终端：Python 3.11+、uv</span>
+<span class="k">uv tool install specify-cli</span>
+<span class="k">specify init</span> my-project <span class="v">--integration</span> qodercli
+<span class="k">cd</span> my-project
+
+<span class="c"># Agent 聊天：项目级原则，只建一次</span>
+<span class="v">/speckit-constitution</span> 本机优先；不新增遥测；保留 Episode 类型、validateEpisode 和现有测试；
+内容中间草稿使用 JSON；对外展示的真题例句必须来源与许可可追溯；变更须有自动化测试。</pre>
+<p><b>产出</b>：<code>.specify/memory/constitution.md</code>。<br>
+<b>你 review</b>：每条原则是否可判对错、是否真的不可协商。“代码质量要好”无法检查；“不改 Episode 类型”可以检查。</p>
+
+<h3><span class="ic">1</span><code>specify</code>：把 US1 变成 spec.md</h3>
+<pre><span class="v">/speckit-specify</span> 为阅读学习者增加“差异词就地解释”：
+点击当前漫画屏幕中的差异词，可查看词性、带来源与许可信息的真题语境例句和搭配，查看后能回到原阅读位置。
+本轮只交付 US1，不含重复词去重展开、查词历史和推荐练习。
+保留 Episode 类型与现有校验；不新增遥测。
+覆盖正常解释、无合格例句、解释加载失败三种验收。
+真题例句许可边界、无例句降级规则、v1 是否保存查词记录尚未确定，请显式标记。</pre>
+<p><b>产出</b>：</p>
+<ul>
+<li><code>specs/&lt;编号&gt;-word-context-help/spec.md</code></li>
+<li><code>checklists/requirements.md</code>（自动生成的需求质量清单）</li>
+<li><code>.specify/feature.json</code>（当前活动 feature 指针）</li>
+</ul>
+<p><b>你 review</b>：</p>
+<ol>
+<li><b>范围</b>：有没有偷偷加回去重、历史、推荐？</li>
+<li><b>抽象层级</b>：有没有出现 React、SQLite、接口路径等实现细节？</li>
+<li><b>可验收性</b>：AC1–AC3 是否完整？</li>
+<li><b>未决项</b>：三个产品问题是否被标出，而不是被猜掉？</li>
+</ol>
+<div class="note"><span class="lbl">你会看到的结构</span>
+<code>spec.md</code> 通常有 User Scenarios &amp; Testing（US1 + 验收）、Functional Requirements（FR-xxx）、Success Criteria、Key Entities、Assumptions。<b>故事讲价值与行为，FR 写可测试约束，Success Criteria 定义整体成功。</b>
+</div>
+
+<h3><span class="ic">2</span><code>clarify</code>：只解决高影响歧义</h3>
+<pre><span class="v">/speckit-clarify</span></pre>
+<p>它最多问 5 个问题。你回答时，要同时决定“答案是什么”和“范围是否变化”：</p>
+<table>
+<thead><tr><th style="width:27%">问题</th><th style="width:35%">一种可选择的答案</th><th>影响什么</th></tr></thead>
+<tbody>
+<tr><td>哪些真题例句可展示？</td><td>只用已确认许可且带出处的例句；无法确认的一律不展示。</td><td>数据来源、研究任务、异常验收。</td></tr>
+<tr><td>没有合格例句怎么办？</td><td>采用 AC2：显示词性和搭配，并提示暂无可引用例句。</td><td>US1 范围；不是删除该词支持。</td></tr>
+<tr><td>v1 保存查词记录吗？</td><td>不保存；历史记录留给 US3。</td><td>是否引入存储实体；决定 US1 能否保持 Small。</td></tr>
+</tbody>
+</table>
+<p><b>产出</b>：结果写回 <code>spec.md</code> 的 Clarifications 段。<br>
+<b>你 review</b>：未决项是否关闭；如果答案扩大范围，先重新过 INVEST，再进入 plan。</p>
+
+<h3><span class="ic">3</span><code>plan</code>：现在才讨论“怎么做”</h3>
+<pre><span class="v">/speckit-plan</span> 复用现有前端架构与内容包；不修改 Episode 类型和 validateEpisode；
+优先使用已确认许可且带出处的例句数据；v1 不保存查词记录；不新增遥测。
+所有新增或变更行为需要自动化测试。</pre>
+<p><b>产出</b>：<code>plan.md</code>，并按需生成 <code>research.md</code>、<code>data-model.md</code>、<code>contracts/</code>、<code>quickstart.md</code>。</p>
+<p><b>你 review</b>：Constitution Check 是否通过；技术决策能否追溯至 US1/FR；有没有越权加入历史或推荐；数据来源与异常处理是否可执行。</p>
+<div class="key"><span class="lbl">产品决策与实现决策的分界线</span>
+“v1 要不要保存记录”是<b>产品决策</b>，在 specify/clarify 决定。<br>
+“用现有存储组件还是新建模块”是<b>实现决策</b>，在 plan 决定。<br>
+plan 里突然出现前者，说明产品问题被工程层悄悄默认了。
+</div>
+
+<h3><span class="ic">4</span><code>checklist</code>：检查规格写得好不好</h3>
+<pre><span class="v">/speckit-checklist</span> 检查差异词就地解释的需求完整性、验收覆盖、范围边界和来源许可约束</pre>
+<p><b>产出</b>：<code>specs/…/checklists/&lt;name&gt;.md</code>。<br>
+<b>你 review</b>：正常与异常路径是否都有验收；范围是否封闭；FR 是否可测；许可要求是否明确。</p>
+<div class="warn"><span class="lbl">不要误解 checklist</span>
+勾选“规格要求许可可追溯”<b>不等于</b>代码已经遵守许可。这里检查<b>要求有没有写清楚</b>；实际遵守要靠后续测试、数据审校和内容检查。
+</div>
+
+<h3><span class="ic">5</span><code>tasks</code>：拆成可执行任务</h3>
+<pre><span class="v">/speckit-tasks</span></pre>
+<p>它读取 <code>spec.md</code> 和 <code>plan.md</code>，按用户故事生成任务。结构示意如下（实际编号与路径以生成结果为准）：</p>
+<pre><span class="c">## Phase 1: Setup</span>
+- [ ] T001 准备质量检查与测试环境 …
+
+<span class="c">## Phase 2: Foundational</span>
+- [ ] T002 整理可引用的差异词与例句数据结构 …
+
+<span class="c">## Phase 3: US1（P1）差异词就地解释</span>
+- [ ] T003 [US1] 实现解释数据读取与来源字段 …       <span class="c"># FR</span>
+- [ ] T004 [US1] 实现点击解释与返回 …               <span class="c"># AC1</span>
+- [ ] T005 [US1] 实现无例句与加载失败降级 …         <span class="c"># AC2/AC3</span>
+- [ ] T006 [US1] 为三种验收补充自动化测试 …         <span class="c"># 验收</span>
+
+<span class="c">## Final Phase: Polish</span>
+- [ ] T007 检查可访问性、错误提示与文档 …</pre>
+<p><b>你 review</b>：每条任务有文件路径；能追溯到 US1；没有范围外任务；真正互不依赖的任务才标 <code>[P]</code>。</p>
+
+<h3><span class="ic">6</span><code>analyze</code>：先查跨文档矛盾</h3>
+<pre><span class="v">/speckit-analyze</span></pre>
+<p><b>产出</b>：对话里的问题报告，<b>不自动修改文件</b>。重点查：</p>
+<ul>
+<li>spec 说“不保存”，plan 是否设计了持久化？</li>
+<li>AC2 要求“提示无例句”，tasks 是否包含？</li>
+<li>每条 FR 是否在 plan 和 tasks 中都有对应实现？</li>
+</ul>
+<p>报告按 CRITICAL/HIGH/MEDIUM/LOW 分级。你来决定：产品矛盾改 spec，技术矛盾改 plan，遗漏任务改 tasks。</p>
+
+<h3><span class="ic">7</span><code>implement</code>：按依赖顺序实现</h3>
+<pre><span class="v">/speckit-implement</span> 先实现 US1，不要实现 US2–US4</pre>
+<p>你 review 的不是“写了多少代码”，而是：<b>AC1–AC3 是否通过、范围是否守住、现有测试是否仍通过。</b></p>
+
+<h3><span class="ic">8</span><code>converge</code>：拿代码核对规格</h3>
+<pre><span class="v">/speckit-converge</span></pre>
+<p><b>产出</b>：代码与 spec/plan/tasks 的差距；有缺口就追加任务，<b>不重编号</b>；无缺口时报告 <b>✅ Converged</b>。修复后重复 <code>implement → converge</code>。</p>
+<div class="warn"><span class="lbl">Converged 不等于产品已验证</span>
+它只表示<b>代码与已批准规格一致</b>，不表示真实用户已经获得预期收益。用户价值仍要靠访谈、试用或使用数据验证。
+</div>
+
+<h3><span class="ic">追溯</span>用一条链检查断点</h3>
+<div class="flow">
+  <div class="fp"><div class="a">用户痛点</div><div class="b">背了却认不出来</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">US1</div><div class="b">就地理解差异词</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">AC1–AC3</div><div class="b">正常/无例句/失败</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">FR + plan</div><div class="b">约束与技术设计</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">Tasks</div><div class="b">实现与测试</div></div>
+  <div class="arrow">→</div>
+  <div class="fp"><div class="a">Converge</div><div class="b">代码与规格一致</div></div>
+</div>
+<p><b>任务不对应故事</b> → 改 tasks；<b>技术方案偏离需求</b> → 改 plan；<b>规格本身不完整</b> → 改 spec 并重新澄清。</p>
+
+<h3><span class="ic">提醒</span>最容易用错的五个地方</h3>
+<ol>
+<li><b>一次调用全部命令</b>：不要；每个命令后先读产物、做产品 review。</li>
+<li><b>把 specify 当成“AI 自动想清楚需求”</b>：不是；它只把输入结构化，不替你验证用户问题。</li>
+<li><b>先 plan 再补产品决策</b>：不要；高影响歧义先在 spec/clarify 关闭。</li>
+<li><b>把 checklist 当功能测试</b>：不是；它检查规格质量，代码正确性靠 tests/implement/converge。</li>
+<li><b>靠 git 分支切换 feature</b>：不对；活动 feature 由 <code>.specify/feature.json</code> 决定。</li>
+</ol>
+
+<h3><span class="ic">另两个入口</span>不用走完整 SDD</h3>
+<pre><span class="c"># 想法评估：go / needs-clarification / kill</span>
+<span class="k">specify extension add assess</span>
+<span class="v">/speckit-assess-intake</span> → research → define → shape → decide
+
+<span class="c"># Bug 修复：无需先有 feature workflow</span>
+<span class="k">specify extension add bug</span>
+<span class="v">/speckit-bug-assess</span> → fix → test</pre>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+<div class="tag">Reference</div>
+<h2><span class="n">10</span>一页速查：什么情况用哪个</h2>
+
+<table>
+<thead><tr><th style="width:42%">我现在的状态</th><th style="width:26%">用这个</th><th>产出交给谁</th></tr></thead>
+<tbody>
+<tr><td>不知道用户是谁、问题是什么</td><td>双钻 Discover + <b>同理心地图</b></td><td>Pains/Gains → VPC 左半边</td></tr>
+<tr><td>知道人群，但不确定他要完成的<b>进步</b></td><td>JTBD（含竞争性替代 + Job Map）</td><td>Jobs → VPC 左半边；机会点 → MoSCoW</td></tr>
+<tr><td>有功能想法，不确定该不该做</td><td><b>VPC</b>：它连不连得上已证实痛点</td><td>未匹配功能 → Won't；未满足痛点 → Must</td></tr>
+<tr><td>判断这盘生意算不算得过账</td><td><b>BMC</b>（按边际成本算）</td><td>成本参数 → 定价与内容配比</td></tr>
+<tr><td>有假设，但没有证据</td><td><b>BML</b>：先找 riskiest assumption</td><td>实验结果 → 升级证据等级</td></tr>
+<tr><td>方向定了，要切范围</td><td><b>MoSCoW</b>（先写 Won't）</td><td>Must 清单 → 用户故事</td></tr>
+<tr><td>范围定了，要能验收</td><td><b>故事 + Given/When/Then + INVEST</b></td><td>规格 → Spec Kit</td></tr>
+<tr><td>要交给工程生成代码</td><td><b>Spec Kit</b>（九步）</td><td>代码 + converge 报告</td></tr>
+<tr><td>有明确规格的窄修复</td><td><b>都不用</b>，直接改代码</td><td>—（SKILL.md 明确排除）</td></tr>
+</tbody>
+</table>
+
+<h3>你项目当前的三个正确动作（按顺序）</h3>
+<div class="stack">
+<div class="st g"><div class="k">① 做假设 A 的小测</div><div class="v">20 题（10 词汇 + 10 长句），内测群人工收带逐题标注。<b>成本一个周末，收益是把基石假设从三级升到一级。</b>这一条做完，题型、词表、8000 词的争论会同时有答案。</div></div>
+<div class="st"><div class="k">② 补 3–5 场访谈</div><div class="v">把同理心地图的空格填上：做错一道题之后他<b>具体</b>做什么、怎么判断"值得再练"、那 3 个背词 App 分别为什么放弃。同时专门测"漫画 = 低幼"这条孤证。</div></div>
+<div class="st y"><div class="k">③ 错因分析用绿野仙踪先试</div><div class="v">后台人工给 5 个学员写错因，看他们<b>重练同类题的正确率是否上升</b>。这验证的是唯一有一级证据、且完全没实现的痛点③——比先做生图支线重要得多。</div></div>
+</div>
+
+<div class="key"><span class="lbl">最后一条</span>
+SKILL.md 第 21 行：<b>"A product conclusion remains a hypothesis until validated with users or observed use."</b>
+产品结论在与用户验证或被实际使用之前，<b>一直是假设</b>。
+上面每个工具的作用都只有一个——<b>逼你写下这条是几级证据，然后去把它升上去。</b>
+</div>
+
+<footer>
+生成于 2026-11-25 · 方法定义取自 <code>product-design skills/SKILL.md</code> 与 <code>references/methods.md</code> 的一手来源；实操例子取自本项目记忆（target-learners、content-automation-workflow）与 <code>tools/spec-kit</code> 实际文件。配套索引版：<code>产品设计技能回顾.html</code>
+</footer>
+</section>
+</main>
+</div>
+<script>
+const b=document.getElementById('bar');
+addEventListener('scroll',()=>{const h=document.documentElement;
+b.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+const links=[...document.querySelectorAll('nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;
+  links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))})},
+  {rootMargin:'-12% 0px -78% 0px'});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>

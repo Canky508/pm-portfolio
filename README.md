@@ -1,11 +1,14 @@
 # 谭倩琪 · 产品作品集
 
-一个纯静态、移动优先的求职作品集页面，集中展示 4 个产品：
+一个纯静态、移动优先的求职作品集页面，集中展示 4 个产品 + 3 件自研技能与工具：
 
 1. 哒乐星 StarFun（校园社交 · 蒲公英内测）
 2. 挪啦（重要短信提醒 · Android 已上架）
 3. 漫画学雅思 / 芽芽英语（微信小程序 · 可交互原型）
 4. 金灵酒鬼（AI 调酒 Web MVP · 48h 黑客松 · 在线预览）
+5. 文献综述 Skill（lit-review / lit-review-revise / varmap）
+6. 研迹 · 文献综述工作台（本地优先的文献检索与分析网页）
+7. 产品设计 Skill（六步工作流 + Spec Kit）
 
 ## 本地预览
 
@@ -25,7 +28,11 @@ npx serve .
 - `demo/yaya/`：漫画学雅思可交互原型（来自漫画学雅思项目的交互原型）
 - `demo/starfun/`：哒乐星交互原型（来自 `starfun-app` 的 `docs/design/forest/prototype`，已去掉右侧说明面板，只保留主题切换与操作按钮）
 - `demo/jinling/`：金灵酒鬼在线预览（可交互完整流程，示例数据，不调用真实 AI）
+- `demo/yanji/`：研迹 · 文献综述工作台（单文件网页，导入 RIS / ENW 即可试用）
+- `demo/design-skill/`：产品设计技能回顾与实操手册（两份单文件 HTML）
+- `demo/varmap/`：13 议题变量关系网络图（单文件，建议电脑宽屏查看）
 - `assets/`：截图、图标与二维码
+- `assets/yanji-*.webp`：研迹的四张分析界面截图
 - `assets/qr-site.svg` / `qr-site.png`：指向线上地址的二维码
 - `assets/og.png`：分享封面图
 
@@ -34,6 +41,10 @@ npx serve .
 - 哒乐星交互原型：`/demo/starfun/index.html`
 - 漫画学雅思 H5 原型：`/demo/yaya/index.html`
 - 金灵酒鬼在线预览：`/demo/jinling/index.html`（示例数据，不调用真实 AI）
+- 研迹 · 文献综述工作台：`/demo/yanji/index.html`
+- 产品设计技能回顾：`/demo/design-skill/review.html`
+- 产品设计方法实操手册：`/demo/design-skill/handbook.html`
+- 13 议题变量关系网络图：`/demo/varmap/index.html`
 
 > 金灵酒鬼在作品集中以「在线预览」形式展示，使用示例数据，不调用真实 AI。
 

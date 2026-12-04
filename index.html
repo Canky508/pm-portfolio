@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ee">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="谭倩琪的产品作品集：哒乐星 StarFun、挪啦、漫画学雅思、金灵酒鬼。4 个产品分别做了什么、关键指标与能力。">
+<meta name="description" content="谭倩琪的产品作品集：哒乐星 StarFun、挪啦、漫画学雅思、金灵酒鬼，以及文献综述、文献检索、产品设计 3 套自研技能与工具。">
 <title>谭倩琪 · 产品作品集 2026</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="谭倩琪 · 产品作品集 2026">
-<meta property="og:description" content="哒乐星、挪啦、漫画学雅思、金灵酒鬼：4 个产品、2,700+ 用户、付费转化 10%、48h MVP。">
+<meta property="og:description" content="哒乐星、挪啦、漫画学雅思、金灵酒鬼：4 个产品、2,700+ 用户、付费转化 10%、48h MVP；另有 3 套自研技能与工具。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://canky508.github.io/pm-portfolio/assets/og.png">
 <style>
@@ -154,7 +154,7 @@
   /* ---------- method ---------- */
   .method{padding:clamp(54px,7vw,92px) 0 clamp(30px,4vw,46px)}
   .method-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:40px;align-items:end;margin-bottom:44px}
-  .method h2,.section-title{
+  .method h2,.section-title,.skill-lab h2{
     font-family:var(--serif);font-weight:700;font-size:clamp(28px,3.6vw,44px);line-height:1.3;letter-spacing:-.025em;margin:0
   }
   .method-head p{margin:0;color:var(--muted);font-size:14px;line-height:2}
@@ -173,6 +173,50 @@
   .matrix-row b i{width:6px;height:6px;border-radius:50%;background:var(--c,var(--ink));font-style:normal}
   .matrix-row .ev{color:var(--muted);font-size:11.5px;line-height:1.7}
 
+  /* ---------- skills ---------- */
+  .skill-lab{position:relative;padding:clamp(54px,7vw,96px) 0 clamp(40px,5vw,64px);border-top:1px solid var(--line);scroll-margin-top:74px;overflow:hidden}
+  .skill-lab::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(740px 420px at 10% 0%,rgba(47,93,80,.075),transparent 65%),
+               radial-gradient(680px 420px at 94% 100%,rgba(224,160,47,.10),transparent 68%)}
+  .skill-lab .wrap{position:relative}
+  .skill-lab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+  .skill-lab-card{--c:var(--ink);position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;
+    background:rgba(255,255,255,.52);padding:24px 22px 20px;box-shadow:0 10px 30px rgba(39,32,20,.05);
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .skill-lab-card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--c),transparent 88%);opacity:.85}
+  .skill-lab-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(39,32,20,.11);border-color:color-mix(in srgb,var(--c) 28%,var(--line))}
+  .skill-kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .skill-no{font-family:var(--serif);font-size:11px;letter-spacing:.14em;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 32%,transparent);border-radius:999px;padding:3px 9px}
+  .skill-cat{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.5}
+  .skill-lab-card h3{font-family:var(--serif);font-size:clamp(21px,2vw,25px);line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+  .skill-tagline{font-size:12.5px;line-height:1.8;color:var(--ink-2);margin:0 0 16px;min-height:3.6em}
+  .skill-lab-card ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+  .skill-lab-card ul li{position:relative;padding-left:14px;font-size:11.8px;line-height:1.8;color:var(--muted)}
+  .skill-lab-card ul li::before{content:"";position:absolute;left:0;top:.75em;width:5px;height:1.5px;background:var(--c);opacity:.8}
+  .skill-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:12px 0;margin:auto 0 14px}
+  .skill-stats b{display:block;font-family:var(--serif);font-size:clamp(20px,2.1vw,26px);line-height:1.05;letter-spacing:-.02em}
+  .skill-stats span{display:block;font-size:9.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .skill-lab-card .skill-line{margin-top:0;margin-bottom:14px}
+  .skill-lab-card .skill-line span{font-size:9.8px;padding:3px 8px}
+  .skill-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
+  .skill-links .btn{font-size:10.5px;padding:7px 11px}
+  .skill-note{font-size:9.8px;line-height:1.75;color:var(--muted);margin:10px 0 0}
+  .mini-flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 14px}
+  .mini-flow span{font-size:9.5px;color:var(--muted);border:1px solid var(--line-soft);border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.5)}
+  .mini-flow i{font-style:normal;font-size:9px;color:var(--muted);opacity:.6}
+  .gallery.wide{grid-auto-columns:minmax(260px,1fr)}
+  .skill-lab-gallery-head{margin-top:clamp(30px,4vw,46px);scroll-margin-top:80px}
+  .skill-lab-foot{margin-top:14px;font-size:10.5px;color:var(--muted);line-height:1.85}
+  @media(max-width:980px){
+    .skill-lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .skill-lab-card:last-child{grid-column:1/-1}
+  }
+  @media(max-width:720px){
+    .skill-lab-grid{grid-template-columns:1fr}
+    .skill-lab-card:last-child{grid-column:auto}
+    .skill-tagline{min-height:0}
+  }
 
   .case-metrics{margin:0 0 26px;padding:16px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .case-metrics .metric-grid{grid-template-columns:repeat(3,1fr);gap:20px}
@@ -365,6 +409,7 @@
   }
   .overlay .close:hover{background:rgba(255,255,255,.2)}
   .lightbox-inner{max-width:min(92vw,430px);text-align:center;position:relative}
+  .lightbox-inner.wide{max-width:min(94vw,1100px)}
   .lightbox-inner img{max-height:80vh;width:auto;max-width:100%;margin:0 auto;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
   .lightbox-cap{color:rgba(255,255,255,.7);font-size:12px;margin-top:14px;line-height:1.7}
   .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:18px;display:grid;place-items:center}
@@ -458,6 +503,7 @@
       <a href="#nuola" data-nav="nuola">挪啦</a>
       <a href="#yaya" data-nav="yaya">漫画学雅思</a>
       <a href="#jinling" data-nav="jinling">金灵酒鬼</a>
+      <a href="#skills" data-nav="skills">技能</a>
       <a href="#about" data-nav="about">能力</a>
     </nav>
     <div class="top-actions">
@@ -486,6 +532,7 @@
           </div>
           <div class="hero-actions">
             <a class="btn" href="#starfun">看我做的 <span class="arw">↓</span></a>
+            <a class="btn ghost" href="#skills">技能与工具 <span class="arw">↓</span></a>
             <a class="btn ghost" href="mailto:tqq14706849844@163.com">联系我</a>
           </div>
         </div>
@@ -515,7 +562,7 @@
     <div class="wrap">
       <div class="method-head reveal">
         <div><p class="eyebrow">CAPABILITIES</p><h2>能力与证据</h2></div>
-        <p>5 项能力，对应 4 个真做过的产品。</p>
+        <p>6 项能力，对应 4 个真做过的产品和 3 套可复用技能。</p>
       </div>
       <div class="matrix reveal" role="table" aria-label="能力与证据">
         <div class="matrix-row head" role="row"><span>能力</span><span>对应产出</span><span>量化结果</span></div>
@@ -524,8 +571,9 @@
         <div class="matrix-row" role="row" style="--c:var(--starfun)"><b><i></i>交互原型</b><span>App / 小程序 / Web 原型</span><span class="ev">App / 小程序 / Web 均可点开</span></div>
         <div class="matrix-row" role="row" style="--c:var(--jl)"><b><i></i>AI 应用</b><span>人格设定、提示词、超时降级</span><span class="ev">48h 完成 AI MVP · 10s 兜底</span></div>
         <div class="matrix-row" role="row" style="--c:var(--nuola)"><b><i></i>上线与运营</b><span>安卓上架、软著 / 备案、推广与转化</span><span class="ev">2,794 注册 · 10% 付费</span></div>
+        <div class="matrix-row" role="row" style="--c:var(--yaya)"><b><i></i>方法沉淀</b><span>文献综述 / 产品设计 Skill、研迹文献工作台</span><span class="ev">3 套可复用 Skill · 1 个本地优先网页工具</span></div>
       </div>
-      <div class="tools reveal"><span>HTML / CSS</span><span>React Native</span><span>微信开发者工具</span><span>Claude / Codex</span><span>ComfyUI</span><span>n8n</span><span>Prompt / Agent</span><span>SPSS / Excel</span><span>SQL 基础</span></div>
+      <div class="tools reveal"><span>HTML / CSS</span><span>React Native</span><span>微信开发者工具</span><span>Claude / Codex</span><span>Claude Code Skill</span><span>Spec Kit</span><span>ComfyUI</span><span>n8n</span><span>Prompt / Agent</span><span>SPSS / Excel</span><span>SQL 基础</span></div>
     </div>
   </section>
 
@@ -808,6 +856,99 @@
     </div>
   </article>
 
+  <!-- ================= 05 SKILLS & TOOLS ================= -->
+  <section class="skill-lab" id="skills">
+    <div class="wrap">
+      <div class="method-head reveal">
+        <div><p class="eyebrow">SKILLS &amp; TOOLS</p><h2>我还把方法，<br>做成了能复用的工具。</h2></div>
+        <p>3 件自己写、自己用的东西：文献综述 Skill、文献检索工作台、产品设计 Skill。它们不是「提示词合集」，而是有流程、有产出物、有边界的方法。</p>
+      </div>
+
+      <div class="skill-lab-grid">
+        <article class="skill-lab-card reveal" style="--c:var(--starfun)">
+          <div class="skill-kicker"><span class="skill-no">01</span><span class="skill-cat">RESEARCH SKILL<br>CLAUDE CODE</span></div>
+          <h3>文献综述 Skill</h3>
+          <p class="skill-tagline">让 AI 按学术标准读文献，<br>而不是「看起来像读过」。</p>
+          <ul>
+            <li>从检索式开始：WoS / CNKI 的字段、引号、降噪顺序，先搜再定方向</li>
+            <li>把 93 篇英文文献逐篇拆成 8 维结构化证据，主题从内容里长出来，不套预设框架</li>
+            <li>另配改稿技能：每句断言回原文核证；varmap 把 13 个议题画成可溯源的变量关系图</li>
+          </ul>
+          <div class="skill-stats">
+            <div><b>93</b><span>篇逐篇精读</span></div>
+            <div><b>8</b><span>维证据编码</span></div>
+            <div><b>13</b><span>张议题关系图</span></div>
+          </div>
+          <div class="skill-line"><span>检索式设计</span><span>8 维编码</span><span>主题聚类</span><span>证据溯源</span><span>单文件 HTML</span></div>
+          <div class="skill-links">
+            <a class="btn small" href="demo/varmap/index.html" target="_blank" rel="noopener">打开变量关系图 <span class="arw">↗</span></a>
+            <a class="btn ghost small" href="#skills-gallery">看工具截图</a>
+          </div>
+          <p class="skill-note">Skill 文件：lit-review · lit-review-revise · varmap；关系图建议电脑宽屏看。</p>
+        </article>
+
+        <article class="skill-lab-card reveal" style="--c:var(--yaya)">
+          <div class="skill-kicker"><span class="skill-no">02</span><span class="skill-cat">WEB TOOL<br>LOCAL-FIRST</span></div>
+          <h3>研迹 · 文献综述工作台</h3>
+          <p class="skill-tagline">把文献从「检索 → 下载 → 阅读 → 写作」<br>串成一个网页。</p>
+          <ul>
+            <li>知网 / WoS 检索后导入 ENW / RIS / BibTeX / CSV，自动解析元数据、标出重复</li>
+            <li>一键跳 Sci-Hub / 谷歌学术 / 知网，也能把学校图书馆加进下载源</li>
+            <li>自动出年份、期刊、主题聚类、方法分布与阅读计划，导出 CSV / Markdown / HTML 报告</li>
+            <li>纯前端、数据只存在本机浏览器；AI 分析可选，不填 API 也能用</li>
+          </ul>
+          <div class="skill-stats">
+            <div><b>358</b><span>篇一次导入</span></div>
+            <div><b>8</b><span>个主题自动聚类</span></div>
+            <div><b>20</b><span>种期刊分布</span></div>
+          </div>
+          <div class="skill-line"><span>纯前端</span><span>localStorage</span><span>Chart.js</span><span>多源检索</span><span>可导出</span></div>
+          <div class="skill-links">
+            <a class="btn small" href="demo/yanji/index.html" target="_blank" rel="noopener">打开在线工具 <span class="arw">↗</span></a>
+            <a class="btn ghost small" href="#skills-gallery">看分析截图</a>
+          </div>
+          <p class="skill-note">建议用 Chrome / Edge 打开；导入 RIS / ENW 即可试完整流程。</p>
+        </article>
+
+        <article class="skill-lab-card reveal" style="--c:var(--nuola)">
+          <div class="skill-kicker"><span class="skill-no">03</span><span class="skill-cat">PRODUCT METHOD<br>SPEC KIT</span></div>
+          <h3>产品设计 Skill</h3>
+          <p class="skill-tagline">把模糊想法，推到可验证的决策，<br>和能落地的规格。</p>
+          <ul>
+            <li>六步工作流：问题定义 → 发现 → JTBD / VPC → 选方向 → 用户故事 + 验收例子 → Spec Kit 交接</li>
+            <li>24 行主文件只规定「怎么做决定」，不规定「填哪些表」；流程随不确定性伸缩</li>
+            <li>配 8 个方法的一手来源映射 + 可安装的 Spec Kit，产出决策记录、优先级范围与验收标准</li>
+            <li>边界清楚：已有共识规格的窄范围修复，不用这套</li>
+          </ul>
+          <div class="skill-stats">
+            <div><b>6</b><span>步工作流</span></div>
+            <div><b>8</b><span>个方法映射</span></div>
+            <div><b>24</b><span>行主文件</span></div>
+          </div>
+          <div class="skill-line"><span>Double Diamond</span><span>JTBD</span><span>MoSCoW</span><span>User Story</span><span>Spec Kit</span></div>
+          <div class="mini-flow"><span>不确定</span><i>→</i><span>定义</span><i>→</i><span>证据</span><i>→</i><span>范围</span><i>→</i><span>可测试</span><i>→</i><span>规格</span></div>
+          <div class="skill-links">
+            <a class="btn small" href="demo/design-skill/review.html" target="_blank" rel="noopener">技能回顾 <span class="arw">↗</span></a>
+            <a class="btn ghost small" href="demo/design-skill/handbook.html" target="_blank" rel="noopener">实操手册 <span class="arw">↗</span></a>
+          </div>
+          <p class="skill-note">手册里的例子来自漫画学雅思的真实产品定义；两份文档建议电脑打开。</p>
+        </article>
+      </div>
+
+      <div class="gallery-head skill-lab-gallery-head reveal" id="skills-gallery">
+        <div><h3>研迹长这样</h3><p>导入 → 文献库 → 分析综述，数据留在本机。</p></div>
+        <div class="gallery-nav"><button class="icon-btn" type="button" data-scroll="-1" aria-label="向左看">←</button><button class="icon-btn" type="button" data-scroll="1" aria-label="向右看">→</button></div>
+      </div>
+      <div class="gallery wide reveal" data-gallery>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yanji-overview.webp" alt="研迹文献分析总览" width="929" height="601" loading="lazy" decoding="async"></div><figcaption><b>总览</b> 358 篇文献 → 8 个主题、20 种期刊</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yanji-topics.webp" alt="研迹主题聚类" width="900" height="635" loading="lazy" decoding="async"></div><figcaption><b>聚类</b> 主题大小就是证据密度</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yanji-trends.webp" alt="研迹研究趋势与方法分布" width="929" height="637" loading="lazy" decoding="async"></div><figcaption><b>趋势</b> 年份趋势、方法分布与阅读计划</figcaption></figure>
+        <figure class="shot"><div class="frame"><span class="zoom-hint">＋</span><img src="assets/yanji-ai.webp" alt="研迹 AI 深度分析" width="883" height="655" loading="lazy" decoding="async"></div><figcaption><b>AI</b> 可选分析，接口和密钥自己填</figcaption></figure>
+      </div>
+      <p class="skill-lab-foot reveal">这些技能和工具都在真实项目里跑过：服务企业国际化综述（358 篇初检 → 93 篇精读）、市场营销与产品设计综述（4,061 篇去重池）、芽芽英语产品定义。都按「能交给别人复用」的标准写，不是一次性脚本。</p>
+    </div>
+  </section>
+
   <!-- ================= about / contact ================= -->
   
 
@@ -849,6 +990,7 @@
       <a href="#nuola" style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px">02 挪啦 <span style="float:right;color:var(--muted)">↘</span></a>
       <a href="#yaya" style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px">03 漫画学雅思 <span style="float:right;color:var(--muted)">↘</span></a>
       <a href="#jinling" style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px">04 金灵酒鬼 <span style="float:right;color:var(--muted)">↘</span></a>
+      <a href="#skills" style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px">技能与工具 <span style="float:right;color:var(--muted)">↘</span></a>
       <a href="#about" style="padding:12px 0;border-bottom:1px solid var(--line);font-size:14px">能力 <span style="float:right;color:var(--muted)">↘</span></a>
       <a href="mailto:tqq14706849844@163.com" style="padding:12px 0;font-size:14px">邮件联系 <span style="float:right;color:var(--muted)">↗</span></a>
     </div>
@@ -1065,7 +1207,7 @@
     var cap = shot.querySelector('figcaption');
     if(!img) return;
     shot.addEventListener('click', function(){
-      lbImgs = $$('[data-gallery] .shot img').map(function(i){ return {src:i.currentSrc||i.src, alt:i.alt}; });
+      lbImgs = $$('[data-gallery] .shot img').map(function(i){ return {src:i.currentSrc||i.src, alt:i.alt, wide:i.naturalWidth > i.naturalHeight}; });
       lbCaps = $$('[data-gallery] .shot figcaption').map(function(f){ return f.textContent.trim(); });
       var all = $$('[data-gallery] .shot img');
       lbIndex = all.indexOf(img);
@@ -1076,6 +1218,8 @@
   function showLb(){
     var item = lbImgs[lbIndex]; if(!item) return;
     var im = $('#lbImg'); im.src = item.src; im.alt = item.alt || '';
+    var inner = document.querySelector('.lightbox-inner');
+    if(inner) inner.classList.toggle('wide', !!item.wide);
     $('#lbCap').textContent = lbCaps[lbIndex] || '';
   }
   $('#lbPrev') && $('#lbPrev').addEventListener('click', function(e){ e.stopPropagation(); lbIndex = (lbIndex - 1 + lbImgs.length) % lbImgs.length; showLb(); });

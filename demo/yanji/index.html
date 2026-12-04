@@ -1,0 +1,2391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="本地优先的文献综述助手 — 导入、分析、导出综述大纲">
+<title>研迹 · 文献综述助手</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #1a1f1c;
+  --muted: #5f6b65;
+  --paper: #f6f3ea;
+  --card: #fffdf6;
+  --line: #ddd9cd;
+  --green: #1e5c3f;
+  --lime: #d9ea7a;
+  --accent: #b84d2e;
+  --blue: #2c6088;
+  --shadow: 0 12px 36px #1a302510;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.6 Inter, "Microsoft YaHei", system-ui, sans-serif; }
+
+/* Top bar */
+.topbar { height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 max(20px, calc((100% - 1200px)/2)); background: #15382a; color: #fff; position: sticky; top: 0; z-index: 30; }
+.brand { font-family: Georgia, "Songti SC", serif; font-size: 24px; font-weight: 800; color: #fff; text-decoration: none; letter-spacing: .02em; }
+.brand span { font-weight: 400; font-size: 12px; opacity: .6; margin-left: 8px; letter-spacing: .1em; }
+.topbar .quick-stats { margin-left: auto; display: flex; gap: 16px; font-size: 12px; opacity: .85; }
+.topbar .quick-stats b { font-family: Georgia; font-size: 16px; }
+.topbar button { background: #ffffff18; color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 12px; transition: .15s; }
+.topbar button:hover { background: #ffffff30; }
+
+/* Tabs */
+nav.tabs { display: flex; background: #e6e1d4; padding: 5px; border-radius: 10px; position: sticky; top: 74px; z-index: 20; margin: 0 auto; max-width: 1200px; box-shadow: var(--shadow); }
+nav.tabs button { flex: 1; background: transparent; border: 0; border-radius: 8px; padding: 10px; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; transition: .15s; white-space: nowrap; }
+nav.tabs button.active { background: var(--card); color: var(--green); box-shadow: 0 2px 10px #0001; }
+nav.tabs button i { font-style: normal; margin-right: 5px; }
+
+/* Main */
+main { max-width: 1200px; margin: auto; padding: 24px 20px 60px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; box-shadow: 0 4px 16px #1a2a1c08; }
+.card h3 { margin: 0 0 12px; font: 700 18px/1.3 Georgia, "Songti SC", serif; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+/* Form */
+label { display: block; color: var(--muted); font-size: 11px; font-weight: 700; margin: 10px 0 3px; text-transform: uppercase; letter-spacing: .05em; }
+input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; background: #fff; color: var(--ink); font: inherit; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px #1e5c3f15; }
+textarea { min-height: 80px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Buttons */
+.btn { display: inline-block; border: 0; border-radius: 7px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; transition: .15s; text-align: center; }
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.btn-pri { background: var(--green); color: #fff; }
+.btn-sec { background: var(--lime); color: #1a3020; }
+.btn-ghost { background: transparent; border: 1px solid #ccc; color: var(--ink); }
+.btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 5px; font-weight: 500; }
+.btn-xs { padding: 2px 8px; font-size: 10px; border-radius: 4px; font-weight: 500; }
+.btn-full { width: 100%; }
+
+/* Drop zone */
+.dropzone { border: 2px dashed #c5bfb0; border-radius: 12px; padding: 36px 20px; text-align: center; cursor: pointer; transition: .2s; background: #fefdf8; }
+.dropzone:hover, .dropzone.drag { border-color: var(--green); background: #eef5e0; }
+.dropzone .icon { font-size: 38px; margin-bottom: 8px; }
+.dropzone p { color: var(--muted); font-size: 13px; }
+.dropzone .formats { font-size: 11px; color: #999; margin-top: 4px; }
+
+/* Paper table */
+.paper-table { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.paper-row { display: grid; grid-template-columns: 36px 1fr 120px 200px; gap: 10px; align-items: start; padding: 12px 14px; border-bottom: 1px solid #ece8da; font-size: 13px; background: var(--card); cursor: pointer; transition: .1s; }
+.paper-row:hover { background: #f9f7ed; }
+.paper-row.expanded { background: #f3f0e2; }
+.paper-row .idx { color: var(--muted); text-align: center; padding-top: 2px; }
+.paper-row .info b { display: block; }
+.paper-row .info .meta { font-size: 11px; color: var(--muted); }
+.paper-row .kw { display: flex; flex-wrap: wrap; gap: 3px; align-items: start; padding-top: 2px; }
+.paper-row .kw span { font-size: 10px; background: #e8eade; color: var(--green); padding: 2px 7px; border-radius: 10px; white-space: nowrap; cursor: pointer; }
+.paper-row .kw span:hover { background: #c8d8b0; }
+.paper-row .links { display: flex; gap: 3px; flex-wrap: wrap; align-items: start; padding-top: 2px; }
+.paper-row .links a { font-size: 10px; padding: 3px 7px; border-radius: 4px; text-decoration: none; background: #e5eee0; color: var(--green); white-space: nowrap; }
+.paper-row .links a:hover { background: #c5dbb5; }
+.paper-row .links a.scihub { background: #fbe8d0; color: #8b4a1a; }
+.paper-row .links a.custom { background: #f0e8f5; color: #5a3a6e; }
+.paper-row .links a.libproxy { background: #e8edf5; color: #2e4a6e; }
+.paper-row .links a.scholar { background: #e8f0fa; color: #1a5a9a; }
+.dl-check { display: flex; align-items: center; gap: 3px; font-size: 10px; cursor: pointer; white-space: nowrap; color: var(--muted); user-select: none; }
+.dl-check input { width: auto; margin: 0; }
+/* Source links popup */
+.source-links-popup { display: flex; flex-wrap: wrap; gap: 3px; }
+.source-links-popup a { font-size: 10px; padding: 2px 8px; border-radius: 4px; text-decoration: none; white-space: nowrap; }
+.paper-detail { display: none; grid-column: 1 / -1; padding: 12px 0 6px; font-size: 13px; border-top: 1px solid #ece8da; margin-top: 4px; }
+.paper-detail.show { display: block; }
+.paper-detail .abstract { color: var(--ink); line-height: 1.7; white-space: pre-wrap; }
+.paper-detail .notes-area { width: 100%; margin-top: 8px; }
+.paper-header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.paper-header input { width: auto; flex: 1; min-width: 140px; }
+.paper-header .status-btns { display: flex; gap: 4px; }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.toolbar input { width: auto; flex: 1; min-width: 160px; }
+.toolbar select { width: auto; }
+
+/* Analysis panels */
+.analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.analysis-grid .card { min-height: 280px; position: relative; }
+.analysis-grid .card canvas, .analysis-grid .card .chart-wrap { max-height: 260px; }
+.analysis-grid .full { grid-column: 1 / -1; }
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap canvas { width: 100% !important; }
+
+/* Topic clusters */
+.topic-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.topic-card { background: var(--card); border-left: 4px solid var(--green); border-radius: 10px; padding: 16px; box-shadow: 0 2px 10px #00000008; }
+.topic-card h4 { margin: 0 0 6px; font-size: 15px; }
+.topic-card .topic-papers { font-size: 12px; color: var(--muted); }
+.topic-card .topic-papers div { padding: 3px 0; border-bottom: 1px solid #f0ede0; }
+
+/* Reading plan */
+.plan-section { margin-bottom: 18px; }
+.plan-section h4 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+.plan-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; font-size: 13px; border-bottom: 1px solid #f0ede0; }
+.plan-item .rank { font-size: 11px; color: var(--muted); min-width: 20px; }
+.plan-item .reason { font-size: 11px; color: var(--accent); margin-left: auto; white-space: nowrap; }
+
+/* Method analysis */
+.method-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.method-bar .method-label { font-size: 12px; min-width: 80px; text-align: right; }
+.method-bar .method-fill { height: 20px; background: var(--green); border-radius: 4px; transition: .3s; min-width: 2px; }
+.method-bar .method-count { font-size: 11px; color: var(--muted); min-width: 35px; }
+
+/* Keyword heatmap */
+.heatmap { overflow-x: auto; }
+.heatmap table { border-collapse: collapse; font-size: 11px; }
+.heatmap td { padding: 3px 6px; text-align: center; border: 1px solid #e8e4d6; min-width: 28px; }
+.heatmap td.label { text-align: left; font-weight: 600; white-space: nowrap; }
+
+/* Suggestions */
+.suggest-card { padding: 14px; border-radius: 8px; margin: 6px 0; font-size: 13px; }
+.suggest-card.hot { background: #fef0e8; border-left: 3px solid #e8773a; }
+.suggest-card.emerging { background: #e8f5ee; border-left: 3px solid #2e8b57; }
+.suggest-card.gap { background: #e8eff8; border-left: 3px solid #3a6fb5; }
+.suggest-card.saturated { background: #f2f0e8; border-left: 3px solid #999; }
+
+/* Status bar */
+.statusbar { position: fixed; bottom: 0; left: 0; right: 0; background: #15382a; color: #ffffffcc; font-size: 11px; padding: 6px 20px; display: flex; gap: 20px; z-index: 30; }
+
+/* Toast */
+#toast { position: fixed; right: 20px; bottom: 40px; background: #15382a; color: #fff; padding: 10px 18px; border-radius: 8px; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; font-size: 13px; }
+#toast.show { opacity: 1; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: #00000055; z-index: 40; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border-radius: 14px; padding: 28px; max-width: 520px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px #00000030; }
+.modal h3 { margin-top: 0; font: 700 20px Georgia, "Songti SC", serif; }
+.modal .close { float: right; background: none; border: 0; font-size: 24px; cursor: pointer; color: var(--muted); }
+
+/* Tags */
+.tag { display: inline-block; font-size: 10px; padding: 3px 8px; border-radius: 12px; background: #e6e8d8; color: var(--green); margin: 2px; cursor: pointer; }
+.tag.active { background: var(--green); color: #fff; }
+.tag.removed { background: #f5e0e0; color: #a04040; text-decoration: line-through; }
+
+/* Misc */
+.eyebrow { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .15em; margin: 0 0 6px; text-transform: uppercase; }
+.empty { text-align: center; color: var(--muted); padding: 40px 20px; }
+.badge { font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 600; }
+.badge.ok { background: #d5e8d0; color: #1f5c2e; }
+.badge.warn { background: #f5ead0; color: #6b4d1a; }
+.export-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+
+@media (max-width: 760px) {
+  .grid2, .grid3, .analysis-grid { grid-template-columns: 1fr; }
+  .paper-row { grid-template-columns: 1fr; }
+  nav.tabs { overflow-x: auto; }
+  nav.tabs button { min-width: 90px; font-size: 12px; }
+  .topbar .quick-stats { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#">研迹<span>LITERATURE REVIEW ASSISTANT</span></a>
+  <div class="quick-stats"><b id="statTotal">0</b> 篇文献 · <b id="statClusters">0</b> 个主题</div>
+  <button onclick="openModal('helpModal')">帮助</button>
+</header>
+
+<nav class="tabs" id="tabNav">
+  <button class="active" data-tab="import">📥 导入文献</button>
+  <button data-tab="library">📚 文献库</button>
+  <button data-tab="analysis">📊 分析综述</button>
+</nav>
+
+<main>
+<!-- IMPORT PANEL -->
+<section class="panel active" id="import">
+  <div class="grid2">
+    <div>
+      <div class="dropzone" id="dropZone">
+        <div class="icon">📁</div>
+        <p><b>拖入文件或点击选择</b></p>
+        <p class="formats">支持 ENW (EndNote) · RIS · BibTeX · CSV</p>
+        <input type="file" id="fileInput" accept=".ris,.enw,.ciw,.bib,.csv,.txt" hidden>
+        <button class="btn btn-pri" onclick="document.getElementById('fileInput').click()" style="margin-top:8px">选择文件</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>或者粘贴导出内容</h3>
+      <textarea id="pasteInput" placeholder="从知网、WoS 等数据库导出文献后，全选复制内容粘贴到这里..."></textarea>
+      <button class="btn btn-sec btn-full" id="parsePasteBtn" style="margin-top:10px">解析粘贴内容</button>
+    </div>
+  </div>
+  <div id="importResult" style="margin-top:18px"></div>
+</section>
+
+<!-- LIBRARY PANEL -->
+<section class="panel" id="library">
+  <div class="toolbar">
+    <input id="libSearch" placeholder="🔍 搜索标题、作者、关键词、摘要...">
+    <select id="libFilter"><option value="">全部</option><option value="downloaded">已下载</option><option value="undownloaded">未下载</option></select>
+    <button class="btn btn-sec btn-sm" id="exportCsvBtn">导出CSV</button>
+    <button class="btn btn-sec btn-sm" id="exportJsonBtn">备份项目</button>
+    <label class="btn btn-ghost btn-sm" style="cursor:pointer;margin:0;">恢复备份<input type="file" id="restoreInput" accept=".json" hidden style="display:none"></label>
+    <button class="btn btn-ghost btn-sm" id="clearAllBtn" style="color:var(--accent)">清空全部</button>
+  </div>
+
+  <!-- Download sources manager -->
+  <div class="card" id="sourceManager" style="margin-bottom:12px;padding:14px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <b style="font-size:13px;white-space:nowrap">📥 下载来源：</b>
+      <span style="font-size:11px;color:var(--muted)">Sci-Hub</span>
+      <select id="scihubPicker" style="width:auto;padding:4px 6px;font-size:11px;margin:0">
+        <option value="https://sci-hub.se/">sci-hub.se</option>
+        <option value="https://sci-hub.st/">sci-hub.st</option>
+        <option value="https://sci-hub.ru/">sci-hub.ru</option>
+      </select>
+      <span style="font-size:11px;color:var(--muted)">学校图书馆</span>
+      <input id="libProxy2" placeholder="学校图书馆代理（填 {query} 即可）" style="width:220px;padding:4px 8px;font-size:11px;margin:0" title="在学校数据库搜一篇论文，把地址栏URL中搜索词换成 {query} 即可">
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap">自定义数据库：</span>
+      <span id="sourceTags" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"></span>
+      <button class="btn btn-sec btn-xs" id="addSourceToggle" style="white-space:nowrap">+ 添加来源</button>
+    </div>
+    <div id="addSourceForm" style="display:none;margin-top:8px;padding:10px;background:#faf8f0;border-radius:6px">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <input id="srcName" placeholder="来源名称，如：清华图书馆" style="width:140px;padding:5px 8px;font-size:11px;margin:0">
+        <input id="srcUrl" placeholder="把搜索URL里的关键词替换成 {query}" style="flex:1;min-width:300px;padding:5px 8px;font-size:11px;margin:0">
+        <button class="btn btn-pri btn-xs" id="addSourceConfirm">确认添加</button>
+        <button class="btn btn-ghost btn-xs" id="addSourceCancel">取消</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.8;background:#fff;padding:10px;border-radius:6px">
+        <b>📖 怎么填？只需两步：</b><br>
+        <b>第1步</b>：在你要加的数据库里随便搜一篇论文标题。<br>
+        <b>第2步</b>：看浏览器地址栏的 URL，把搜索关键词换成 <code style="background:#e8eadf;padding:1px 5px;border-radius:3px">{query}</code>，填到下面。<br><br>
+        <b>举个例子——加「超星读秀」：</b><br>
+        ① 在超星搜"数字化转型" → 地址栏显示：<br>
+        <span style="color:var(--accent);font-size:10px">https://www.sslibrary.com/book/search?fromType=portal&field=1&sw=<b>数字化转型</b>&terlg=1</span><br>
+        ② 把"数字化转型"换成 <code style="background:#e8eadf;padding:1px 5px;border-radius:3px">{query}</code>：<br>
+        <span style="color:var(--green);font-size:10px">https://www.sslibrary.com/book/search?fromType=portal&field=1&sw=<b>{query}</b>&terlg=1</span><br>
+        ✅ 填进去就行！点论文旁的「超星读秀」链接时，{query} 会自动变成那篇论文的标题。<br><br>
+        <b>常用数据库一键填入（点一下就填好）：</b><br>
+        <span class="src-preset" data-name="超星读秀" data-url="https://www.sslibrary.com/book/search?fromType=portal&field=1&sw={query}&terlg=1" style="cursor:pointer;color:var(--blue)">超星读秀</span> ·
+        <span class="src-preset" data-name="知网" data-url="https://kns.cnki.net/kns8s/defaultresult/index?kw={query}" style="cursor:pointer;color:var(--blue)">知网</span> ·
+        <span class="src-preset" data-name="万方" data-url="https://s.wanfangdata.com.cn/paper?q={query}" style="cursor:pointer;color:var(--blue)">万方</span> ·
+        <span class="src-preset" data-name="Web of Science" data-url="https://www.webofscience.com/wos/woscc/basic-search?query={query}" style="cursor:pointer;color:var(--blue)">WoS</span> ·
+        <span class="src-preset" data-name="PubMed" data-url="https://pubmed.ncbi.nlm.nih.gov/?term={query}" style="cursor:pointer;color:var(--blue)">PubMed</span> ·
+        <span class="src-preset" data-name="IEEE Xplore" data-url="https://ieeexplore.ieee.org/search/searchresult.jsp?queryText={query}" style="cursor:pointer;color:var(--blue)">IEEE</span> ·
+        <span class="src-preset" data-name="学校图书馆代理" data-url="https://doi-org.libproxy.你的学校.edu.cn/{query}" style="cursor:pointer;color:var(--blue)">学校图书馆</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="paperTable" class="paper-table"></div>
+</section>
+
+<!-- ANALYSIS PANEL -->
+<section class="panel" id="analysis">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0;font:700 28px Georgia,'Songti SC',serif">📊 文献分析报告</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sec btn-sm" id="runAnalysisBtn">重新分析</button>
+      <button class="btn btn-pri btn-sm" id="exportMdBtn">导出综述大纲</button>
+    </div>
+  </div>
+  <div id="analysisContent"></div>
+</section>
+</main>
+
+<div class="statusbar" id="statusBar">
+  <span>💾 <span id="saveIndicator">已自动保存</span></span>
+  <span id="sourceInfo"></span>
+</div>
+
+<!-- HELP MODAL -->
+<div class="modal-overlay" id="helpModal"><div class="modal">
+  <button class="close" onclick="closeModal('helpModal')">&times;</button>
+  <h3>📖 使用帮助</h3>
+  <ol>
+    <li><b>导出文献</b>：在知网/WoS/Google Scholar 检索后，导出为 ENW、RIS 或 CSV 格式。</li>
+    <li><b>导入</b>：拖入文件或粘贴导出内容，工具自动解析元数据。</li>
+    <li><b>文献库</b>：每篇文献旁有 Sci-Hub、谷歌学术、知网等跳转链接，点击即可在对应网站搜索/下载 PDF。可自定义添加学校图书馆或专业数据库链接。</li>
+    <li><b>分析综述</b>：自动生成年份分布、期刊分布、关键词热力图、主题聚类、研究方法分析、阅读计划和选题建议。</li>
+    <li><b>导出</b>：导出 Markdown 综述大纲、CSV 台账、HTML 图表报告，均可直接粘贴到 Word。</li>
+    <li><b>AI深度分析（可选）</b>：在分析综述页填入 DeepSeek/通义千问/OpenAI 等 API，AI 基于文献摘要生成综述段落。</li>
+  </ol>
+  <p style="font-size:12px;color:var(--muted)">🔒 所有数据保存在本机浏览器，不会上传到任何服务器。建议定期导出项目备份。</p>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// 研迹 · 文献综述助手  v2.0
+// ============================================================
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+// ── Constants ──────────────────────────────────────────────
+const DOI_RE = /10\.\d{3,9}\/[-._;()\/:a-z0-9]+/i;
+
+// Complete English stop word list (must be before STOP)
+const EN_STOP = new Set([
+  "a","an","the","and","or","but","in","on","at","to","for","of","by","with","from","is","are","was","were","be","been","being",
+  "have","has","had","do","does","did","will","would","shall","should","may","might","must","can","could","it","its",
+  "not","no","nor","so","if","as","than","that","this","these","those","which","who","whom","whose","what","when","where",
+  "how","all","each","every","both","few","more","most","other","some","such","only","own","same","too","very","just",
+  "about","above","after","again","against","between","during","into","through","under","over","before","below",
+  "any","here","there","then","now","also","even","still","yet","already","always","never","often","once","since",
+  "we","you","he","she","they","them","their","our","your","his","her","my","me","us",
+  "study","studies","research","paper","papers","analysis","model","models","data","effect","effects","role","impact",
+  "case","cases","new","two","one","three","via","per","doi","org","www","http","https","based","using",
+  "approach","evidence","review","findings","results","find","found","examined","examining","examine",
+  "toward","towards","within","among","amongst","without","whether","further","first","second","third",
+  "used","well","much","many","part","key","current","recent","literature","future","implications",
+  "different","important","significant","previous","present","theoretical","empirical","implication",
+]);
+
+const STOP = new Set([...EN_STOP, "文献","研究","基于","影响","与","和","的","了","中","在","对","及","等","不","也","都","从","到","被","把","向","以","为","其","而","所","者","上","下","内","外","前","后","左","右","之","已","将","正","再","又","更","最","很","非常","并","但","或","且","虽","然","因","此","何","哪","怎","么","什么","如何","为何"]);
+
+const METHOD_PATTERNS = [
+  { name: "问卷调查", zh: ["问卷调查","量表","李克特","问卷"], en: ["survey","questionnaire","likert"] },
+  { name: "实验法", zh: ["实验设计","准实验","随机对照","实验组","控制组","被试"], en: ["experiment","experimental","RCT","randomized","randomised","between-subject","within-subject"] },
+  { name: "案例研究", zh: ["案例研究","案例分析","单案例","多案例","个案"], en: ["case study","single case","multiple case"] },
+  { name: "回归分析", zh: ["回归分析","多元回归","面板数据","固定效应","随机效应","DID","双重差分","工具变量","断点回归","logit","probit","tobit"], en: ["regression","panel data","fixed effects","random effects","difference-in-difference","instrumental variable","regression discontinuity","logit","probit"] },
+  { name: "结构方程", zh: ["结构方程","SEM","路径分析","PLS","AMOS","测量模型","验证性因子"], en: ["structural equation","SEM","path analysis","PLS","confirmatory factor","measurement model","AMOS"] },
+  { name: "扎根理论", zh: ["扎根理论","编码","质性研究","理论饱和","范畴","主轴编码"], en: ["grounded theory","coding","qualitative","axial coding","open coding","selective coding"] },
+  { name: "元分析", zh: ["元分析","Meta分析","效应量","系统综述","PRISMA","森林图"], en: ["meta-analysis","systematic review","effect size","PRISMA","forest plot","publication bias"] },
+  { name: "访谈法", zh: ["深度访谈","半结构化访谈","焦点小组","口述","访谈提纲"], en: ["interview","semi-structured","focus group","in-depth interview","oral history"] },
+  { name: "文本分析", zh: ["文本分析","内容分析","自然语言处理","主题建模","LDA","情感分析","词频","话语分析","语料"], en: ["content analysis","text analysis","NLP","natural language","topic modeling","LDA","sentiment analysis","discourse analysis","corpus"] },
+  { name: "机器学习", zh: ["机器学习","深度学习","神经网络","随机森林","SVM","支持向量机","XGBoost","LSTM","BERT","预测模型"], en: ["machine learning","deep learning","neural network","random forest","SVM","XGBoost","LSTM","BERT","transformer"] },
+  { name: "混合方法", zh: ["混合方法","定性定量","混合研究","三角验证"], en: ["mixed method","mixed-method","triangulation","qualitative quantitative"] },
+  { name: "田野调查", zh: ["田野调查","民族志","参与观察","实地研究"], en: ["ethnography","field study","field work","participant observation"] },
+  { name: "QCA", zh: ["QCA","定性比较分析","fsQCA","csQCA","必要条件分析"], en: ["QCA","qualitative comparative","fsQCA","csQCA","necessary condition"] },
+];
+
+const SCIHUB_MIRRORS = ["https://sci-hub.se/", "https://sci-hub.st/", "https://sci-hub.ru/"];
+
+const AI_PROVIDERS = [
+  { name: "DeepSeek（推荐）", base: "https://api.deepseek.com/v1", models: ["deepseek-chat", "deepseek-reasoner"] },
+  { name: "OpenAI", base: "https://api.openai.com/v1", models: ["gpt-4o", "gpt-4.1-mini", "gpt-4o-mini", "o4-mini"] },
+  { name: "通义千问（阿里云）", base: "https://dashscope.aliyuncs.com/compatible-mode/v1", models: ["qwen-turbo", "qwen-plus", "qwen-max", "qwen3-235b-a22b"] },
+  { name: "智谱 GLM", base: "https://open.bigmodel.cn/api/paas/v4", models: ["glm-4-plus", "glm-4-flash", "glm-4-air"] },
+  { name: "Kimi（月之暗面）", base: "https://api.moonshot.cn/v1", models: ["moonshot-v1-8k", "moonshot-v1-32k", "moonshot-v1-128k"] },
+  { name: "硅基流动（多模型聚合）", base: "https://api.siliconflow.cn/v1", models: ["deepseek-ai/DeepSeek-V3", "Pro/zai-org/GLM-4.6", "Qwen/Qwen3-235B-A22B"] },
+  { name: "自定义", base: "", models: [] },
+];
+
+function findProvider(base, model) {
+  for (const p of AI_PROVIDERS) {
+    if (p.base && base.includes(p.base.replace(/\/v\d+$/, "").replace(/\/compatible-mode.*$/, "").split("/").slice(0,3).join("/"))) return p;
+  }
+  // Match by model name
+  for (const p of AI_PROVIDERS) {
+    if (p.models.includes(model)) return p;
+  }
+  return null;
+}
+
+function renderProviderOptions(currentBase, currentModel) {
+  const provider = findProvider(currentBase, currentModel);
+  return AI_PROVIDERS.map(p => `<option value="${esc(p.base)}" data-models="${esc(p.models.join(","))}" ${provider && provider.name === p.name ? "selected" : ""}${!provider && p.name === "自定义" ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+}
+
+function renderModelOptions(currentBase, currentModel) {
+  const provider = findProvider(currentBase, currentModel);
+  const models = provider?.models || [];
+  if (!models.length) return `<option value="${esc(currentModel)}">${esc(currentModel)}</option>`;
+  const hasCurrent = models.includes(currentModel);
+  return models.map(m => `<option value="${esc(m)}" ${m === currentModel ? "selected" : ""}>${esc(m)}</option>`).join("") + (!hasCurrent && currentModel ? `<option value="${esc(currentModel)}" selected>${esc(currentModel)}（当前）</option>` : "");
+}
+
+// ── State ──────────────────────────────────────────────────
+const state = {
+  papers: [],
+  analyses: null,
+  uncertain: [], // persistent duplicate/conflict records: [{a: title, b: title, ids: [id1, id2]}]
+};
+
+// ── Helpers ─────────────────────────────────────────────────
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); }
+function esc(v) { const d = document.createElement("div"); d.textContent = String(v ?? ""); return d.innerHTML; }
+function uid() { return globalThis.crypto?.randomUUID?.() || `p-${Date.now()}-${Math.random().toString(36).slice(2)}`; }
+function norm(s) { return (s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""); }
+function save() { try { localStorage.setItem("yanji-v2", JSON.stringify({ papers: state.papers, researchQuestion: state.researchQuestion || "", uncertain: state.uncertain || [] })); } catch { toast("保存空间不足，请导出备份后清理"); } $("#saveIndicator").textContent = `已保存 · ${new Date().toLocaleTimeString()}`; updateStats(); }
+function load() { try { const d = JSON.parse(localStorage.getItem("yanji-v2")); if (d?.papers) state.papers = d.papers.map(p => ({ ...p, abstract: p.abstract || "", keywords: p.keywords || [], notes: p.notes || "", downloaded: p.downloaded || false })); state.researchQuestion = d?.researchQuestion || ""; state.uncertain = (d?.uncertain || []).filter(u => state.papers.some(p => p.id === u.idA) && state.papers.some(p => p.id === u.idB)); } catch {} state.analyses = null; }
+
+// ── Paper model ────────────────────────────────────────────
+function paper(f = {}) {
+  return {
+    id: f.id || uid(),
+    title: (f.title || "").trim(),
+    authors: Array.isArray(f.authors) ? f.authors : (f.authors || "").split(/[;；]/).map(s => s.trim()).filter(Boolean),
+    year: String(f.year || "").match(/\d{4}/)?.[0] || "",
+    journal: (f.journal || "").trim(),
+    keywords: Array.isArray(f.keywords) ? f.keywords : (f.keywords || "").split(/[;；,，]/).map(s => s.trim()).filter(Boolean),
+    abstract: (f.abstract || "").trim(),
+    doi: cleanDoi(f.doi || ""),
+    source: f.source || "导入",
+    downloaded: f.downloaded || false,
+    notes: f.notes || "",
+  };
+}
+
+function cleanDoi(v) { const m = String(v || "").match(DOI_RE); return m ? m[0].replace(/[.,;)\]}]+$/, "").toLowerCase() : ""; }
+
+// ── Parsers ────────────────────────────────────────────────
+
+function parseENW(text) {
+  const blocks = text.split(/(?=^%0\s)/m).filter(b => b.trim());
+  return blocks.map(block => {
+    const get = (tag) => {
+      const re = new RegExp(`^%${tag}\\s+(.+)$`, "m");
+      const m = block.match(re);
+      return m ? m[1].trim() : "";
+    };
+    const authors = [...block.matchAll(/^%A\s+(.+)$/gm)].map(m => m[1].trim()).filter(Boolean);
+    const title = get("T"); const journal = get("J"); const year = get("D");
+    const keywords = get("K").split(/[;；,，]/).map(s => s.trim()).filter(Boolean);
+    const abstract = get("X"); const doi = get("R");
+    if (!title && !doi) return null;
+    return paper({ title, authors, year, journal, keywords, abstract, doi, source: "ENW" });
+  }).filter(Boolean);
+}
+
+function parseRIS(text) {
+  // Normalize text: handle various line endings, remove null bytes
+  let body = String(text || "").replace(/^﻿/, "").replace(/\0/g, "").trim();
+  if (!body) return [];
+
+  // Split records: try ER delimiter first, fall back to TY delimiter
+  let records = body.split(/\r?\nER\s{0,2}-?\s*/i).filter(r => r.trim());
+  if (records.length <= 1) {
+    // No ER delimiters found — split by TY marker instead
+    records = body.split(/(?=^TY\s{1,2}-\s)/im).filter(r => r.trim());
+  }
+
+  return records.map(rec => {
+    const vals = {};
+    for (const line of rec.split(/\r?\n/)) {
+      const m = line.match(/^([A-Z0-9]{2})\s{1,2}-\s?(.*)$/i);
+      if (!m) continue;
+      (vals[m[1].toUpperCase()] ||= []).push(m[2].trim());
+    }
+
+    // Accept record if it has title OR DOI (from either DO or DI tag)
+    const hasTitle = vals.TI || vals.T1;
+    const hasDoi = vals.DO || vals.DI;
+    if (!hasTitle && !hasDoi) return null;
+
+    return paper({
+      title: (hasTitle || [""])[0],
+      authors: vals.AU || vals.A1 || [],
+      year: (vals.PY || vals.Y1 || [""])[0],
+      // WoS uses SO (source), some use JO/JF/T2/JA
+      journal: (vals.SO || vals.JO || vals.JF || vals.T2 || vals.JA || [""])[0],
+      // WoS uses DE (descriptors), RIS standard is KW
+      keywords: [...(vals.KW || []), ...(vals.DE || []), ...(vals.K1 || [])],
+      abstract: (vals.AB || vals.N2 || []).join(" "),
+      // WoS uses DI, RIS standard is DO
+      doi: (vals.DO || vals.DI || [""])[0],
+      source: "RIS",
+    });
+  }).filter(Boolean);
+}
+
+function parseBibTeX(text) {
+  const entries = text.split(/(?=@\w+\s*\{)/).filter(b => b.trim().startsWith("@"));
+  const get = (entry, name) => { const m = entry.match(new RegExp(`${name}\\s*=\\s*[{"']([\\s\\S]*?)[}"']\\s*,?\\s*(?:\\n|$)`, "i")); return m?.[1]?.replace(/[{}]/g, "").trim() || ""; };
+  return entries.map(e => paper({
+    title: get(e, "title"), authors: get(e, "author").split(/\s+and\s+/i).filter(Boolean),
+    year: get(e, "year"), journal: get(e, "journal") || get(e, "booktitle"),
+    keywords: get(e, "keywords").split(/[;；,，]/).filter(Boolean),
+    abstract: get(e, "abstract"), doi: get(e, "doi"), source: "BibTeX",
+  })).filter(p => p.title || p.doi);
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const split = (line) => { const out = []; let v = "", q = false; for (let i = 0; i < line.length; i++) { const c = line[i]; if (c === '"') q = !q; else if (c === "," && !q) { out.push(v.trim()); v = ""; } else v += c; } out.push(v.trim()); return out; };
+  const headers = split(lines.shift() || "").map(h => h.toLowerCase().replace(/[^\w]/g, ""));
+  const colMap = { title: ["title","ti","题名","标题"], authors: ["authors","author","au","作者"], year: ["year","py","年份","年"], journal: ["journal","source","期刊","来源"], keywords: ["keywords","keyword","de","关键词","关键字"], abstract: ["abstract","ab","摘要"], doi: ["doi"] };
+  const find = (h, key) => colMap[key].some(k => h.includes(k));
+  return lines.map(line => {
+    const row = Object.fromEntries(headers.map((h, i) => [h, split(line)[i] || ""]));
+    return paper({
+      title: Object.entries(row).find(([k]) => find(k, "title"))?.[1] || "",
+      authors: Object.entries(row).find(([k]) => find(k, "authors"))?.[1] || "",
+      year: Object.entries(row).find(([k]) => find(k, "year"))?.[1] || "",
+      journal: Object.entries(row).find(([k]) => find(k, "journal"))?.[1] || "",
+      keywords: Object.entries(row).find(([k]) => find(k, "keywords"))?.[1] || "",
+      abstract: Object.entries(row).find(([k]) => find(k, "abstract"))?.[1] || "",
+      doi: Object.entries(row).find(([k]) => find(k, "doi"))?.[1] || "",
+      source: "CSV",
+    });
+  }).filter(p => p.title || p.doi);
+}
+
+function parseBibliography(text, filename = "") {
+  const body = String(text || "").replace(/^﻿/, "").trim();
+  if (!body) return [];
+  if (/^%0\s/m.test(body) || /\.enw$/i.test(filename)) return parseENW(body);
+  if (/^TY\s{1,2}-/m.test(body) || /\.(ris|ciw)$/i.test(filename)) return parseRIS(body);
+  if (/^\s*@\w+\s*\{/m.test(body) || /\.bib$/i.test(filename)) return parseBibTeX(body);
+  if (/\.csv$/i.test(filename)) return parseCSV(body);
+  // Try CSV detection on content
+  const firstLine = body.split(/\r?\n/)[0] || "";
+  if (/^(title|doi|authors?|题名|标题|author)/i.test(firstLine)) return parseCSV(body);
+  // Try ENW detection
+  if (/^%[A-Z]\s/m.test(body)) return parseENW(body);
+  // Fallback: treat as DOI/title list
+  return body.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+    const doi = cleanDoi(line); return paper({ doi, title: doi ? "" : line, source: "文本" });
+  }).filter(p => p.doi || p.title);
+}
+
+function mergePapers(items) {
+  const seen = new Map();
+  const papers = [];
+  const uncertain = [];
+
+  for (const raw of items) {
+    const item = paper(raw);
+
+    // 1) Exact DOI match → auto-merge existing, skip new
+    if (item.doi) {
+      const dl = item.doi.toLowerCase();
+      if (seen.has(dl)) {
+        enrichExisting(papers[seen.get(dl)], item);
+        continue;
+      }
+    }
+
+    // 2) Title similarity ≥ 0.85 → auto-merge existing, skip new
+    const similarIdx = papers.findIndex(p =>
+      p.title && item.title && similarity(p.title, item.title) >= 0.85
+    );
+
+    if (similarIdx >= 0) {
+      enrichExisting(papers[similarIdx], item);
+      if (item.doi && !papers[similarIdx].doi) {
+        papers[similarIdx].doi = item.doi;
+        seen.set(item.doi.toLowerCase(), similarIdx);
+      }
+      continue;
+    }
+
+    // 3) Genuinely new paper
+    papers.push(item);
+    if (item.doi) seen.set(item.doi.toLowerCase(), papers.length - 1);
+  }
+
+  return { papers, uncertain };
+}
+
+function enrichExisting(exist, incoming) {
+  for (const k of ['title','year','journal','abstract']) {
+    if (!exist[k] && incoming[k]) exist[k] = incoming[k];
+  }
+  exist.authors = [...new Set([...exist.authors, ...incoming.authors])];
+  exist.keywords = [...new Set([...exist.keywords, ...incoming.keywords])];
+  if (incoming.downloaded) exist.downloaded = true;
+  if (incoming.notes && !exist.notes) exist.notes = incoming.notes;
+}
+
+function similarity(a, b) {
+  const grams = s => new Set([...Array(Math.max(0, s.length - 1))].map((_, i) => s.slice(i, i + 2)));
+  const x = grams(norm(a)), y = grams(norm(b));
+  if (!x.size || !y.size) return 0;
+  return (2 * [...x].filter(g => y.has(g)).length) / (x.size + y.size);
+}
+
+// ── Import ──────────────────────────────────────────────────
+function importPapers(items) {
+  const prevCount = state.papers.length;
+  const r = mergePapers([...state.papers, ...items]);
+  state.papers = r.papers;
+
+  // Clean legacy uncertain entries
+  state.uncertain = (state.uncertain || []).filter(u =>
+    state.papers.some(p => p.id === u.idA) && state.papers.some(p => p.id === u.idB)
+  );
+
+  state.analyses = null;
+  save();
+  updateStats();
+
+  const added = state.papers.length - prevCount;
+  if (added > 0) toast('已导入，新增 ' + added + ' 篇，共 ' + state.papers.length + ' 篇');
+  else toast('导入完成，共 ' + state.papers.length + ' 篇（未新增，全部与已有文献重复或自动合并）');
+
+  // Auto-switch to library tab
+  switchTab("library");
+}
+
+function switchTab(tabName) {
+  $$("#tabNav button").forEach(x => x.classList.remove("active"));
+  const tabBtn = $(`#tabNav button[data-tab="${tabName}"]`);
+  if (tabBtn) tabBtn.classList.add("active");
+  $$(".panel").forEach(p => p.classList.remove("active"));
+  const panel = document.getElementById(tabName);
+  if (panel) panel.classList.add("active");
+  if (tabName === "library") { renderLibrary(); renderSourceTags(); populateSourceManager(); }
+  if (tabName === "analysis") renderAnalysis();
+}
+
+// ── Sci-Hub / Source links ─────────────────────────────────
+function scihubUrl() { return localStorage.getItem("yanji-scihub") || SCIHUB_MIRRORS[0]; }
+function proxyTemplate() { return localStorage.getItem("yanji-proxy") || ""; }
+function customSources() { try { return JSON.parse(localStorage.getItem("yanji-custom-sources") || "[]"); } catch { return []; } }
+
+function buildLinks(paper) {
+  const links = [];
+  const doi = paper.doi;
+  const encodedDoi = doi ? encodeURIComponent(doi) : "";
+  const encodedTitle = encodeURIComponent(paper.title || "");
+  const query = encodeURIComponent(paper.doi || paper.title || "");
+
+  // Sci-Hub (always first, most practical)
+  if (doi) links.push({ label: "Sci-Hub", url: scihubUrl() + doi, cls: "scihub" });
+  else if (paper.title) links.push({ label: "Sci-Hub", url: scihubUrl() + encodedTitle, cls: "scihub" });
+
+  // 谷歌学术
+  links.push({ label: "谷歌学术", url: "https://scholar.google.com/scholar?q=" + query, cls: "scholar" });
+
+  // 知网
+  links.push({ label: "知网", url: "https://kns.cnki.net/kns8s/defaultresult/index?kw=" + encodeURIComponent(paper.title || doi || ""), cls: "cnki" });
+
+  // DOI.org
+  if (doi) links.push({ label: "DOI.org", url: "https://doi.org/" + doi });
+
+  // Web of Science
+  // WoS changed URL in 2025 — alldb/doi/ deprecated, use woscc search
+  if (doi) links.push({ label: "WoS", url: "https://www.webofscience.com/wos/woscc/basic-search?query=DO%20" + encodeURIComponent(doi) });
+  else if (paper.title) links.push({ label: "WoS", url: "https://www.webofscience.com/wos/woscc/basic-search?query=" + encodedTitle });
+
+  // Scopus
+  if (doi) links.push({ label: "Scopus", url: "https://www.scopus.com/record/display.uri?eid=2-s2.0-" + doi + "&origin=resultslist" });
+
+  // IEEE Xplore (engineering/CS)
+  links.push({ label: "IEEE", url: "https://ieeexplore.ieee.org/search/searchresult.jsp?queryText=" + query });
+
+  // PubMed (biomedical)
+  if (doi) links.push({ label: "PubMed", url: "https://pubmed.ncbi.nlm.nih.gov/?term=" + encodedDoi });
+
+  // 学校图书馆代理（用户自定义模板）
+  const proxy = proxyTemplate();
+  if (proxy) {
+    if (proxy.includes("{doi}") && doi) {
+      links.push({ label: "图书馆", url: proxy.replaceAll("{doi}", encodedDoi).replaceAll("{title}", encodeURIComponent(paper.title || "")), cls: "libproxy" });
+    } else if (proxy.includes("{title}") && paper.title) {
+      links.push({ label: "图书馆", url: proxy.replaceAll("{doi}", encodedDoi).replaceAll("{title}", encodedTitle), cls: "libproxy" });
+    }
+  }
+
+  // 用户自定义渠道
+  const customs = customSources();
+  customs.forEach(cs => {
+    let url = cs.url.replaceAll("{doi}", encodedDoi).replaceAll("{title}", encodedTitle).replaceAll("{query}", query);
+    links.push({ label: cs.name, url, cls: "custom" });
+  });
+
+  return links;
+}
+
+// ── Render Library ─────────────────────────────────────────
+function renderLibrary() {
+  const search = ($("#libSearch")?.value || "").toLowerCase();
+  const filter = $("#libFilter")?.value || "";
+  let papers = state.papers;
+  if (search) papers = papers.filter(p => `${p.title} ${p.authors.join(" ")} ${p.keywords.join(" ")} ${p.abstract} ${p.doi}`.toLowerCase().includes(search));
+  if (filter === "downloaded") papers = papers.filter(p => p.downloaded);
+  else if (filter === "undownloaded") papers = papers.filter(p => !p.downloaded);
+
+  // Uncertain/duplicate review banner with working resolution actions
+  let uncertainHtml = "";
+  const uncertain = state.uncertain || [];
+  if (uncertain.length) {
+    uncertainHtml = `<div class="card" style="margin-bottom:12px;background:#fef9e8;border:1px solid #e8d890"><h3 style="margin:0 0 8px">⚠️ 发现 ${uncertain.length} 组可能重复的文献</h3>`;
+    uncertain.forEach((u, i) => {
+      const pA = state.papers.find(p => p.id === u.idA);
+      const pB = state.papers.find(p => p.id === u.idB);
+      uncertainHtml += `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;flex-wrap:wrap" id="uncertain-row-${i}">
+        <span>${i+1}.</span>
+        <span style="flex:1;min-width:150px">「${esc((u.a || "").slice(0,50))}...」</span>
+        <span style="color:var(--accent)">⇄</span>
+        <span style="flex:1;min-width:150px">「${esc((u.b || "").slice(0,50))}...」</span>
+        ${pA && pB ? `<button class="btn btn-pri btn-xs" onclick="event.stopPropagation();window.resolveUncertain(${i},'merge')">合并为一条</button>` : ""}
+        <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();window.resolveUncertain(${i},'keep')">都保留</button>
+      </div>`;
+    });
+    uncertainHtml += `<p style="font-size:11px;color:var(--muted);margin:8px 0 0">这些文献标题高度相似，可能是重复导入。点<b>合并为一条</b>将两者信息合并，点<b>都保留</b>则当作不同文献。</p></div>`;
+  }
+
+  const table = $("#paperTable");
+  if (!papers.length && !uncertainHtml) { table.innerHTML = `<div class="card empty">📭 ${state.papers.length ? "没有匹配的文献，尝试修改搜索条件" : "还没有文献，请先导入"}</div>`; return; }
+  if (!papers.length && uncertainHtml) { table.innerHTML = uncertainHtml; return; }
+
+  table.innerHTML = uncertainHtml + papers.map((p, i) => `
+    <div class="paper-row" data-id="${p.id}">
+      <div class="idx">${i + 1}</div>
+      <div class="info">
+        <b>${esc(p.title || p.doi || "（无标题）")}</b>
+        <div class="meta">${esc(p.authors.slice(0,4).join("; "))} · ${esc(p.year)} · ${esc(p.journal)}</div>
+        ${p.doi ? `<div class="meta">DOI: ${esc(p.doi)}</div>` : ""}
+      </div>
+      <div class="kw">${(p.keywords || []).slice(0,5).map(k => `<span onclick="event.stopPropagation();filterByKeyword('${esc(k)}')">${esc(k)}</span>`).join("")}</div>
+      <div class="links">
+        ${buildLinks(p).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="${l.cls||""}" onclick="event.stopPropagation()" title="${esc(l.label)}">${esc(l.label)}</a>`).join("")}
+        <label class="dl-check" onclick="event.stopPropagation()" title="标记已下载PDF"><input type="checkbox" ${p.downloaded?"checked":""} onchange="toggleDownloaded('${p.id}',this.checked)"> 已下载</label>
+        <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();removePaper('${p.id}')" title="移除">✕</button>
+      </div>
+      <div class="paper-detail" id="detail-${p.id}">
+        ${p.abstract ? `<div class="abstract">${esc(p.abstract)}</div>` : '<p style="color:var(--muted);font-size:12px">（无摘要）</p>'}
+        <textarea class="notes-area" placeholder="个人备注（可选）..." data-notes="${p.id}" rows="2">${esc(p.notes || "")}</textarea>
+      </div>
+    </div>
+  `).join("");
+
+  // Click to expand
+  $$(".paper-row").forEach(row => {
+    row.onclick = function(e) {
+      if (e.target.tagName === "A" || e.target.tagName === "SELECT" || e.target.tagName === "BUTTON" || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "LABEL") return;
+      const id = row.dataset.id;
+      const detail = $(`#detail-${id}`);
+      const was = detail.classList.contains("show");
+      $$(".paper-detail").forEach(d => d.classList.remove("show"));
+      $$(".paper-row").forEach(r => r.classList.remove("expanded"));
+      if (!was) { detail.classList.add("show"); row.classList.add("expanded"); }
+    };
+  });
+
+  // Auto-save notes
+  $$("[data-notes]").forEach(ta => {
+    ta.oninput = function() {
+      const p = state.papers.find(x => x.id === ta.dataset.notes);
+      if (p) { p.notes = ta.value; save(); }
+    };
+    ta.onclick = e => e.stopPropagation();
+  });
+}
+
+function filterByKeyword(kw) {
+  if ($("#libSearch")) $("#libSearch").value = kw;
+  renderLibrary();
+}
+
+function toggleDownloaded(id, checked) {
+  const p = state.papers.find(x => x.id === id);
+  if (p) { p.downloaded = checked; save(); updateStats(); }
+}
+
+function removePaper(id) {
+  state.papers = state.papers.filter(p => p.id !== id);
+  state.analyses = null;
+  save(); renderLibrary(); updateStats();
+}
+
+
+function runAllAnalyses() {
+  const papers = state.papers;
+  if (!papers.length) return null;
+
+  const analyses = {};
+
+  // 1. Year distribution
+  const yearCounts = new Map();
+  papers.forEach(p => { if (p.year) yearCounts.set(p.year, (yearCounts.get(p.year) || 0) + 1); });
+  analyses.yearDist = [...yearCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
+  // 2. Journal distribution
+  const journalCounts = new Map();
+  papers.forEach(p => { if (p.journal) journalCounts.set(p.journal, (journalCounts.get(p.journal) || 0) + 1); });
+  analyses.journalDist = [...journalCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20);
+
+  // 3. Keyword stats
+  const kwCounts = new Map();
+  papers.forEach(p => (p.keywords || []).forEach(k => { const kl = k.toLowerCase(); kwCounts.set(kl, (kwCounts.get(kl) || 0) + 1); }));
+  analyses.topKeywords = [...kwCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25);
+
+  // 4. TF-IDF from abstracts
+  const tfidf = computeAbstractTFIDF(papers);
+  analyses.docVectors = tfidf.vectors;
+  analyses.idfTerms = tfidf.terms;
+
+  // 5. Topic clustering using TF-IDF vectors
+  analyses.topics = clusterByTFIDF(papers, analyses.docVectors, kwCounts);
+
+  // 6. Topic evolution by time windows
+  analyses.evolution = computeTopicEvolution(papers, analyses.topics);
+
+  // 7. Research trends
+  analyses.trends = computeTrends(papers, analyses.topics);
+
+  // 8. Method analysis
+  analyses.methods = analyzeMethods(papers, analyses.topics);
+
+  // 9. Reading plan
+  analyses.readingPlan = generateReadingPlan(papers, analyses.topics);
+
+  // 10. Suggestions
+  analyses.suggestions = generateSuggestions(papers, analyses);
+
+  // 11. Conclusions
+  analyses.conclusions = generateConclusions(papers, analyses);
+
+  state.analyses = analyses;
+  return analyses;
+}
+
+// ── TF-IDF computation ─────────────────────────────────────
+// ── Keyword-driven document vector builder ──────────────────
+// Keywords are the highest-quality signal (author-assigned).
+// Abstract bigrams supplement only when a paper has few/no keywords.
+function computeAbstractTFIDF(papers) {
+  const N = papers.length;
+
+  // Build term counters: keywords get 10× weight
+  const docs = papers.map(p => {
+    const counter = new Map();
+    // Keywords → weight 10 (primary signal, no fragmentation)
+    (p.keywords || []).forEach(k => {
+      const term = k.toLowerCase().trim();
+      if (term.length >= 2) counter.set(term, (counter.get(term) || 0) + 10);
+    });
+    // Abstract/title tokens → weight 1 (supplement)
+    const abstractTokens = tokenizeAbstract((p.title || "") + " " + (p.abstract || ""));
+    abstractTokens.forEach(t => {
+      if (t.length >= 2) counter.set(t, (counter.get(t) || 0) + 1);
+    });
+    return { id: p.id, tokens: counter };
+  });
+
+  const df = new Map();
+  docs.forEach(d => { [...d.tokens.keys()].forEach(t => df.set(t, (df.get(t) || 0) + 1)); });
+
+  const idf = new Map();
+  df.forEach((count, term) => idf.set(term, Math.log((N + 1) / (count + 1)) + 1));
+
+  // Always include all keywords (even DF=1) — they are the highest-quality signal
+  const allKeywords = new Set(papers.flatMap(p => (p.keywords || []).map(k => k.toLowerCase().trim())).filter(k => k.length >= 2));
+  // For abstract bigrams: DF >= 3 filter to exclude noise
+  const abstractTerms = [...idf.entries()]
+    .filter(([term]) => (df.get(term) || 0) >= 3)
+    .sort((a, b) => b[1] - a[1])
+    .map(([t]) => t);
+  // Merge: keywords first, then top abstract terms
+  const sortedTerms = [...new Set([...allKeywords, ...abstractTerms])];
+  const topTerms = new Set(sortedTerms.slice(0, 300));
+
+  const vectors = {};
+  docs.forEach(d => {
+    const vec = {};
+    d.tokens.forEach((tf, term) => {
+      if (topTerms.has(term)) vec[term] = tf * (idf.get(term) || 1);
+    });
+    vectors[d.id] = vec;
+  });
+
+  return { vectors, terms: sortedTerms.slice(0, 30), idf, df };
+}
+
+// Abstract tokenizer: Chinese bigrams + English words, with fallback
+function tokenizeAbstract(raw) {
+  const CJK_RANGE = /[一-鿿㐀-䶿]/;
+  const tokens = [];
+  let buf = "";
+  const lower = raw.toLowerCase();
+
+  for (let i = 0; i < lower.length; i++) {
+    const ch = lower[i];
+    if (CJK_RANGE.test(ch)) {
+      if (buf) { const w = buf.trim(); if (w.length >= 2 && !EN_STOP.has(w)) tokens.push(w); buf = ""; }
+      if (i + 1 < lower.length && CJK_RANGE.test(lower[i + 1])) tokens.push(ch + lower[i + 1]);
+    } else if (/[a-z0-9]/.test(ch)) {
+      buf += ch;
+    } else {
+      if (buf) { const w = buf.trim(); if (w.length >= 2 && !EN_STOP.has(w)) tokens.push(w); buf = ""; }
+    }
+  }
+  if (buf) { const w = buf.trim(); if (w.length >= 2 && !EN_STOP.has(w)) tokens.push(w); }
+  return tokens;
+}
+
+// ── TF-IDF K-means clustering ──────────────────────────────
+function clusterByTFIDF(papers, docVectors, kwCounts) {
+  if (papers.length < 3) {
+    return [{
+      id: "topic-1",
+      name: papers[0]?.keywords?.[0] || "全部文献",
+      keywords: [...new Set(papers.flatMap(p => (p.keywords || []).map(k => k.toLowerCase())))],
+      paperIds: papers.map(p => p.id),
+    }];
+  }
+
+  function cosine(a, b) {
+    const keysA = Object.keys(a), keysB = Object.keys(b);
+    if (!keysA.length || !keysB.length) return 0;
+    let dot = 0, magA = 0, magB = 0;
+    for (const k of keysA) magA += a[k] * a[k];
+    for (const k of keysB) magB += b[k] * b[k];
+    if (magA === 0 || magB === 0) return 0;
+    const allKeys = new Set([...keysA, ...keysB]);
+    for (const k of allKeys) dot += (a[k] || 0) * (b[k] || 0);
+    return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+  }
+
+  const n = papers.length;
+  const maxK = Math.max(2, Math.min(5, Math.floor(n / 3)));
+  let bestK = maxK, bestScore = -1, bestLabels = null;
+
+  for (let k = 2; k <= maxK; k++) {
+    const centroids = [];
+    // k-means++ init
+    centroids.push({ ...(docVectors[papers[0].id] || {}) });
+    for (let c = 1; c < k; c++) {
+      const dists = papers.map(p => { let minD = Infinity; for (const cent of centroids) minD = Math.min(minD, 1 - cosine(docVectors[p.id] || {}, cent)); return minD * minD; });
+      const sum = dists.reduce((a, b) => a + b, 0);
+      let r = Math.random() * sum;
+      let pick = n - 1;
+      for (let i = 0; i < n; i++) { r -= dists[i]; if (r <= 0) { pick = i; break; } }
+      centroids.push({ ...(docVectors[papers[pick].id] || {}) });
+    }
+
+    const labels = new Array(n).fill(0);
+    for (let iter = 0; iter < 20; iter++) {
+      let changed = false;
+      for (let i = 0; i < n; i++) { let best = -Infinity, bc = 0; for (let c = 0; c < k; c++) { const sim = cosine(docVectors[papers[i].id] || {}, centroids[c]); if (sim > best) { best = sim; bc = c; } } if (labels[i] !== bc) { labels[i] = bc; changed = true; } }
+      if (!changed) break;
+      for (let c = 0; c < k; c++) {
+        const mems = papers.filter((_, i) => labels[i] === c);
+        if (!mems.length) continue;
+        const avgVec = {}; const allKeys = new Set(); mems.forEach(p => Object.keys(docVectors[p.id] || {}).forEach(tk => allKeys.add(tk)));
+        allKeys.forEach(tk => { let sum = 0; mems.forEach(p => sum += (docVectors[p.id] || {})[tk] || 0); avgVec[tk] = sum / mems.length; });
+        centroids[c] = avgVec;
+      }
+    }
+
+    // Silhouette
+    let silTotal = 0, silCount = 0;
+    for (let i = 0; i < n; i++) {
+      const myCluster = labels[i];
+      const members = papers.filter((_, j) => labels[j] === myCluster);
+      if (members.length <= 1) continue;
+      let a = 0;
+      members.forEach(p => { if (p.id !== papers[i].id) a += 1 - cosine(docVectors[papers[i].id] || {}, docVectors[p.id] || {}); });
+      a /= (members.length - 1);
+      let b = Infinity;
+      for (let c = 0; c < k; c++) {
+        if (c === myCluster) continue;
+        const others = papers.filter((_, j) => labels[j] === c);
+        if (!others.length) continue;
+        let avg = 0;
+        others.forEach(p => { avg += 1 - cosine(docVectors[papers[i].id] || {}, docVectors[p.id] || {}); });
+        avg /= others.length;
+        if (avg < b) b = avg;
+      }
+      if (b !== Infinity) { silTotal += (b - a) / Math.max(a, b); silCount++; }
+    }
+    const sil = silCount > 0 ? silTotal / silCount : 0;
+    if (sil > bestScore) { bestScore = sil; bestK = k; bestLabels = [...labels]; }
+  }
+
+  if (bestScore < 0.1 && kwCounts.size > 3) return fallbackKeywordCluster(papers, kwCounts);
+
+  const groups = [];
+  for (let i = 0; i < bestK; i++) {
+    const memberIds = papers.filter((_, idx) => bestLabels[idx] === i).map(p => p.id);
+    if (!memberIds.length) continue;
+    const termScores = new Map();
+    memberIds.forEach(id => { const vec = docVectors[id] || {}; Object.entries(vec).forEach(([t, w]) => termScores.set(t, (termScores.get(t) || 0) + w)); });
+    const topTerms = [...termScores.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t);
+    const memberKws = new Map();
+    memberIds.forEach(id => { const p = papers.find(pp => pp.id === id); (p?.keywords || []).forEach(k => { const kl = k.toLowerCase(); memberKws.set(kl, (memberKws.get(kl) || 0) + 1); }); });
+    const topKws = [...memberKws.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
+    const allKws = [...new Set([...topKws, ...topTerms.slice(0, 3)])];
+    groups.push({
+      id: `topic-${groups.length + 1}`,
+      name: allKws.slice(0, 3).join(" · ") || `研究主题 ${groups.length + 1}`,
+      keywords: allKws,
+      paperIds: memberIds,
+    });
+  }
+  return groups.length ? groups : fallbackKeywordCluster(papers, kwCounts);
+}
+
+function fallbackKeywordCluster(papers, kwCounts) {
+  const topKws = [...kwCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
+  if (!topKws.length) {
+    const n = Math.min(3, papers.length);
+    return Array.from({ length: n }, (_, i) => ({
+      id: `topic-${i + 1}`, name: `研究主题 ${i + 1}`, keywords: [],
+      paperIds: papers.filter((_, idx) => idx % n === i).map(p => p.id),
+    }));
+  }
+  const k = Math.min(topKws.length, Math.max(2, Math.ceil(papers.length / 5)));
+  const seeds = topKws.slice(0, k);
+  const groups = seeds.map((seed, i) => ({ id: `topic-${i + 1}`, keywords: [seed], paperIds: [] }));
+  papers.forEach(p => {
+    const pks = new Set((p.keywords || []).map(kw => kw.toLowerCase()));
+    let best = 0, bestG = 0;
+    groups.forEach((g, gi) => { const score = [...g.keywords].filter(gk => pks.has(gk)).length; if (score > best) { best = score; bestG = gi; } });
+    if (best > 0) groups[bestG].paperIds.push(p.id);
+    else groups[papers.indexOf(p) % k].paperIds.push(p.id);
+  });
+  return groups.map(g => ({ ...g, name: g.keywords.join(" · ") || "研究主题", keywords: g.keywords })).filter(g => g.paperIds.length > 0);
+}
+
+// ── Topic Evolution by Time Windows ────────────────────────
+function computeTopicEvolution(papers, topics) {
+  const years = [...new Set(papers.map(p => p.year).filter(Boolean))].sort();
+  if (years.length < 3) return { windows: [], topTermsPerWindow: [], conclusion: "文献时间跨度不足，无法做话题演进分析。至少需要覆盖3年以上。" };
+
+  const windowSize = Math.max(3, Math.floor(years.length / 3));
+  const windows = [];
+  for (let start = 0; start < years.length; start += Math.max(1, Math.floor(windowSize / 2))) {
+    const end = Math.min(start + windowSize, years.length);
+    windows.push({ startYear: years[start], endYear: years[end - 1], years: years.slice(start, end) });
+    if (end >= years.length) break;
+  }
+
+  const N = papers.length;
+  const windowTerms = windows.map(w => {
+    const wp = papers.filter(p => p.year && w.years.includes(p.year));
+    if (wp.length < 2) return { startYear: w.startYear, endYear: w.endYear, count: wp.length, terms: [], conclusion: "该时段文献数量不足" };
+
+    // Collect keywords from papers in this window (always meaningful)
+    const kwCounts = new Map();
+    wp.forEach(p => (p.keywords || []).forEach(k => {
+      const kl = k.toLowerCase();
+      kwCounts.set(kl, (kwCounts.get(kl) || 0) + 1);
+    }));
+
+    // Tokenize abstracts for supplementary terms
+    const docs = wp.map(p => {
+      const tokens = tokenizeAbstract((p.title || "") + " " + (p.abstract || ""));
+      const counter = new Map();
+      tokens.forEach(t => { if (t.length >= 2) counter.set(t, (counter.get(t) || 0) + 1); });
+      return counter;
+    });
+
+    const dfMap = new Map();
+    docs.forEach(d => { [...d.keys()].forEach(t => dfMap.set(t, (dfMap.get(t) || 0) + 1)); });
+    const idfMap = new Map();
+    dfMap.forEach((c, t) => idfMap.set(t, Math.log((N + 1) / (c + 1)) + 1));
+
+    const termWeights = new Map();
+    // Keywords → 10x weight (primary signal)
+    kwCounts.forEach((count, kw) => {
+      termWeights.set(kw, (termWeights.get(kw) || 0) + count * 10);
+    });
+    // Abstract terms → 1x weight, proportional DF threshold (≥ 40% of window, min 4)
+    const minDF = Math.max(4, Math.ceil(wp.length * 0.4));
+    docs.forEach(d => { d.forEach((tf, t) => { if ((dfMap.get(t) || 0) >= minDF) termWeights.set(t, (termWeights.get(t) || 0) + tf * (idfMap.get(t) || 1)); }); });
+
+    // Sort: keywords dominate via 10x weight, abstract bigrams supplement
+    const allWindowKeywords = new Set(wp.flatMap(p => (p.keywords || []).map(k => k.toLowerCase().trim())));
+    const topTerms = [...termWeights.entries()]
+      .filter(([t]) => t.length >= 2)
+      .sort((a, b) => b[1] - a[1])
+      // Keep keyword terms even if low weight; keep non-keyword bigrams only if high weight
+      .filter(([t, w]) => allWindowKeywords.has(t) || w >= 3)
+      .slice(0, 8).map(([t]) => t);
+    const conclusion = `${w.startYear}-${w.endYear}（${wp.length}篇）：核心讨论为 ${topTerms.slice(0, 5).join("、")}`;
+    return { startYear: w.startYear, endYear: w.endYear, count: wp.length, terms: topTerms, conclusion };
+  });
+
+  let evolutionConclusion = "";
+  if (windowTerms.length >= 2 && windowTerms.every(wt => wt.terms && wt.terms.length)) {
+    const first = windowTerms[0], last = windowTerms[windowTerms.length - 1];
+    const firstSet = new Set(first.terms.slice(0, 5)), lastSet = new Set(last.terms.slice(0, 5));
+    const newTerms = [...lastSet].filter(t => !firstSet.has(t));
+    const fadedTerms = [...firstSet].filter(t => !lastSet.has(t));
+    const stableTerms = [...firstSet].filter(t => lastSet.has(t));
+    const parts = [];
+    if (newTerms.length) parts.push(`新兴话题：${newTerms.join("、")}`);
+    if (fadedTerms.length) parts.push(`热度降低：${fadedTerms.join("、")}`);
+    if (stableTerms.length) parts.push(`持续热点：${stableTerms.join("、")}`);
+    evolutionConclusion = parts.join("；") || "各时段话题较为稳定。";
+  } else {
+    evolutionConclusion = "文献时间跨度不足以分析话题演进。";
+  }
+
+  return { windows: windowTerms, conclusion: evolutionConclusion };
+}
+
+// ── Research Trends ─────────────────────────────────────────
+function computeTrends(papers, topics) {
+  const years = [...new Set(papers.map(p => p.year).filter(Boolean))].sort();
+  if (years.length < 2) return { years, series: [], conclusion: "时间跨度不足（需2年以上），无法绘制趋势。" };
+
+  const maWindow = Math.max(2, Math.floor(years.length / 4));
+  const series = topics.map(t => {
+    const paperYears = t.paperIds.map(id => papers.find(p => p.id === id)?.year).filter(Boolean);
+    const rawCounts = years.map(y => paperYears.filter(py => py === y).length);
+    const smoothed = rawCounts.map((_, i) => {
+      const start = Math.max(0, i - maWindow + 1);
+      const slice = rawCounts.slice(start, i + 1);
+      return slice.reduce((a, b) => a + b, 0) / slice.length;
+    });
+    return { name: t.name, data: smoothed.map(v => Math.round(v * 10) / 10), raw: rawCounts };
+  });
+
+  let trendConclusion = "";
+  const rising = series.filter(s => s.data.length >= 2 && s.data[s.data.length - 1] >= s.data[0] * 1.3);
+  const falling = series.filter(s => s.data.length >= 2 && s.data[s.data.length - 1] <= s.data[0] * 0.7);
+  if (rising.length) trendConclusion += `上升趋势：${rising.map(s => s.name).join("、")}。`;
+  if (falling.length) trendConclusion += `下降趋势：${falling.map(s => s.name).join("、")}。`;
+  if (!rising.length && !falling.length) trendConclusion = "各主题发文量整体稳定，未发现显著增减趋势。";
+
+  return { years, series, conclusion: trendConclusion };
+}
+
+// ── Method Analysis ─────────────────────────────────────────
+function analyzeMethods(papers, topics) {
+  const globalCounts = new Map();
+  const topicMethods = topics.map(t => {
+    const tp = t.paperIds.map(id => papers.find(p => p.id === id)).filter(Boolean);
+    const counts = new Map();
+    tp.forEach(p => {
+      const txt = ((p.abstract || "") + " " + (p.title || "")).toLowerCase();
+      METHOD_PATTERNS.forEach(m => {
+        if ([...m.zh, ...m.en].some(pat => txt.includes(pat.toLowerCase()))) {
+          counts.set(m.name, (counts.get(m.name) || 0) + 1);
+          globalCounts.set(m.name, (globalCounts.get(m.name) || 0) + 1);
+        }
+      });
+    });
+    return { topicName: t.name, methods: [...counts.entries()].sort((a, b) => b[1] - a[1]), total: tp.length };
+  });
+
+  const totalFound = [...globalCounts.entries()].sort((a, b) => b[1] - a[1]);
+  const allMethodNames = new Set(METHOD_PATTERNS.map(m => m.name));
+  const usedMethods = new Set(totalFound.map(([n]) => n));
+  const unusedMethods = [...allMethodNames].filter(m => !usedMethods.has(m));
+
+  let methodConclusion = "";
+  if (totalFound.length) {
+    const dominant = totalFound.slice(0, 3).map(([n]) => n);
+    const quant = ["问卷调查", "回归分析", "结构方程", "实验法", "机器学习", "元分析"];
+    const qual = ["案例研究", "扎根理论", "访谈法", "田野调查", "文本分析"];
+    const domQuant = dominant.filter(d => quant.includes(d)).length;
+    const domQual = dominant.filter(d => qual.includes(d)).length;
+    if (domQuant > domQual) {
+      methodConclusion = `该领域以<b>定量研究</b>为主（${dominant.join("、")}），质性方法使用较少。`;
+      const qualUnused = unusedMethods.filter(m => qual.includes(m));
+      if (qualUnused.length) methodConclusion += `引入${qualUnused.slice(0, 2).join("、")}可能带来视角互补。`;
+    } else if (domQual > domQuant) {
+      methodConclusion = `该领域以<b>质性研究</b>为主（${dominant.join("、")}），定量验证较少。`;
+      const quantUnused = unusedMethods.filter(m => quant.includes(m));
+      if (quantUnused.length) methodConclusion += `补充${quantUnused.slice(0, 2).join("、")}可增强外部效度。`;
+    } else {
+      methodConclusion = `该领域<b>方法较为多元</b>（${dominant.join("、")}），定性和定量均有使用。`;
+    }
+    if (unusedMethods.length) methodConclusion += `<br>较少使用：${unusedMethods.slice(0, 5).join("、")}，可能代表方法空白。`;
+  } else {
+    methodConclusion = "摘要中未检测到明确的研究方法描述，建议导入包含完整摘要的文献。";
+  }
+
+  return {
+    global: totalFound, total: papers.length, perTopic: topicMethods,
+    dominant: totalFound.slice(0, 3).map(([n]) => n),
+    underused: unusedMethods.slice(0, 5),
+    conclusion: methodConclusion,
+    topicConclusions: topicMethods.map(tm => ({
+      topicName: tm.topicName,
+      text: tm.methods.length ? `${tm.topicName}偏好：${tm.methods.slice(0, 3).map(([n, c]) => `${n}（${c}篇）`).join("、")}` : `${tm.topicName}：摘要中未检测到明确方法`,
+    })),
+  };
+}
+
+// ── Reading Plan ────────────────────────────────────────────
+function generateReadingPlan(papers, topics) {
+  const plan = { foundational: [], mustRead: [], skim: [], duplicateGroups: [] };
+  const assigned = new Set();
+  topics.forEach(topic => {
+    const tp = topic.paperIds.map(id => papers.find(p => p.id === id)).filter(Boolean);
+    if (!tp.length) return;
+    const sorted = [...tp].sort((a, b) => (a.year || "9999").localeCompare(b.year || "9999"));
+    sorted.slice(0, Math.min(2, Math.ceil(tp.length * 0.1))).forEach(p => {
+      if (!assigned.has(p.id)) { plan.foundational.push({ ...p, reason: `${topic.name}的早期研究` }); assigned.add(p.id); }
+    });
+    const topicKwSet = new Set(topic.keywords);
+    const scored = tp.map(p => ({ p, score: (p.keywords || []).filter(k => topicKwSet.has(k.toLowerCase())).length + (p.keywords || []).length })).sort((a, b) => b.score - a.score);
+    scored.slice(0, Math.max(1, Math.min(5, Math.ceil(tp.length * 0.25)))).filter(s => s.score > 0).forEach(({ p }) => {
+      if (!assigned.has(p.id)) { plan.mustRead.push({ ...p, reason: `${topic.name}的核心代表` }); assigned.add(p.id); }
+    });
+    tp.forEach(p => { if (!assigned.has(p.id)) { plan.skim.push({ ...p, reason: topic.name }); assigned.add(p.id); } });
+  });
+  for (let i = 0; i < papers.length; i++) {
+    for (let j = i + 1; j < papers.length; j++) {
+      const ki = new Set((papers[i].keywords || []).map(k => k.toLowerCase()));
+      const kj = new Set((papers[j].keywords || []).map(k => k.toLowerCase()));
+      if (!ki.size || !kj.size) continue;
+      const overlap = [...ki].filter(k => kj.has(k)).length;
+      if ((2 * overlap) / (ki.size + kj.size) >= 0.75) {
+        const existing = plan.duplicateGroups.find(g => g.papers.some(pp => pp.id === papers[i].id || pp.id === papers[j].id));
+        if (existing) { if (!existing.papers.some(pp => pp.id === papers[j].id)) existing.papers.push(papers[j]); }
+        else plan.duplicateGroups.push({ papers: [papers[i], papers[j]] });
+      }
+    }
+  }
+  return plan;
+}
+
+// ── Suggestions ─────────────────────────────────────────────
+function generateSuggestions(papers, analyses) {
+  const suggestions = { hot: [], emerging: [], gap: [], saturated: [] };
+  const topKws = analyses.topKeywords || [], topics = analyses.topics || [], trends = analyses.trends || { series: [] }, evolution = analyses.evolution || { windows: [], conclusion: "" };
+
+  // Hot
+  if (trends.series.length && (trends.years || []).length >= 3) {
+    trends.series.forEach(s => {
+      if (s.data.length >= 2) {
+        const half = Math.floor(s.data.length / 2);
+        const avg1 = s.data.slice(0, half).reduce((a, b) => a + b, 0) / half;
+        const avg2 = s.data.slice(half).reduce((a, b) => a + b, 0) / (s.data.length - half);
+        if (avg2 > avg1 * 1.2) suggestions.hot.push({ name: s.name, trend: "↑", note: "近半段热度上升" });
+      }
+    });
+  }
+  if (!suggestions.hot.length && topKws.length) {
+    suggestions.hot.push({ name: topKws[0][0], trend: "核心", note: `出现频率最高（${topKws[0][1]}次），是该领域的基础概念` });
+    if (topKws.length >= 3) suggestions.hot.push({ name: topKws[2][0], trend: "关注", note: "高频关键词，值得重点研究" });
+  }
+  if (!suggestions.hot.length) suggestions.hot.push({ name: "——", trend: "——", note: "文献量不足，导入更多文献后可见" });
+
+  // Emerging
+  if (evolution.windows.length >= 2) {
+    const last = evolution.windows[evolution.windows.length - 1];
+    const prev = evolution.windows[evolution.windows.length - 2];
+    const lastTerms = new Set(last.terms || []), prevTerms = new Set(prev.terms || []);
+    [...lastTerms].filter(t => !prevTerms.has(t)).slice(0, 5).forEach(t => suggestions.emerging.push({ name: t, note: `${last.startYear}-${last.endYear}新出现的核心话题` }));
+  }
+  if (!suggestions.emerging.length) {
+    const allYears = [...new Set(papers.map(p => p.year).filter(Boolean))].sort();
+    if (allYears.length >= 3) {
+      const cutoff = allYears[Math.floor(allYears.length * 0.7)];
+      const kwFirst = new Map();
+      papers.forEach(p => { (p.keywords || []).forEach(k => { const kl = k.toLowerCase(); if (!kwFirst.has(kl) || (p.year || "9999") < kwFirst.get(kl)) kwFirst.set(kl, p.year || "9999"); }); });
+      [...kwFirst.entries()].filter(([, y]) => y >= cutoff).sort((a, b) => a[1].localeCompare(b[1])).slice(0, 5).forEach(([k]) => suggestions.emerging.push({ name: k, note: "近年首次出现的关键词" }));
+    }
+  }
+  if (!suggestions.emerging.length) suggestions.emerging.push({ name: "——", trend: "——", note: "暂无检测到明显新兴方向" });
+
+  // Cross-topic gaps → cosine similarity between topic centroids
+  if (topics.length >= 2 && analyses.docVectors) {
+    // Build topic centroid vectors
+    const centroids = topics.map(t => {
+      const ids = new Set(t.paperIds);
+      const cent = {};
+      const members = papers.filter(p => ids.has(p.id));
+      if (!members.length) return { cent, count: 0 };
+      const allKeys = new Set();
+      members.forEach(p => Object.keys(analyses.docVectors[p.id] || {}).forEach(k => allKeys.add(k)));
+      allKeys.forEach(k => { let sum = 0; members.forEach(p => sum += (analyses.docVectors[p.id] || {})[k] || 0); cent[k] = sum / members.length; });
+      return { cent, count: members.length };
+    });
+
+    function cosineSim(a, b) {
+      const keysA = Object.keys(a), keysB = Object.keys(b);
+      if (!keysA.length || !keysB.length) return 0;
+      let dot = 0, mA = 0, mB = 0;
+      for (const k of keysA) mA += a[k] * a[k];
+      for (const k of keysB) mB += b[k] * b[k];
+      if (mA === 0 || mB === 0) return 0;
+      const allKeys = new Set([...keysA, ...keysB]);
+      for (const k of allKeys) dot += (a[k] || 0) * (b[k] || 0);
+      return dot / (Math.sqrt(mA) * Math.sqrt(mB));
+    }
+
+    const pairs = [];
+    for (let i = 0; i < centroids.length; i++) {
+      for (let j = i + 1; j < centroids.length; j++) {
+        if (!centroids[i].count || !centroids[j].count) continue;
+        const sim = cosineSim(centroids[i].cent, centroids[j].cent);
+        pairs.push({ i, j, sim, nameA: topics[i].name, nameB: topics[j].name });
+      }
+    }
+    pairs.sort((a, b) => a.sim - b.sim);
+
+    // "Goldilocks" gaps: similarity 0.05–0.35 — related enough to be bridgeable, distinct enough to be a gap
+    const gapPairs = pairs.filter(p => p.sim >= 0.05 && p.sim <= 0.35).slice(0, 3);
+    gapPairs.forEach(p => {
+      suggestions.gap.push({
+        name: `${p.nameA} ⟷ ${p.nameB}`,
+        note: `相似度 ${Math.round(p.sim * 100)}%，存在可探索的交叉地带`
+      });
+    });
+
+    // If no goldilocks gaps, show the closest pair
+    if (!suggestions.gap.length && pairs.length) {
+      const closest = pairs[pairs.length - 1];
+      if (closest.sim >= 0.4) {
+        suggestions.gap.push({ name: `${closest.nameA} ⟷ ${closest.nameB}`, note: `相似度 ${Math.round(closest.sim * 100)}%，两个主题关联较强，可做整合性综述` });
+      } else {
+        suggestions.gap.push({ name: "主题间比较", note: "各主题相对独立，可通过跨主题比较发现整合视角" });
+      }
+    }
+  }
+  if (!suggestions.gap.length) suggestions.gap.push({ name: "更多文献", note: "需要更多文献来准确评估主题间的交叉关系" });
+
+  // Saturated
+  if (trends.series.length) {
+    trends.series.forEach(s => {
+      if (s.data.length >= 2) {
+        const half = Math.floor(s.data.length / 2);
+        const avg1 = s.data.slice(0, half).reduce((a, b) => a + b, 0) / half;
+        const avg2 = s.data.slice(half).reduce((a, b) => a + b, 0) / (s.data.length - half);
+        if (avg1 > 0 && avg2 < avg1 * 0.7) suggestions.saturated.push({ name: s.name, note: "发文量下降明显，该方向可能已趋成熟" });
+      }
+    });
+  }
+  const bigTopic = topics.find(t => t.paperIds.length >= papers.length * 0.4);
+  if (!suggestions.saturated.length && bigTopic) suggestions.saturated.push({ name: bigTopic.name, note: `占总文献${Math.round(bigTopic.paperIds.length/papers.length*100)}%，焦点集中，可关注细分空缺` });
+  if (!suggestions.saturated.length) suggestions.saturated.push({ name: "——", note: "当前未检测到明显饱和趋势" });
+
+  return suggestions;
+}
+
+// ── Conclusions for analysis sections ───────────────────────
+function generateConclusions(papers, analyses) {
+  const c = {};
+  const ys = analyses.yearDist;
+  if (ys.length >= 3) {
+    const first = ys[0], last = ys[ys.length - 1];
+    const trend = last[1] > first[1] * 1.3 ? "增长" : last[1] < first[1] * 0.7 ? "下降" : "稳定";
+    c.year = `从 ${first[0]} 年 ${first[1]} 篇${trend === "增长" ? "增长" : trend === "下降" ? "下降" : "波动"}至 ${last[0]} 年 ${last[1]} 篇，呈<b>${trend}趋势</b>。${trend === "增长" ? "该领域近年受到越来越多关注。" : trend === "下降" ? "该领域研究热度可能趋于饱和或转移。" : "该方向研究保持平稳产出。"}`;
+  } else if (ys.length === 2) {
+    c.year = `覆盖 ${ys[0][0]}-${ys[1][0]} 年，时间跨度较短。`;
+  } else { c.year = ys.length ? `文献集中在 ${ys[0][0]} 年。` : ""; }
+
+  const jd = analyses.journalDist;
+  c.journal = jd.length ? `主要来源：${jd.slice(0, 3).map(([j, n]) => `${j}（${n}篇）`).join("、")}。共涉及 ${jd.length} 种期刊。建议持续关注这些期刊的最新发表。` : "未检测到期刊信息。";
+
+  if (analyses.topics.length) {
+    const parts = analyses.topics.map(t => `${t.name}（${t.paperIds.length}篇）`);
+    c.topics = `聚类识别出 <b>${analyses.topics.length} 个研究主题</b>：${parts.join("；")}。`;
+  }
+
+  c.evolution = (analyses.evolution || {}).conclusion || "";
+
+  c.method = analyses.methods?.conclusion || "";
+
+  const rp = analyses.readingPlan;
+  c.reading = `推荐<b>${(rp.foundational?.length || 0) + (rp.mustRead?.length || 0)} 篇</b>优先阅读（奠基 ${rp.foundational?.length || 0} 篇 + 必读 ${rp.mustRead?.length || 0} 篇），${rp.skim?.length || 0} 篇可快速浏览。${rp.duplicateGroups?.length ? `发现 ${rp.duplicateGroups.length} 组关键词高度重叠的文献。` : ""}`;
+
+  return c;
+}
+
+// ── Charts ─────────────────────────────────────────────────
+let chartInstances = {};
+
+function hasCharts() { return typeof Chart !== "undefined"; }
+
+function destroyChart(key) { if (chartInstances[key]) { chartInstances[key].destroy(); delete chartInstances[key]; } }
+
+function drawYearChart(data) {
+  destroyChart("year");
+  if (!hasCharts() || !data.length) return;
+  const ctx = document.getElementById("chartYear")?.getContext("2d");
+  if (!ctx) return;
+  chartInstances.year = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.map(([y]) => y),
+      datasets: [{
+        label: "发文量",
+        data: data.map(([,c]) => c),
+        borderColor: "#1e5c3f",
+        backgroundColor: "#1e5c3f15",
+        tension: 0.3,
+        fill: true,
+        pointRadius: 4,
+        pointBackgroundColor: "#1e5c3f",
+        borderWidth: 2,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: "发文量（篇）" } },
+        x: { title: { display: true, text: "年份" } },
+      },
+    },
+  });
+}
+
+function drawJournalChart(data) {
+  destroyChart("journal");
+  if (!hasCharts() || !data.length) return;
+  const ctx = document.getElementById("chartJournal")?.getContext("2d");
+  if (!ctx) return;
+  // Store full names for tooltip; use abbreviated labels on axis
+  const fullNames = data.map(([j]) => j);
+  chartInstances.journal = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: fullNames.map(j => j.length > 22 ? j.slice(0, 20) + "…" : j),
+      datasets: [{ label: "发文量", data: data.map(([,c]) => c), backgroundColor: data.map((_, i) => `hsla(${160 + i * 8}, 40%, ${35 + i * 2}%, 0.8)`), borderRadius: 3 }],
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => fullNames[items[0]?.dataIndex] || "",
+          },
+        },
+      },
+      scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
+    },
+  });
+}
+
+function drawTrendChart(trends) {
+  destroyChart("trends");
+  if (!hasCharts() || !trends.series.length) return;
+  const ctx = document.getElementById("chartTrends")?.getContext("2d");
+  if (!ctx) return;
+  const colors = ["#1e5c3f","#b84d2e","#2c6088","#7b5ea7","#c77d2a","#a0456e"];
+  chartInstances.trends = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: trends.years,
+      datasets: trends.series.map((s, i) => ({
+        label: s.name.length > 18 ? s.name.slice(0, 16) + "..." : s.name,
+        data: s.data,
+        borderColor: colors[i % colors.length],
+        backgroundColor: colors[i % colors.length] + "20",
+        tension: 0.3,
+        fill: false,
+        pointRadius: 3,
+      })),
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 10 } } } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: "发文量（平滑）" } }, x: { title: { display: true, text: "年份" } } },
+    },
+  });
+}
+
+// ── Cluster Bubble Chart ────────────────────────────────────
+function drawClusterBubble(topics, docVectors) {
+  const canvas = document.getElementById("clusterCanvas");
+  if (!canvas || !topics || !topics.length) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width = Math.min(500, canvas.parentElement?.clientWidth || 500);
+  const H = canvas.height = 400;
+  ctx.clearRect(0, 0, W, H);
+
+  const colors = ["#1e5c3f","#2c6088","#b84d2e","#7b5ea7","#c77d2a","#3a7d7d","#a0456e","#5a8a4a"];
+  const maxPapers = Math.max(...topics.map(t => t.paperIds.length), 1);
+  const minR = 25, maxR = 70;
+
+  // Compute topic centroids and cosine distances
+  const centroids = topics.map(t => {
+    const ids = new Set(t.paperIds);
+    const cent = {};
+    const members = Object.keys(docVectors || {}).filter(id => ids.has(id));
+    if (!members.length) return { cent, count: 0 };
+    const allKeys = new Set();
+    members.forEach(id => Object.keys(docVectors[id] || {}).forEach(k => allKeys.add(k)));
+    allKeys.forEach(k => { let sum = 0; members.forEach(id => sum += (docVectors[id] || {})[k] || 0); cent[k] = sum / members.length; });
+    return { cent, id: t.id, count: t.paperIds.length, name: t.name, keywords: t.keywords };
+  });
+
+  function cos(a, b) {
+    const ka = Object.keys(a), kb = Object.keys(b);
+    if (!ka.length || !kb.length) return 0;
+    let d = 0, ma = 0, mb = 0;
+    for (const k of ka) ma += a[k] * a[k];
+    for (const k of kb) mb += b[k] * b[k];
+    if (!ma || !mb) return 0;
+    const all = new Set([...ka, ...kb]);
+    for (const k of all) d += (a[k] || 0) * (b[k] || 0);
+    return d / (Math.sqrt(ma) * Math.sqrt(mb));
+  }
+
+  // Build distance matrix
+  const n = centroids.length;
+  const dist = Array.from({ length: n }, () => new Array(n).fill(0));
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const sim = cos(centroids[i].cent, centroids[j].cent);
+      dist[i][j] = dist[j][i] = 1 - Math.max(0.01, sim);
+    }
+  }
+
+  // Force-directed layout (simple, few iterations)
+  const positions = centroids.map((_, i) => ({
+    x: W * 0.3 + Math.cos(2 * Math.PI * i / n) * W * 0.2,
+    y: H * 0.5 + Math.sin(2 * Math.PI * i / n) * H * 0.3,
+  }));
+
+  for (let iter = 0; iter < 80; iter++) {
+    const forces = positions.map(() => ({ x: 0, y: 0 }));
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const dx = positions[j].x - positions[i].x;
+        const dy = positions[j].y - positions[i].y;
+        const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+        const ideal = dist[i][j] * 250 + 60; // scale distance
+        const strength = (d - ideal) * 0.02;
+        const fx = (dx / d) * strength, fy = (dy / d) * strength;
+        forces[i].x += fx; forces[i].y += fy;
+        forces[j].x -= fx; forces[j].y -= fy;
+      }
+      // Center gravity
+      forces[i].x += (W / 2 - positions[i].x) * 0.005;
+      forces[i].y += (H / 2 - positions[i].y) * 0.005;
+    }
+    for (let i = 0; i < n; i++) {
+      positions[i].x = Math.max(60, Math.min(W - 60, positions[i].x + forces[i].x));
+      positions[i].y = Math.max(40, Math.min(H - 40, positions[i].y + forces[i].y));
+    }
+  }
+
+  // Draw edges (thin lines for similarity > 0.15)
+  ctx.strokeStyle = "#ddd8cc"; ctx.lineWidth = 0.8;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const sim = cos(centroids[i].cent, centroids[j].cent);
+      if (sim > 0.15) {
+        ctx.beginPath();
+        ctx.moveTo(positions[i].x, positions[i].y);
+        ctx.lineTo(positions[j].x, positions[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Draw bubbles
+  centroids.forEach((c, i) => {
+    const r = minR + (c.count / maxPapers) * (maxR - minR);
+    const { x, y } = positions[i];
+    const color = colors[i % colors.length];
+
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.08)";
+    ctx.beginPath(); ctx.arc(x + 2, y + 2, r, 0, Math.PI * 2); ctx.fill();
+
+    // Bubble
+    const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    grad.addColorStop(0, lighten(color, 30));
+    grad.addColorStop(1, color);
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+
+    // Border
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+
+    // Count
+    ctx.fillStyle = "#fff"; ctx.font = "bold 14px Inter,Microsoft YaHei";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(c.count, x, y - 4);
+
+    // Name
+    ctx.fillStyle = "#fff"; ctx.font = "10px Inter,Microsoft YaHei";
+    // Split name into 2 lines max
+    const name = c.name.length > 16 ? c.name.slice(0, 14) + "…" : c.name;
+    ctx.fillText(name, x, y + 14);
+  });
+
+  // Build legend
+  const legend = document.getElementById("clusterLegend");
+  if (legend) {
+    legend.innerHTML = centroids.map((c, i) => `
+      <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #f0ede0">
+        <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${colors[i % colors.length]};flex-shrink:0;margin-top:3px"></span>
+        <div>
+          <b>${esc(c.name)}</b>
+          <div style="font-size:10px;color:var(--muted)">${c.count} 篇 · ${(c.keywords || []).slice(0,4).join(" · ")}</div>
+        </div>
+      </div>`).join("");
+  }
+}
+
+function lighten(hex, pct) {
+  const num = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, (num >> 16) + pct);
+  const g = Math.min(255, ((num >> 8) & 0xFF) + pct);
+  const b = Math.min(255, (num & 0xFF) + pct);
+  return `rgb(${r},${g},${b})`;
+}
+
+function drawMethodChart(methods, total) {
+  if (!methods.length) { $("#methodChart").innerHTML = '<p style="color:var(--muted);font-size:13px">摘要中未检测到明确的研究方法描述。建议导入包含完整摘要的文献。</p>'; return; }
+  const max = methods[0][1];
+  let html = "";
+  methods.forEach(([name, count]) => {
+    html += `<div class="method-bar"><span class="method-label">${esc(name)}</span><div class="method-fill" style="width:${Math.max(2, (count/max)*180)}px"></div><span class="method-count">${count}篇 (${Math.round(count/total*100)}%)</span></div>`;
+  });
+  html += `<p style="font-size:11px;color:var(--muted);margin-top:8px">基于 ${total} 篇文献的标题和摘要自动识别，仅做参考。可能一篇文献使用多种方法。</p>`;
+  $("#methodChart").innerHTML = html;
+}
+
+// ── Export ──────────────────────────────────────────────────
+// ── Render Analysis UI ─────────────────────────────────────
+// (separate from the engine so the page can render without re-running analysis)
+function renderAnalysis() {
+  const analyses = state.analyses || runAllAnalyses();
+  if (!analyses) { $("#analysisContent").innerHTML = '<div class="card empty">📭 请先导入文献后再查看分析</div>'; return; }
+  state.analyses = analyses;
+  const papers = state.papers, c = analyses.conclusions || {};
+
+  let html = "";
+  const ys = [...new Set(papers.map(p => p.year).filter(Boolean))].sort();
+
+  // ── Overview ──
+  html += `<div class="grid3" style="margin-bottom:18px">
+    <div class="card"><div class="eyebrow">文献总量</div><div style="font:700 42px Georgia">${papers.length}</div><div style="font-size:12px;color:var(--muted)">${ys[0] || "?"} – ${ys[ys.length-1] || "?"}</div></div>
+    <div class="card"><div class="eyebrow">主题聚类</div><div style="font:700 42px Georgia">${analyses.topics?.length || 0}</div><div style="font-size:12px;color:var(--muted)">个研究主题</div></div>
+    <div class="card"><div class="eyebrow">涉及期刊</div><div style="font:700 42px Georgia">${analyses.journalDist?.length || 0}</div><div style="font-size:12px;color:var(--muted)">种期刊</div></div>
+  </div>`;
+
+  // ── 1. Year + Journal ──
+  html += `<div class="analysis-grid">
+    <div class="card"><h3>📅 年份发布量</h3><div class="chart-wrap"><canvas id="chartYear"></canvas></div>${c.year ? `<div class="chart-conclusion" style="margin-top:10px;padding:10px;background:#f4f1e8;border-radius:6px;font-size:12px;line-height:1.7">📌 ${c.year}</div>` : ""}</div>
+    <div class="card"><h3>📰 期刊分布（Top 20）</h3><div class="chart-wrap"><canvas id="chartJournal"></canvas></div>${c.journal ? `<div class="chart-conclusion" style="margin-top:10px;padding:10px;background:#f4f1e8;border-radius:6px;font-size:12px;line-height:1.7">📌 ${c.journal}</div>` : ""}
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:11px;color:var(--muted)">📋 查看期刊全名列表</summary>
+        <div style="max-height:200px;overflow-y:auto;margin-top:6px;font-size:11px;line-height:1.8">${(analyses.journalDist || []).map(([j,n]) => `<div style="display:flex;justify-content:space-between;padding:2px 6px;border-bottom:1px solid #f0ede0"><span>${esc(j)}</span><span style="color:var(--muted)">${n}篇</span></div>`).join("")}</div>
+      </details></div>
+  </div>`;
+
+  // ── 2. Topic Clustering: Bubble chart ──
+  html += `<div class="card" style="margin:18px 0"><h3>🗂️ 主题聚类</h3>${c.topics ? `<p style="font-size:12px;color:var(--muted);margin:0 0 12px">📌 ${c.topics}</p>` : ""}
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+      <canvas id="clusterCanvas" width="500" height="400" style="max-width:500px;width:100%;height:auto;border:1px solid #ece8da;border-radius:8px"></canvas>
+      <div style="flex:1;min-width:200px;max-height:380px;overflow-y:auto;font-size:12px" id="clusterLegend"></div>
+    </div>
+  </div>`;
+
+  // ── 3. Topic Evolution (replaces old heatmap) ──
+  const evo = analyses.evolution;
+  if (evo && evo.windows && evo.windows.length) {
+    html += `<div class="card" style="margin:18px 0"><h3>📜 研究主题演进</h3>${c.evolution ? `<p style="font-size:12px;color:var(--muted);margin:0 0 12px">📌 ${c.evolution}</p>` : ""}<div style="overflow-x:auto">`;
+    html += `<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="background:#f5f2e9">`;
+    evo.windows.forEach(w => html += `<th style="padding:8px 10px;border:1px solid #ddd8cb;text-align:left;white-space:nowrap">${w.startYear}-${w.endYear}<br><span style="font-weight:400;font-size:10px;color:var(--muted)">${w.count}篇</span></th>`);
+    html += `</tr><tr>`;
+    evo.windows.forEach(w => html += `<td style="padding:8px 10px;border:1px solid #ddd8cb;vertical-align:top;font-size:11px;line-height:1.7">${(w.terms || []).slice(0, 6).map((t, j) => `<span style="display:inline-block;margin:2px;padding:2px 7px;border-radius:10px;font-size:10px;background:${j < 3 ? '#e0e8d0' : '#eae6d6'};color:${j < 3 ? '#1e5c3f' : '#665'};white-space:nowrap">${esc(t)}</span>`).join(" ")}${!w.terms.length ? '<span style="color:var(--muted)">文献不足</span>' : ""}</td>`);
+    html += `</tr></table></div></div>`;
+  }
+
+  // ── 4. Research Trends ──
+  const tr = analyses.trends;
+  html += `<div class="analysis-grid" style="margin:18px 0">
+    <div class="card"><h3>📈 研究趋势</h3>${tr?.conclusion ? `<p style="font-size:12px;color:var(--muted);margin:0 0 8px">📌 ${tr.conclusion}</p>` : ""}<div class="chart-wrap"><canvas id="chartTrends"></canvas></div></div>
+    <div class="card"><h3>🔬 研究方法分布</h3>${c.method ? `<p style="font-size:12px;color:var(--muted);margin:0 0 8px">📌 ${c.method}</p>` : ""}<div id="methodChart"></div></div>
+  </div>`;
+
+  // ── 5. Reading Plan ──
+  const rp = analyses.readingPlan;
+  html += `<div class="card" style="margin:18px 0"><h3>📋 精选阅读计划</h3>${c.reading ? `<p style="font-size:12px;color:var(--muted);margin:0 0 12px">📌 ${c.reading}</p>` : ""}`;
+  html += `<div class="plan-section"><h4>🏛️ 奠基性文献（${rp.foundational?.length || 0}篇）</h4>${(rp.foundational || []).slice(0,5).map((p,i) => `<div class="plan-item"><span>${i+1}.</span><span><b>${esc((p.title||"").slice(0,80))}</b> · ${esc((p.authors||[])[0] || "?")} (${p.year})</span><span class="reason">${esc(p.reason)}</span></div>`).join("") || '<div class="plan-item">暂无</div>'}</div>`;
+  html += `<div class="plan-section"><h4>⭐ 必读文献（${rp.mustRead?.length || 0}篇）</h4>${(rp.mustRead || []).slice(0,8).map((p,i) => `<div class="plan-item"><span>${i+1}.</span><span><b>${esc((p.title||"").slice(0,80))}</b> · ${esc((p.authors||[])[0] || "?")} (${p.year})</span><span class="reason">${esc(p.reason)}</span></div>`).join("") || '<div class="plan-item">暂无</div>'}</div>`;
+  if ((rp.duplicateGroups || []).length) html += `<div class="plan-section"><h4>🔄 可能重复（每组选1篇）</h4>${rp.duplicateGroups.slice(0,5).map(g => `<div class="plan-item"><span>${g.papers.map(p => `「${esc((p.title||"").slice(0,30))}...」(${p.year})`).join(" ⇄ ")}</span></div>`).join("")}</div>`;
+  html += `</div>`;
+
+  // ── 6. Suggestions ──
+  const sug = analyses.suggestions;
+  html += `<div class="card" style="margin:18px 0"><h3>💡 选题与研究建议</h3><div class="grid2">`;
+  html += `<div><h4>🔥 热门方向</h4>${(sug.hot || []).map(s => `<div class="suggest-card hot"><b>${esc(s.name)}</b> · ${esc(s.note)}</div>`).join("")}</div>`;
+  html += `<div><h4>🌱 新兴方向</h4>${(sug.emerging || []).map(s => `<div class="suggest-card emerging"><b>${esc(s.name)}</b> · ${esc(s.note)}</div>`).join("")}</div>`;
+  html += `<div><h4>🔗 交叉空白</h4>${(sug.gap || []).map(s => `<div class="suggest-card gap"><b>${esc(s.name)}</b> · ${esc(s.note)}</div>`).join("")}</div>`;
+  html += `<div><h4>⚠️ 可能饱和</h4>${(sug.saturated || []).map(s => `<div class="suggest-card saturated"><b>${esc(s.name)}</b> · ${esc(s.note)}</div>`).join("")}</div>`;
+  html += `</div></div>`;
+
+  // ── Chart/Data Export ──
+  html += `<div class="card" style="margin:18px 0"><h3>📎 导出分析数据</h3>
+    <p style="font-size:12px;color:var(--muted)">CSV 格式（Excel 直接打开） + 图表图片嵌入的 HTML 报告。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn btn-pri btn-sm" id="exportYearCsvBtn">📅 年份分布 (CSV)</button>
+      <button class="btn btn-pri btn-sm" id="exportJournalCsvBtn">📰 期刊分布 (CSV)</button>
+      <button class="btn btn-pri btn-sm" id="exportMethodsCsvBtn">🔬 研究方法 (CSV)</button>
+      <button class="btn btn-sec btn-sm" id="exportAllCsvBtn">📊 全部数据 (CSV)</button>
+      <button class="btn btn-sec btn-sm" id="exportChartsImgBtn">🖼️ 导出图表 (HTML+图)</button>
+    </div>
+  </div>`;
+
+  // ── AI Analysis ──
+  const currentBase = localStorage.getItem("yanji-api-base") || "https://api.deepseek.com/v1";
+  const currentModel = localStorage.getItem("yanji-api-model") || "deepseek-chat";
+  const currentKey = sessionStorage.getItem("yanji-api-key") || "";
+  html += `<div class="card" style="margin:18px 0"><h3>🤖 AI 深度分析（可选）</h3>
+    <p style="font-size:12px;color:var(--muted)">基于文献摘要和关键词，AI 生成综述段落。支持 OpenAI 兼容接口。</p>
+    <div id="aiInlineSettings" style="background:#f9f7ee;border-radius:8px;padding:14px;margin:10px 0">
+      <div class="row">
+        <label>模型服务商<select id="aiProvider" onchange="onAiProviderChange()" style="margin:0">${renderProviderOptions(currentBase, currentModel)}</select></label>
+        <label>接口地址<input id="aiApiBase" value="${esc(currentBase)}"></label>
+      </div>
+      <div class="row">
+        <label>模型<select id="aiModelSelect" onchange="onAiModelChange()" style="margin:0">${renderModelOptions(currentBase, currentModel)}</select><input id="aiApiModel" value="${esc(currentModel)}" style="margin-top:4px;font-size:11px"></label>
+        <label>API 密钥<input id="aiApiKey" type="password" value="${esc(currentKey)}"></label>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:6px"><button class="btn btn-ghost btn-sm" id="aiTestBtn">测试连接</button><span id="aiTestStatus" style="font-size:11px;color:var(--muted)"></span></div>
+      <p style="font-size:10px;color:var(--muted);margin:6px 0 0">🔒 密钥仅保存在本机。推荐 DeepSeek（便宜，国内直连）。免费注册：<a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a></p>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-pri btn-sm" id="aiSummaryBtn">AI 综述摘要</button>
+      <button class="btn btn-sec btn-sm" id="aiSynthesisBtn">AI 跨主题综合</button>
+      <button class="btn btn-ghost btn-sm" id="aiGapsBtn">AI 研究空白</button>
+    </div>
+    <div id="aiOutput" style="margin-top:12px;font-size:13px;line-height:1.8"></div>
+  </div>`;
+
+  // ── Final export ──
+  html += `<div class="export-btns" style="margin-top:18px">
+    <button class="btn btn-pri" id="exportMdBtn2">📄 导出综述大纲 (Markdown)</button>
+    <button class="btn btn-sec" id="exportCsvBtn2">📊 导出文献台账 (CSV)</button>
+    <button class="btn btn-sec" id="exportJsonBtn2">💾 导出项目备份 (JSON)</button>
+  </div>`;
+
+  $("#analysisContent").innerHTML = html;
+
+  setTimeout(() => {
+    drawYearChart(analyses.yearDist);
+    drawJournalChart(analyses.journalDist);
+    drawClusterBubble(analyses.topics, analyses.docVectors);
+    if (tr && tr.series.length) drawTrendChart(tr);
+    drawMethodChart(analyses.methods.global, analyses.methods.total);
+    bindAnalysisButtons();
+  }, 80);
+}
+
+function bindAnalysisButtons() {
+  $("#runAnalysisBtn")?.addEventListener("click", () => { state.analyses = null; renderAnalysis(); toast("分析已刷新"); });
+  $("#exportMdBtn")?.addEventListener("click", exportMarkdown);
+  $("#exportMdBtn2")?.addEventListener("click", exportMarkdown);
+  $("#exportCsvBtn2")?.addEventListener("click", exportCSV);
+  $("#exportJsonBtn2")?.addEventListener("click", exportBackup);
+  $("#exportCsvBtn")?.addEventListener("click", exportCSV);
+  $("#exportJsonBtn")?.addEventListener("click", exportBackup);
+  $("#exportYearCsvBtn")?.addEventListener("click", exportYearCsv);
+  $("#exportJournalCsvBtn")?.addEventListener("click", exportJournalCsv);
+  $("#exportMethodsCsvBtn")?.addEventListener("click", exportMethodsCsv);
+  $("#exportAllCsvBtn")?.addEventListener("click", exportAllCsv);
+  $("#exportChartsImgBtn")?.addEventListener("click", exportChartsImgReport);
+  $("#exportFullReportBtn")?.addEventListener("click", exportFullReport);
+  $("#aiSummaryBtn")?.addEventListener("click", () => aiAnalyze("summary"));
+  $("#aiSynthesisBtn")?.addEventListener("click", () => aiAnalyze("synthesis"));
+  $("#aiGapsBtn")?.addEventListener("click", () => aiAnalyze("gaps"));
+  // AI inline settings — save on input (not just change) so paste-then-click works
+  $("#aiApiBase")?.addEventListener("input", function() { localStorage.setItem("yanji-api-base", this.value); });
+  $("#aiApiBase")?.addEventListener("change", function() { localStorage.setItem("yanji-api-base", this.value); updateAiModelSelect(this.value, $("#aiApiModel")?.value || ""); });
+  $("#aiApiModel")?.addEventListener("input", function() { localStorage.setItem("yanji-api-model", this.value); });
+  $("#aiApiModel")?.addEventListener("change", function() { localStorage.setItem("yanji-api-model", this.value); });
+  $("#aiApiKey")?.addEventListener("input", function() { sessionStorage.setItem("yanji-api-key", this.value); });
+  $("#aiApiKey")?.addEventListener("change", function() { sessionStorage.setItem("yanji-api-key", this.value); });
+  $("#aiModelSelect")?.addEventListener("change", function() { if ($("#aiApiModel")) { $("#aiApiModel").value = this.value; localStorage.setItem("yanji-api-model", this.value); } });
+  $("#aiTestBtn")?.addEventListener("click", async function() {
+    const status = $("#aiTestStatus"); if (!status) return;
+    try { status.textContent = "连接中..."; await callAI([{ role: "user", content: "只回复 OK" }]); status.textContent = "✅ 连接成功"; status.style.color = "#1e5c3f"; }
+    catch (e) { status.textContent = "❌ " + e.message; status.style.color = "#b84d2e"; }
+  });
+}
+
+// ── Chart image export ──────────────────────────────────────
+function exportChartsImgReport() {
+  // Build HTML report with embedded chart images + data tables
+  const chartIds = ["chartYear", "chartJournal", "chartTrends"];
+  const titles = ["年份发布量", "期刊分布", "研究趋势"];
+  let hasImgs = false;
+  let html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>文献分析报告（含图表）</title><style>body{font-family:"Microsoft YaHei",SimSun,sans-serif;max-width:900px;margin:auto;padding:20px;color:#222;line-height:1.8}h1{font-size:22px;border-bottom:2px solid #1e5c3f;padding-bottom:8px;color:#1e5c3f}h2{font-size:16px;margin-top:24px;color:#1e5c3f}img{max-width:100%;border:1px solid #ddd;border-radius:8px;margin:10px 0}table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}th,td{border:1px solid #ccc;padding:6px 10px;text-align:left}th{background:#f5f5f5}</style></head><body><h1>📊 文献分析报告</h1><p>生成时间：' + new Date().toLocaleString() + " · 共 " + state.papers.length + " 篇文献</p>";
+
+  chartIds.forEach((cid, i) => {
+    const canvas = document.getElementById(cid);
+    if (canvas) {
+      const imgData = canvas.toDataURL("image/png");
+      html += `<h2>📊 ${titles[i]}</h2><img src="${imgData}" alt="${titles[i]}">`;
+      hasImgs = true;
+    }
+  });
+
+  // Method chart is div-based, include as table
+  const analyses = state.analyses || runAllAnalyses();
+  if (analyses?.methods?.global.length) {
+    html += '<h2>🔬 研究方法分布</h2><table><tr><th>方法</th><th>篇数</th><th>占比</th></tr>';
+    analyses.methods.global.forEach(([n, c]) => html += `<tr><td>${esc(n)}</td><td>${c}</td><td>${Math.round(c/state.papers.length*100)}%</td></tr>`);
+    html += '</table>';
+  }
+
+  html += '<p style="font-size:11px;color:#999;margin-top:20px">由 研迹·文献综述助手 生成</p></body></html>';
+
+  if (!hasImgs) return toast("请先切换到分析综述页面生成图表");
+  download("文献分析报告_含图表.html", html, "text/html");
+  toast("图表报告已导出，可用 Word/WPS 打开");
+}
+
+function exportMarkdown() {
+  const analyses = state.analyses || runAllAnalyses();
+  if (!analyses) return toast("请先导入文献");
+  const papers = state.papers;
+  let md = `# 文献综述大纲\n\n> 由研迹文献综述助手自动生成\n\n`;
+  md += `## 📊 文献概览\n- 共 **${papers.length}** 篇文献\n- 时间跨度：**${[...new Set(papers.map(p => p.year).filter(Boolean))].sort()[0] || "?"} – ${[...new Set(papers.map(p => p.year).filter(Boolean))].sort().slice(-1)[0] || "?"}**\n- 涉及 **${analyses.journalDist.length}** 种期刊\n- 生成时间：${new Date().toLocaleString()}\n\n`;
+
+  md += `## 🗂️ 主题聚类\n\n`;
+  analyses.topics.forEach(t => {
+    const tp = t.paperIds.map(id => papers.find(p => p.id === id)).filter(Boolean);
+    md += `### ${t.name}（${tp.length}篇）\n\n`;
+    tp.forEach(p => {
+      const kw = (p.keywords || []).join("；");
+      md += `- **${p.authors[0] || "?"}** (${p.year}) — *${p.title}*${kw ? ` [${kw}]` : ""}\n`;
+    });
+    md += "\n";
+  });
+
+  md += `## 🔬 研究方法概览\n\n`;
+  analyses.methods.global.forEach(([name, count]) => {
+    md += `- ${name}：${count} 篇 (${Math.round(count / papers.length * 100)}%)\n`;
+  });
+
+  md += `\n## 📋 阅读建议\n\n`;
+  md += `### 🏛️ 奠基性文献\n${analyses.readingPlan.foundational.map(p => `- **${p.authors[0] || "?"}** (${p.year}) ${p.title}`).join("\n")}\n\n`;
+  md += `### ⭐ 必读文献\n${analyses.readingPlan.mustRead.map(p => `- **${p.authors[0] || "?"}** (${p.year}) ${p.title}`).join("\n")}\n\n`;
+
+  md += `## 💡 选题建议\n`;
+  analyses.suggestions.hot.forEach(s => md += `- 🔥 **热门方向**：${s.name} — ${s.note}\n`);
+  analyses.suggestions.emerging.forEach(s => md += `- 🌱 **新兴方向**：${s.name} — ${s.note}\n`);
+  analyses.suggestions.gap.forEach(s => md += `- 🔗 **交叉空白**：${s.name} — ${s.note}\n`);
+  analyses.suggestions.saturated.forEach(s => md += `- ⚠️ **可能饱和**：${s.name} — ${s.note}\n`);
+
+  md += `\n## 📝 完整文献清单\n\n`;
+  papers.forEach(p => {
+    md += `- **${p.authors[0] || "?"}** (${p.year}). *${p.title}*. ${p.journal}.${p.doi ? ` DOI:[${p.doi}](https://doi.org/${p.doi})` : ""}\n`;
+  });
+
+  download("文献综述大纲.md", md);
+  toast("综述大纲已导出");
+}
+
+function exportCSV() {
+  const papers = state.papers;
+  const quote = v => `"${String(v ?? "").replaceAll('"', '""')}"`;
+  const headers = ["title","authors","year","journal","keywords","abstract","doi","downloaded","notes"];
+  const csv = "﻿" + [headers.join(","), ...papers.map(p => headers.map(h => Array.isArray(p[h]) ? p[h].join("; ") : (p[h] ?? "")).join(","))].join("\n");
+  download("文献台账.csv", csv, "text/csv");
+  toast("CSV 已导出");
+}
+
+function exportBackup() {
+  const backup = { version: 2, exportedAt: new Date().toISOString(), papers: state.papers, researchQuestion: state.researchQuestion || "" };
+  download("研迹项目备份.json", JSON.stringify(backup, null, 2), "application/json");
+  toast("项目备份已导出");
+}
+
+function download(name, content, type = "text/plain") {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ── Chart Export (editable HTML for Word) ──────────────────
+// ── CSV (Excel) exports ────────────────────────────────────
+function csvQuote(v) { return '"' + String(v ?? "").replaceAll('"', '""') + '"'; }
+function csvLine(arr) { return arr.map(csvQuote).join(","); }
+
+function exportYearCsv() {
+  const analyses = state.analyses || runAllAnalyses();
+  if (!analyses?.yearDist.length) return toast("暂无数据");
+  const rows = [["年份", "发文量"], ...analyses.yearDist];
+  download("年份发布量.csv", "﻿" + rows.map(csvLine).join("\n"), "text/csv");
+  toast("已导出：年份发布量.csv");
+}
+
+function exportJournalCsv() {
+  const analyses = state.analyses || runAllAnalyses();
+  if (!analyses?.journalDist.length) return toast("暂无数据");
+  const rows = [["期刊", "发文量"], ...analyses.journalDist];
+  download("期刊分布.csv", "﻿" + rows.map(csvLine).join("\n"), "text/csv");
+  toast("已导出：期刊分布.csv");
+}
+
+function exportMethodsCsv() {
+  const analyses = state.analyses || runAllAnalyses();
+  if (!analyses?.methods?.global.length) return toast("暂无数据");
+  const rows = [["研究方法", "篇数", "占比"], ...analyses.methods.global.map(([name, count]) => [name, count, Math.round(count / state.papers.length * 100) + "%"])];
+  download("研究方法分布.csv", "﻿" + rows.map(csvLine).join("\n"), "text/csv");
+  toast("已导出：研究方法分布.csv");
+}
+
+function exportAllCsv() {
+  const analyses = state.analyses || runAllAnalyses();
+  if (!analyses) return toast("暂无数据");
+
+  // Build a multi-section CSV — each section separated by blank lines
+  let csv = "﻿";
+
+  // Section 1: Year distribution
+  csv += "📅 年份发布量\n" + csvLine(["年份", "发文量"]) + "\n";
+  analyses.yearDist.forEach(r => csv += csvLine(r) + "\n");
+  csv += "\n";
+
+  // Section 2: Journal distribution (full names, no truncation)
+  csv += "📰 期刊分布\n" + csvLine(["期刊全名", "发文量"]) + "\n";
+  analyses.journalDist.forEach(r => csv += csvLine(r) + "\n");
+  csv += "\n";
+
+  // Section 3: Topic clusters with paper details
+  csv += "🗂️ 主题聚类\n" + csvLine(["主题", "关键词", "作者", "年份", "标题", "期刊", "DOI"]) + "\n";
+  analyses.topics.forEach(t => {
+    const tp = t.paperIds.map(id => state.papers.find(p => p.id === id)).filter(Boolean);
+    tp.forEach(p => csv += csvLine([t.name, (p.keywords || []).join("; "), (p.authors || []).join("; "), p.year, p.title, p.journal, p.doi]) + "\n");
+  });
+  csv += "\n";
+
+  // Section 4: Methods
+  csv += "🔬 研究方法分布\n" + csvLine(["研究方法", "篇数", "占比"]) + "\n";
+  analyses.methods.global.forEach(([name, count]) => csv += csvLine([name, count, Math.round(count / state.papers.length * 100) + "%"]) + "\n");
+  csv += "\n";
+
+  // Section 5: Reading plan
+  csv += "📋 阅读计划\n" + csvLine(["分类", "作者", "年份", "标题", "理由"]) + "\n";
+  analyses.readingPlan.foundational.forEach(p => csv += csvLine(["奠基性", (p.authors || [])[0] || "?", p.year, p.title, p.reason]) + "\n");
+  analyses.readingPlan.mustRead.forEach(p => csv += csvLine(["必读", (p.authors || [])[0] || "?", p.year, p.title, p.reason]) + "\n");
+  csv += "\n";
+
+  // Section 6: Suggestions
+  csv += "💡 选题与研究建议\n" + csvLine(["类型", "方向", "说明"]) + "\n";
+  analyses.suggestions.hot.forEach(s => csv += csvLine(["🔥 热门", s.name, s.note]) + "\n");
+  analyses.suggestions.emerging.forEach(s => csv += csvLine(["🌱 新兴", s.name, s.note]) + "\n");
+  analyses.suggestions.gap.forEach(s => csv += csvLine(["🔗 交叉空白", s.name, s.note]) + "\n");
+  analyses.suggestions.saturated.forEach(s => csv += csvLine(["⚠️ 饱和", s.name, s.note]) + "\n");
+
+  download("文献分析全部数据.csv", csv, "text/csv");
+  toast("已导出：文献分析全部数据.csv（Excel 可直接打开）");
+}
+
+function exportFullReport() {
+  const analyses = state.analyses;
+  if (!analyses) return toast("请先切换到分析综述页");
+
+  const papers = state.papers;
+  let html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>文献综述分析报告</title>
+<style>body{font-family:'Microsoft YaHei',SimSun,sans-serif;max-width:900px;margin:auto;padding:24px;color:#222;line-height:1.8}
+h1{font-size:24px;border-bottom:3px solid #1e5c3f;padding-bottom:10px;color:#1e5c3f}
+h2{font-size:18px;margin-top:28px;color:#1e5c3f;border-left:4px solid #1e5c3f;padding-left:10px}
+h3{font-size:15px;margin-top:18px;color:#333}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px}
+th,td{border:1px solid #ccc;padding:7px 10px;text-align:left}th{background:#f5f5f5;font-weight:700}
+.bar{display:inline-block;background:#1e5c3f;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.box{border:1px solid #e0e0e0;padding:16px;margin:10px 0;border-radius:6px;background:#fafafa}
+.tag{display:inline-block;background:#e6e8d8;color:#1e5c3f;padding:2px 8px;border-radius:10px;font-size:11px;margin:1px}
+.note{font-size:12px;color:#888}
+</style></head><body>
+<h1>📊 文献综述分析报告</h1>
+<p class="note">由研迹文献综述助手生成 · ${new Date().toLocaleString()} · 共分析 ${papers.length} 篇文献</p>`;
+
+  // Overview
+  const ys = [...new Set(papers.map(p => p.year).filter(Boolean))].sort();
+  html += `<h2>一、文献概览</h2><div class="box"><p>共收录 <b>${papers.length}</b> 篇文献，时间跨度为 <b>${ys[0] || "?"} – ${ys[ys.length-1] || "?"}</b>，涉及 <b>${analyses.journalDist.length}</b> 种期刊。</p></div>`;
+
+  // Year distribution
+  html += `<h2>二、年份发布量</h2><div class="box"><table><tr><th>年份</th><th>发文量</th><th>分布</th></tr>`;
+  const maxYr = Math.max(...analyses.yearDist.map(([,c]) => c), 1);
+  analyses.yearDist.forEach(([year, count]) => html += `<tr><td>${year}</td><td>${count}</td><td><span class="bar" style="width:${Math.round(count/maxYr*300)}px"></span>${count}</td></tr>`);
+  html += `</table></div>`;
+
+  // Topics
+  html += `<h2>三、主题聚类</h2>`;
+  analyses.topics.forEach((t, i) => {
+    const tp = t.paperIds.map(id => papers.find(p => p.id === id)).filter(Boolean);
+    html += `<div class="box"><h3>主题${i+1}：${esc(t.name)}（${tp.length}篇）</h3>`;
+    html += `<p>核心关键词：${t.keywords.slice(0,8).map(k => `<span class="tag">${esc(k)}</span>`).join(" ")}</p>`;
+    html += `<table><tr><th>#</th><th>作者</th><th>年份</th><th>期刊</th><th>标题</th></tr>`;
+    tp.forEach((p, j) => html += `<tr><td>${j+1}</td><td>${esc(p.authors[0] || "?")}</td><td>${esc(p.year)}</td><td>${esc(p.journal)}</td><td>${esc(p.title)}</td></tr>`);
+    html += `</table></div>`;
+  });
+
+  // Methods
+  html += `<h2>四、研究方法分析</h2><div class="box"><table><tr><th>方法</th><th>篇数</th><th>占比</th></tr>`;
+  analyses.methods.global.forEach(([name, count]) => html += `<tr><td>${esc(name)}</td><td>${count}</td><td>${Math.round(count/papers.length*100)}%</td></tr>`);
+  html += `</table>`;
+  if (analyses.methods.dominant.length) html += `<p><b>💡 方法建议：</b>该领域主流方法为 ${analyses.methods.dominant.join("、")}。${analyses.methods.underused.length ? `较少使用 ${analyses.methods.underused.slice(0,3).join("、")}，引入这些方法可能带来差异化贡献。` : ""}</p>`;
+  html += `</div>`;
+
+  // Reading plan
+  html += `<h2>五、精选阅读计划</h2>`;
+  html += `<div class="box"><h3>🏛️ 奠基性文献（${analyses.readingPlan.foundational.length}篇）</h3><p class="note">该方向早期研究，建议先读以建立理解框架</p><table><tr><th>#</th><th>作者</th><th>年份</th><th>标题</th></tr>`;
+  analyses.readingPlan.foundational.forEach((p, i) => html += `<tr><td>${i+1}</td><td>${esc(p.authors[0] || "?")}</td><td>${esc(p.year)}</td><td>${esc(p.title)}</td></tr>`);
+  html += `</table></div>`;
+  html += `<div class="box"><h3>⭐ 必读文献（${analyses.readingPlan.mustRead.length}篇）</h3><p class="note">各主题核心代表文献，不能跳过</p><table><tr><th>#</th><th>作者</th><th>年份</th><th>标题</th><th>理由</th></tr>`;
+  analyses.readingPlan.mustRead.forEach((p, i) => html += `<tr><td>${i+1}</td><td>${esc(p.authors[0] || "?")}</td><td>${esc(p.year)}</td><td>${esc(p.title)}</td><td>${esc(p.reason)}</td></tr>`);
+  html += `</table></div>`;
+  if (analyses.readingPlan.duplicateGroups.length) {
+    html += `<div class="box"><h3>🔄 结论可能重复</h3><p class="note">每组选1篇精读即可</p>`;
+    analyses.readingPlan.duplicateGroups.forEach(g => html += `<p>${g.papers.map(p => `「${esc(p.title.slice(0,40))}...」(${p.year})`).join(" ⇄ ")}</p>`);
+    html += `</div>`;
+  }
+
+  // Suggestions
+  html += `<h2>六、选题与研究建议</h2>`;
+  if (analyses.suggestions.hot.length) html += `<div class="box"><h3>🔥 热门方向</h3>${analyses.suggestions.hot.map(s => `<p><b>${esc(s.name)}</b> — ${esc(s.note)}</p>`).join("")}</div>`;
+  if (analyses.suggestions.emerging.length) html += `<div class="box"><h3>🌱 新兴方向</h3>${analyses.suggestions.emerging.map(s => `<p><b>${esc(s.name)}</b> — ${esc(s.note)}</p>`).join("")}</div>`;
+  if (analyses.suggestions.gap.length) html += `<div class="box"><h3>🔗 交叉空白</h3>${analyses.suggestions.gap.map(s => `<p><b>${esc(s.name)}</b> — ${esc(s.note)}</p>`).join("")}</div>`;
+  if (analyses.suggestions.saturated.length) html += `<div class="box"><h3>⚠️ 可能饱和</h3>${analyses.suggestions.saturated.map(s => `<p><b>${esc(s.name)}</b> — ${esc(s.note)}</p>`).join("")}</div>`;
+
+  // Full paper list
+  html += `<h2>七、完整文献清单</h2><div class="box"><table><tr><th>#</th><th>作者</th><th>年份</th><th>标题</th><th>期刊</th><th>DOI</th><th>关键词</th></tr>`;
+  papers.forEach((p, i) => html += `<tr><td>${i+1}</td><td>${esc(p.authors.slice(0,3).join("; "))}</td><td>${esc(p.year)}</td><td>${esc(p.title)}</td><td>${esc(p.journal)}</td><td>${esc(p.doi)}</td><td>${(p.keywords||[]).join("; ")}</td></tr>`);
+  html += `</table></div>`;
+
+  html += `</body></html>`;
+  download("文献综述分析报告.html", html, "text/html");
+  toast("完整报告已导出，可直接粘贴到 Word 中编辑");
+}
+
+// ── AI Integration ─────────────────────────────────────────
+function aiSettings() {
+  // Read from inline form first (handles paste-without-blur), fall back to storage
+  const base = ($("#aiApiBase")?.value || localStorage.getItem("yanji-api-base") || "https://api.deepseek.com/v1").replace(/\/$/, "");
+  const model = $("#aiApiModel")?.value || localStorage.getItem("yanji-api-model") || "deepseek-chat";
+  const key = $("#aiApiKey")?.value || sessionStorage.getItem("yanji-api-key") || "";
+  return { base, model, key };
+}
+
+async function callAI(messages) {
+  const { base, model, key } = aiSettings();
+  if (!base || !model || !key) throw new Error("请在上方 AI 设置区域填写接口地址、模型和 API 密钥。推荐使用 DeepSeek（国内直连，platform.deepseek.com 免费注册）。");
+  const resp = await fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: 4096 }),
+  });
+  if (!resp.ok) {
+    const txt = await resp.text().catch(() => "");
+    throw new Error(`API 返回 ${resp.status}：${txt.slice(0, 200)}`);
+  }
+  return (await resp.json()).choices?.[0]?.message?.content || "";
+}
+
+async function aiAnalyze(type) {
+  const analyses = state.analyses || runAllAnalyses();
+  if (!analyses) return toast("请先导入文献");
+  const papers = state.papers;
+  const output = $("#aiOutput");
+  if (!output) return;
+
+  output.innerHTML = '<p style="color:var(--muted)">⏳ AI 分析中...</p>';
+
+  const rq = state.researchQuestion || "";
+  const rqContext = rq ? `\n\n用户的研究问题是：「${rq}」\n请围绕这个研究问题进行有针对性的分析。` : "";
+
+  // Build context from papers (abstracts + keywords)
+  const paperContext = papers.map(p => ({
+    title: p.title, authors: p.authors.join("; "), year: p.year,
+    keywords: p.keywords, abstract: (p.abstract || "").slice(0, 800),
+  }));
+
+  const prompts = {
+    summary: `你是一位资深学术文献综述专家。请基于以下文献列表的标题、关键词和摘要，撰写一段 300-500 字的综述摘要。摘要应涵盖：该领域的研究焦点、主要共识、存在分歧的方面、以及未来研究方向。使用流畅的学术中文。${rqContext}
+文献数据：
+${JSON.stringify(paperContext.slice(0, 50))}
+（共 ${papers.length} 篇，展示了前 50 篇的核心数据）`,
+
+    synthesis: `你是一位资深学术文献综述专家。以下是自动聚类得到的几个文献主题组。请为每个主题组撰写一段综述段落（含代表文献引用），然后做一个跨主题综合，指出各组之间的联系和差异。${rqContext}
+主题分组：
+${JSON.stringify(analyses.topics.map(t => ({
+  name: t.name,
+  papers: t.paperIds.map(id => {
+    const p = papers.find(pp => pp.id === id);
+    return p ? { title: p.title, author: p.authors[0], year: p.year, keywords: p.keywords, abstract: (p.abstract || "").slice(0, 500) } : null;
+  }).filter(Boolean),
+})))}`,
+
+    gaps: `你是一位资深学术文献综述专家。请基于以下研究领域的文献分布，分析可能存在的 3-5 个研究空白和未来值得探索的方向。每个空白需具体说明（不要泛泛而谈"需要更多研究"），并给出为什么这个空白值得关注。${rqContext}
+主题聚类和关键词：
+${JSON.stringify({
+  topics: analyses.topics.map(t => ({ name: t.name, count: t.paperIds.length, keywords: t.keywords })),
+  topKeywords: analyses.topKeywords.slice(0, 15),
+  methods: analyses.methods.global.slice(0, 10),
+  suggestions: analyses.suggestions,
+})}`,
+  };
+
+  try {
+    const result = await callAI([{ role: "user", content: prompts[type] }]);
+    output.innerHTML = `<div style="white-space:pre-wrap;background:#f9f7ee;padding:16px;border-radius:8px;border:1px solid var(--line)">${esc(result)}</div>
+      <p style="font-size:11px;color:var(--accent);margin-top:6px">⚠️ AI 生成内容仅供参考，请务必核对原始文献。</p>`;
+  } catch (e) {
+    output.innerHTML = `<p style="color:var(--accent)">❌ ${esc(e.message)}</p>`;
+  }
+}
+
+// ── Event handlers ─────────────────────────────────────────
+function updateStats() {
+  $("#statTotal").textContent = state.papers.length;
+  const analyses = state.analyses;
+  $("#statClusters").textContent = analyses?.topics?.length || (state.papers.length ? "—" : "0");
+  const dl = state.papers.filter(p => p.downloaded).length;
+  $("#sourceInfo").textContent = state.papers.length ? `已下载 ${dl}/${state.papers.length} 篇 · 来源：${[...new Set(state.papers.map(p => p.source))].join(" · ")}` : "";
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("show");
+}
+
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove("show");
+}
+
+function populateSourceManager() {
+  // Sci-Hub picker
+  const scihubPick = $("#scihubPicker");
+  if (scihubPick && !scihubPick.dataset.wired) {
+    scihubPick.dataset.wired = "1";
+    const saved = localStorage.getItem("yanji-scihub") || SCIHUB_MIRRORS[0];
+    [...scihubPick.options].forEach(o => { if (saved.includes(o.value.replace(/\/$/, "").split("/").pop())) o.selected = true; });
+    scihubPick.onchange = function() { localStorage.setItem("yanji-scihub", this.value); renderLibrary(); };
+  }
+  // Library proxy
+  const libp2 = $("#libProxy2");
+  if (libp2 && !libp2.dataset.wired) {
+    libp2.dataset.wired = "1";
+    libp2.value = localStorage.getItem("yanji-proxy") || "";
+    libp2.onchange = function() { localStorage.setItem("yanji-proxy", this.value); renderLibrary(); };
+  }
+  // Source toggle button
+  const toggleBtn = $("#addSourceToggle");
+  if (toggleBtn && !toggleBtn.dataset.wired) {
+    toggleBtn.dataset.wired = "1";
+    toggleBtn.onclick = function() {
+      const form = $("#addSourceForm");
+      if (form) form.style.display = form.style.display === "none" ? "block" : "none";
+    };
+  }
+  // Cancel button
+  const cancelBtn = $("#addSourceCancel");
+  if (cancelBtn && !cancelBtn.dataset.wired) {
+    cancelBtn.dataset.wired = "1";
+    cancelBtn.onclick = function() { const form = $("#addSourceForm"); if (form) form.style.display = "none"; };
+  }
+  // Confirm button
+  const confirmBtn = $("#addSourceConfirm");
+  if (confirmBtn && !confirmBtn.dataset.wired) {
+    confirmBtn.dataset.wired = "1";
+    confirmBtn.onclick = function() {
+      const name = ($("#srcName")?.value || "").trim();
+      const url = ($("#srcUrl")?.value || "").trim();
+      if (!name || !url) return toast("请填写来源名称和 URL 链接");
+      if (!url.includes("{query}")) return toast("URL 中需要包含 {query} 作为占位符。\n\n在数据库里搜一篇论文，把地址栏 URL 中搜索关键词的位置换成 {query} 即可。");
+      const sources = customSources();
+      sources.push({ name, url });
+      localStorage.setItem("yanji-custom-sources", JSON.stringify(sources));
+      renderSourceTags();
+      renderLibrary();
+      if ($("#srcName")) $("#srcName").value = "";
+      if ($("#srcUrl")) $("#srcUrl").value = "";
+      if ($("#addSourceForm")) $("#addSourceForm").style.display = "none";
+      toast(`已添加「${name}」，文献列表已自动更新`);
+    };
+  }
+  // Source presets
+  $$(".src-preset").forEach(el => {
+    if (el.dataset.wired) return;
+    el.dataset.wired = "1";
+    el.onclick = function() {
+      if ($("#srcName")) $("#srcName").value = el.dataset.name;
+      if ($("#srcUrl")) $("#srcUrl").value = el.dataset.url;
+      if ($("#addSourceForm")) $("#addSourceForm").style.display = "block";
+    };
+  });
+}
+
+function renderSourceTags() {
+  const sources = customSources();
+  const tags = $("#sourceTags");
+  if (!tags) return;
+  if (!sources.length) { tags.innerHTML = '<span style="font-size:11px;color:var(--muted)">暂无</span>'; return; }
+  tags.innerHTML = sources.map((s, i) => `<span style="font-size:10px;background:#e8eade;color:var(--green);padding:3px 8px;border-radius:10px;display:flex;align-items:center;gap:4px;white-space:nowrap">${esc(s.name)}<span style="cursor:pointer;color:var(--accent);font-weight:700" onclick="window.removeSource_(${i})">&times;</span></span>`).join("");
+}
+
+window.resolveUncertain = function(i, action) {
+  if (!state.uncertain[i]) return;
+  const u = state.uncertain[i];
+  const pA = state.papers.find(p => p.id === u.idA);
+  const pB = state.papers.find(p => p.id === u.idB);
+
+  if (action === "merge" && pA && pB) {
+    // Merge B into A: enrich A with B's data, then remove B
+    for (const k of ["title","year","journal","abstract"]) { if (!pA[k] && pB[k]) pA[k] = pB[k]; }
+    pA.authors = [...new Set([...pA.authors, ...pB.authors])];
+    pA.keywords = [...new Set([...pA.keywords, ...pB.keywords])];
+    if (!pA.doi && pB.doi) pA.doi = pB.doi;
+    if (pB.downloaded) pA.downloaded = true;
+    if (pB.notes && !pA.notes) pA.notes = pB.notes;
+    state.papers = state.papers.filter(p => p.id !== u.idB);
+  }
+  // Either way, remove this uncertainty entry
+  state.uncertain.splice(i, 1);
+  // Fix up any other uncertain entries that referenced the removed paper
+  state.uncertain = state.uncertain.filter(uu => {
+    const existsA = state.papers.some(p => p.id === uu.idA);
+    const existsB = state.papers.some(p => p.id === uu.idB);
+    return existsA && existsB;
+  });
+  state.analyses = null;
+  save(); renderLibrary();
+  toast(action === "merge" ? "已合并为一条记录" : "已保留两条记录");
+};
+
+window.removeSource_ = function(i) {
+  const sources = customSources();
+  sources.splice(i, 1);
+  localStorage.setItem("yanji-custom-sources", JSON.stringify(sources));
+  renderSourceTags();
+  renderLibrary(); // auto-refresh all download links
+};
+
+window.onAiProviderChange = function() {
+  const sel = $("#aiProvider");
+  const baseInput = $("#aiApiBase");
+  const modelSelect = $("#aiModelSelect");
+  const modelInput = $("#aiApiModel");
+  if (!sel || !baseInput) return;
+  const option = sel.options[sel.selectedIndex];
+  const base = option.value;
+  const models = (option.dataset.models || "").split(",").filter(Boolean);
+
+  if (base) baseInput.value = base;
+  localStorage.setItem("yanji-api-base", baseInput.value);
+
+  if (modelSelect) {
+    modelSelect.innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+    if (models.length) {
+      if (modelInput) { modelInput.value = models[0]; localStorage.setItem("yanji-api-model", models[0]); }
+    } else {
+      // Custom provider - keep current model or empty
+      modelSelect.innerHTML = `<option value="">（手动填写）</option>`;
+    }
+  }
+};
+
+window.onAiModelChange = function() {
+  const modelSelect = $("#aiModelSelect");
+  const modelInput = $("#aiApiModel");
+  if (modelSelect && modelInput && modelSelect.value) {
+    modelInput.value = modelSelect.value;
+    localStorage.setItem("yanji-api-model", modelSelect.value);
+  }
+};
+
+function updateAiModelSelect(base, model) {
+  const modelSelect = $("#aiModelSelect");
+  if (!modelSelect) return;
+  const provider = AI_PROVIDERS.find(p => p.base && base.includes(p.base.replace(/\/v\d+$/, "").replace(/\/compatible-mode.*$/, "").split("/").slice(0,3).join("/")));
+  const models = provider?.models || [];
+  if (models.length) {
+    modelSelect.innerHTML = models.map(m => `<option value="${esc(m)}" ${m === model ? "selected" : ""}>${esc(m)}</option>`).join("") + (!models.includes(model) && model ? `<option value="${esc(model)}" selected>${esc(model)}（当前）</option>` : "");
+  }
+}
+
+// ── Init ───────────────────────────────────────────────────
+function init() {
+  load();
+  updateStats();
+
+  // Tabs
+  $$("#tabNav button").forEach(b => b.onclick = function() {
+    $$("#tabNav button").forEach(x => x.classList.remove("active"));
+    this.classList.add("active");
+    $$(".panel").forEach(p => p.classList.remove("active"));
+    const target = document.getElementById(this.dataset.tab);
+    if (target) target.classList.add("active");
+    if (this.dataset.tab === "library") { renderLibrary(); renderSourceTags(); populateSourceManager(); }
+    if (this.dataset.tab === "analysis") renderAnalysis();
+  });
+
+  // Drop zone
+  const dz = $("#dropZone");
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]); };
+  dz.onclick = e => { if (e.target.tagName !== "BUTTON") $("#fileInput").click(); };
+
+  // File input
+  $("#fileInput").onchange = function() { if (this.files[0]) importFile(this.files[0]); };
+
+  // Paste
+  $("#parsePasteBtn").onclick = async function() {
+    const text = $("#pasteInput").value.trim();
+    if (!text) return toast("请先粘贴导出内容");
+    const parsed = parseBibliography(text);
+    if (!parsed.length) return toast("未能解析出文献记录，请确认格式为 ENW/RIS/BibTeX/CSV");
+    importPapers(parsed);
+    $("#pasteInput").value = "";
+  };
+
+  // ── Library source manager (bound when library tab opens) ──
+
+  // Restore
+  $("#restoreInput").onchange = async function() {
+    try {
+      const file = this.files[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      if (data.papers) { state.papers = data.papers.map(p => paper(p)); state.analyses = null; save(); renderLibrary(); updateStats(); toast("项目已恢复"); }
+      else toast("备份文件格式无效");
+    } catch { toast("备份文件读取失败"); }
+  };
+
+  // Modal close on overlay click
+  $$(".modal-overlay").forEach(overlay => overlay.onclick = function(e) { if (e.target === overlay) closeModal(overlay.id); });
+
+  // Library toolbar
+  $("#clearAllBtn").onclick = function() {
+    if (!state.papers.length) return toast("文献库已为空");
+    if (!confirm(`确定要删除全部 ${state.papers.length} 篇文献吗？\n\n建议先导出备份（JSON 或 CSV）以防误删。\n\n此操作不可撤销。`)) return;
+    state.papers = []; state.uncertain = []; state.analyses = null;
+    save(); renderLibrary(); updateStats();
+    toast("已清空全部文献");
+  };
+
+  $("#libSearch").oninput = renderLibrary;
+  $("#libFilter").onchange = renderLibrary;
+
+  // Global paste support
+  document.addEventListener("paste", function(e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    const text = e.clipboardData.getData("text/plain");
+    if (!text || text.length < 200) return;
+    const hasENW = /^%[A-Z]\s/m.test(text);
+    const hasRIS = /^TY\s{1,2}-/m.test(text);
+    const hasDOI = (text.match(/10\.\d{4,}\//g) || []).length >= 3;
+    if (!hasENW && !hasRIS && !hasDOI) return;
+    e.preventDefault();
+    const parsed = parseBibliography(text);
+    if (parsed.length) importPapers(parsed);
+  });
+
+  // Initial render
+  if (state.papers.length) renderLibrary();
+}
+
+async function importFile(file) {
+  try {
+    const text = await file.text();
+    if (!text || text.length < 30) return toast(`文件「${file.name}」内容过短，请检查是否为正确的导出文件`);
+    const parsed = parseBibliography(text, file.name);
+    if (!parsed.length) {
+      // Show diagnostic info
+      const preview = text.slice(0, 300).replace(/</g, "&lt;");
+      return toast(`未能从「${file.name}」中解析出文献记录。文件开头：${preview}...`);
+    }
+    importPapers(parsed);
+  } catch (e) { toast(`导入「${file.name}」失败：${e.message}`); }
+}
+
+init();
+</script>
+</body>
+</html>

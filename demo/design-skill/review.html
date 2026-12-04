@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品设计技能回顾 · Product Design Skill + Spec Kit</title>
+<style>
+:root{
+  --bg:#0f1115; --bg-soft:#151922; --panel:#1a1f2b; --panel-2:#20263400;
+  --line:#2a3243; --line-soft:#232b3a;
+  --tx:#e6e9f0; --tx-2:#aab4c8; --tx-3:#7a8700;
+  --dim:#8b97ad;
+  --acc:#6ea8fe; --acc-2:#8b7cf6; --ok:#4ec9a0; --warn:#f0a860; --bad:#ef6b73;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Sarasa Mono SC",monospace;
+  --sans:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);
+  font-size:15.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc-2));z-index:99}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:28px 18px 60px;
+  border-right:1px solid var(--line-soft);background:var(--bg-soft)}
+nav h4{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin:26px 0 10px}
+nav h4:first-child{margin-top:0}
+nav a{display:block;color:var(--tx-2);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:6px;
+  border-left:2px solid transparent;margin-bottom:1px}
+nav a:hover{background:#20263422;color:var(--tx)}
+nav a.on{background:#232c3d;color:var(--acc);border-left-color:var(--acc)}
+main{padding:0 54px 120px;min-width:0}
+
+/* hero */
+header.hero{padding:64px 0 42px;border-bottom:1px solid var(--line-soft);margin-bottom:14px}
+.kicker{font:600 11.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:40px;line-height:1.24;margin:16px 0 14px;font-weight:750;letter-spacing:-.015em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:17px;color:var(--tx-2);max-width:74ch;margin:0}
+.meta{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{font:500 12px/1 var(--mono);color:var(--tx-2);border:1px solid var(--line);border-radius:99px;padding:6px 11px;background:var(--panel)}
+
+/* sections */
+section{padding:44px 0 8px;border-top:1px solid transparent}
+section+section{border-top:1px solid var(--line-soft)}
+.part{font:600 11.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc-2);margin-bottom:12px}
+h2{font-size:27px;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h2 .no{font:600 13px/1 var(--mono);color:var(--dim);margin-right:12px;vertical-align:3px}
+h3{font-size:17.5px;margin:32px 0 10px;font-weight:650}
+.sub{color:var(--dim);font-size:14.5px;margin:0 0 22px}
+p{margin:0 0 14px}
+code{font-family:var(--mono);font-size:.87em;background:#232c3d;color:#c8d6f0;padding:2px 6px;border-radius:5px;
+  overflow-wrap:anywhere}
+b{color:#fff;font-weight:650}
+a.src{color:var(--acc);text-decoration:none;border-bottom:1px dashed #3d5b8f}
+a.src:hover{border-bottom-style:solid}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:7px}
+li::marker{color:var(--dim)}
+
+/* cards */
+.grid{display:grid;gap:14px;margin:18px 0 26px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:18px 20px}
+.card dt{font-weight:650;font-size:15px;margin-bottom:6px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.card dd{margin:0;color:var(--tx-2);font-size:14px;line-height:1.68}
+.num{font:600 11px/1 var(--mono);color:var(--acc);background:#20304a;border-radius:5px;padding:4px 7px;flex:none}
+.en{font:500 11.5px/1 var(--mono);color:var(--dim)}
+
+/* callouts */
+.note,.warn,.key{border-radius:11px;padding:15px 19px;margin:20px 0;border:1px solid var(--line-soft);font-size:14.5px}
+.key{background:#16233a;border-color:#2b4670}
+.note{background:#15211f;border-color:#26463f}
+.warn{background:#251d16;border-color:#4d3822}
+.key b:first-child,.note b:first-child,.warn b:first-child{display:block;margin-bottom:5px;letter-spacing:.02em}
+.key b:first-child{color:var(--acc)} .note b:first-child{color:var(--ok)} .warn b:first-child{color:var(--warn)}
+
+/* table */
+table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:14px}
+th{text-align:left;font:600 11px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);
+  padding:11px 13px;border-bottom:1px solid var(--line)}
+td{padding:13px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--tx-2)}
+td:first-child{color:var(--tx);font-weight:600}
+tbody tr:hover{background:#1b2130}
+td .en{display:block;margin-top:3px}
+
+/* code blocks */
+pre{background:#0b0e13;border:1px solid var(--line-soft);border-radius:11px;padding:16px 18px;overflow-x:auto;
+  font-family:var(--mono);font-size:13px;line-height:1.72;margin:16px 0 24px;color:#c5cfdf}
+pre .c{color:#5f6b80} pre .k{color:var(--acc)} pre .g{color:var(--ok)} pre .y{color:var(--warn)} pre .v{color:var(--acc-2)}
+
+/* pipeline */
+.flow{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;margin:22px 0 26px}
+.step{flex:1 1 130px;min-width:126px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px;position:relative}
+.step .t{font:600 13px/1.3 var(--mono);color:var(--acc);margin-bottom:5px}
+.step .d{font-size:12.5px;color:var(--dim);line-height:1.55}
+.arrow{align-self:center;color:var(--line);font-size:18px;flex:none}
+
+/* svg */
+figure{margin:26px 0 30px;text-align:center}
+figcaption{font-size:13px;color:var(--dim);margin-top:12px}
+svg{max-width:100%;height:auto}
+
+/* misc */
+.pill{display:inline-block;font:500 11.5px/1 var(--mono);border-radius:99px;padding:5px 10px;border:1px solid var(--line);color:var(--tx-2);margin:0 5px 5px 0}
+.pill.a{border-color:#2b4670;color:#9dc2ff;background:#16233a}
+.pill.g{border-color:#26463f;color:#7cdcb8;background:#15211f}
+.pill.y{border-color:#4d3822;color:#f5c78a;background:#251d16}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 26px}
+.col{border:1px solid var(--line-soft);border-radius:12px;padding:18px 20px;background:var(--panel)}
+.col.yes{border-color:#26463f}.col.no{border-color:#4d2f34}
+.col h4{margin:0 0 12px;font-size:14.5px}
+.col.yes h4{color:var(--ok)}.col.no h4{color:var(--bad)}
+.col ul{margin:0;padding-left:19px;font-size:14px}
+footer{margin-top:60px;padding-top:26px;border-top:1px solid var(--line-soft);color:var(--dim);font-size:13px}
+@media(max-width:1080px){.wrap{grid-template-columns:1fr}nav{display:none}main{padding:0 22px 80px}
+ .g2,.g3,.split{grid-template-columns:1fr}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="wrap">
+
+<nav id="toc">
+  <h4>PART A · 产品侧</h4>
+  <a href="#s0">00 一句话主线</a>
+  <a href="#s1">01 这套技能是什么</a>
+  <a href="#s2">02 五条核心理念</a>
+  <a href="#s3">03 六步工作流</a>
+  <a href="#s4">04 方法工具箱</a>
+  <a href="#s5">05 产出物：决策记录</a>
+  <a href="#s6">06 边界与禁区</a>
+  <h4>PART B · 工程侧</h4>
+  <a href="#s7">07 SDD：权力倒置</a>
+  <a href="#s8">08 命令链与两条路径</a>
+  <a href="#s9">09 模板如何驯服 LLM</a>
+  <a href="#s10">10 宪法与生态</a>
+  <a href="#s11">11 落地速查</a>
+  <a href="#s12">12 出处</a>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="kicker">Knowledge Review · 2026-11-25</div>
+  <h1>产品设计技能：<em>从不确定到可验证</em></h1>
+  <p class="lede">这份技能不是"教你画原型"，而是一条完整的链路：把模糊的产品想法，变成<b>有证据支撑的决策</b>、<b>排过优先级的用户故事</b>，再变成<b>能生成代码的规格</b>。前半段是产品方法论，后半段是 GitHub Spec Kit 这套工程工具。</p>
+  <div class="meta">
+    <span class="tag">SKILL.md · 24 行</span>
+    <span class="tag">references/methods.md · 8 个方法</span>
+    <span class="tag">tools/spec-kit · specify-cli 1.3.3.dev0</span>
+    <span class="tag">SDD 规格驱动开发</span>
+  </div>
+</header>
+
+<!-- 00 -->
+<section id="s0">
+<div class="part">Overview</div>
+<h2><span class="no">00</span>一句话主线</h2>
+<p class="sub">整套技能的全部逻辑，就是下面这一条链。所有方法和工具都挂在这条链的某一环上。</p>
+
+<div class="flow">
+  <div class="step"><div class="t">不确定的想法</div><div class="d">"我想做个 X"</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">问题定义</div><div class="d">谁、什么情境、什么结果</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">证据 vs 假设</div><div class="d">访谈、观察、数据</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">选方向</div><div class="d">MoSCoW 定范围</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">可测试化</div><div class="d">故事 + 验收例子</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">Spec Kit</div><div class="d">spec → plan → tasks</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">代码</div><div class="d">规格的输出物</div></div>
+</div>
+
+<div class="key">
+<b>最关键的一句判断标准</b>
+产品结论在被真实用户验证之前，<b>永远只是假设</b>（"A product conclusion remains a hypothesis until validated with users or observed use."）。原话在 <code>SKILL.md:21</code>。整份技能的存在意义，就是不断逼你承认并检验这一点。
+</div>
+</section>
+
+<!-- 01 -->
+<section id="s1">
+<div class="part">Part A · 产品侧</div>
+<h2><span class="no">01</span>这套技能是什么</h2>
+<p class="sub">位置：<code>D:\AI产品设计技能与工具\product-design skills</code>。三个部分，职责非常清楚。</p>
+
+<dl class="grid g3">
+  <div class="card"><dt><span class="num">01</span>SKILL.md</dt>
+    <dd>主流程。<b>六步工作流</b> + 输出要求。全文只有 24 行，刻意写得极简——它规定"怎么做决定"，不规定"填哪些表"。</dd></div>
+  <div class="card"><dt><span class="num">02</span>references/</dt>
+    <dd><code>methods.md</code>：需求 → 方法 → 原始出处 的三列映射表。<br><code>spec-kit.md</code>：什么时候该用 Spec Kit、要带哪些输入进去。</dd></div>
+  <div class="card"><dt><span class="num">03</span>tools/spec-kit</dt>
+    <dd>完整的 GitHub <b>spec-kit 仓库克隆</b>（github/spec-kit，非 npm 包）。这是"工具"部分，把产品决策落成可执行规格的落地手段。</dd></div>
+</dl>
+
+<h3>适用范围（写在 frontmatter 的 description 里）</h3>
+<p><b>该用：</b>产品发现（discovery）、产品定义、功能范围界定、产品设计向工程交接。<br>
+<b>不该用：</b>已经有双方认可规格的一次窄范围代码修复。</p>
+
+<div class="warn">
+<b>一个值得记住的来源说明</b>
+<code>methods.md:3</code> 明确写了：这份方法清单来自<b>飞书 wiki 的截图</b>，并与 StarFun 产品分支的 <code>docs/product/references.md</code> 交叉核对过。<b>截图只有标题，没有链接页面的正文。</b>所以——需要精确定义时，回去查一手来源，别把这张表当权威。
+</div>
+</section>
+
+<!-- 02 -->
+<section id="s2">
+<div class="part">Part A · 产品侧</div>
+<h2><span class="no">02</span>五条核心理念</h2>
+<p class="sub">这份技能的"价值观"，比流程本身更重要。它决定了你在每一步该怎么取舍。</p>
+
+<dl class="grid g2">
+  <div class="card"><dt><span class="num">一</span>从决策出发，不从模板出发</dt>
+    <dd>起点是"<b>用户需要做的决定是什么</b>"（Start with the decision the user needs to make），不是"我该填哪张画布"。</dd></div>
+  <div class="card"><dt><span class="num">二</span>流程随不确定性伸缩</dt>
+    <dd>小的、已理解的变化 → 可能只需要一条决策说明。全新产品 → 才需要发现、验证和一整套产物。原文：<b>"Do not fill every canvas by default."</b> 别默认把每个画布填满。</dd></div>
+  <div class="card"><dt><span class="num">三</span>三种说法必须分开</dt>
+    <dd>框架问题时要把 <b>用户说的（statements）</b> / <b>观察到的事实（observed facts）</b> / <b>你自己的假设（hypotheses）</b> 三者区分记录。这是全套方法的地基。</dd></div>
+  <div class="card"><dt><span class="num">四</span>方法是提示词，不是仪式</dt>
+    <dd>双钻、设计思维被定位为"促使你去探索替代方案的提示"，<b>不是强制流程</b>。同样：MoSCoW "只在需要排优先级时用"，INVEST "有用时再检查"。原文反复强调：把方法当作<b>目的不同的工具，而不是清单</b>。</dd></div>
+  <div class="card"><dt><span class="num">五</span>不许编造研究</dt>
+    <dd>"Do not invent research findings."（<code>SKILL.md:13</code>）没做访谈就说没做，没数据就留空并标成假设。宁可留白，不可虚构。</dd></div>
+  <div class="card"><dt><span class="num">附</span>按需产出，不做文档表演</dt>
+    <dd>单独的用户故事、规格、ADR——<b>只在"真的有人会用它们"的时候</b>才产出，并保留来源和决策的链接。</dd></div>
+</dl>
+</section>
+
+<!-- 03 -->
+<section id="s3">
+<div class="part">Part A · 产品侧</div>
+<h2><span class="no">03</span>六步工作流</h2>
+<p class="sub">这是 SKILL.md 第 10–17 行的骨架。前四步解决"要不要做、做什么"，后两步解决"怎么验证、怎么交出去"。</p>
+
+<dl class="grid">
+  <div class="card"><dt><span class="num">1</span>框定问题 <span class="en">Frame the problem</span></dt>
+    <dd>记录七要素：目标用户、情境、期望结果、约束、现有证据、假设、<b>范围之外</b>。并区分"用户说的 / 观察到的事实 / 你的假设"。</dd></div>
+  <div class="card"><dt><span class="num">2</span>先发现，再收敛 <span class="en">Discover before converging</span></dt>
+    <dd>问题或人群不确定时，先收集访谈、观察、客服数据、竞品证据。用<b>双钻</b>和设计思维做提示，不要当仪式走。不编造结论。</dd></div>
+  <div class="card"><dt><span class="num">3</span>描述需求 <span class="en">Describe demand</span></dt>
+    <dd>用 <b>JTBD</b> 看用户在功能 / 情感 / 社交三个层面想取得的进展；用<b>价值主张画布的客户侧</b>列出 jobs、pains、gains。然后把功能逐条映射上去，<b>标出映射不上的功能和没被满足的痛点</b>。</dd></div>
+  <div class="card"><dt><span class="num">4</span>选定方向 <span class="en">Choose a direction</span></dt>
+    <dd>拿几个可行方案对照证据、可行性、风险、用户价值做比较。需要排优先级时用 <b>MoSCoW</b>，并<b>说清 Must 和 Should 的分界线在哪</b>。写出权衡与未决问题。</dd></div>
+  <div class="card"><dt><span class="num">5</span>变成可测试 <span class="en">Make it testable</span></dt>
+    <dd>关键行为写成用户故事 + <b>具体的验收例子</b>；有用的地方用 INVEST 自查。给每个重要假设命名：<b>什么证据能推翻它</b>，以及<b>最小可行的验证步骤</b>——原文说这就是 Build–Measure–Learn 里"有用的那部分"。</dd></div>
+  <div class="card"><dt><span class="num">6</span>有意识地交接 <span class="en">Hand off deliberately</span></dt>
+    <dd>确认要做工程实现了，再把选定行为转成：需求、设计约束、任务、验证标准。<b>Spec Kit 是"结构合适时可以考虑"的选项</b>——"Do not initialize it merely to write a product brief."（别只为了写份产品简介就去初始化它）。</dd></div>
+</dl>
+
+<h3>第 2 步：双钻到底在说什么</h3>
+<p>两个钻石 = 两次"先发散、后收敛"。第一次发散-收敛的是<b>问题</b>，第二次是<b>方案</b>。常见的错误是直接跳到第二个钻石（拿到需求就找方案），跳过了对问题的探索。</p>
+
+<figure>
+<svg viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui">
+  <defs>
+    <linearGradient id="gd1" x1="0" x2="1"><stop offset="0" stop-color="#6ea8fe" stop-opacity=".18"/><stop offset=".5" stop-color="#8b7cf6" stop-opacity=".18"/><stop offset="1" stop-color="#6ea8fe" stop-opacity=".18"/></linearGradient>
+  </defs>
+  <polygon points="40,100 160,26 280,100 160,174" fill="url(#gd1)" stroke="#6ea8fe" stroke-width="1.4"/>
+  <polygon points="280,100 400,26 520,100 400,174" fill="url(#gd1)" stroke="#8b7cf6" stroke-width="1.4"/>
+  <g text-anchor="middle" fill="#e6e9f0" font-size="13.5" font-weight="600">
+    <text x="100" y="94">Discover</text><text x="100" y="112" fill="#8b97ad" font-size="11.5" font-weight="400">理解问题</text>
+    <text x="220" y="94">Define</text><text x="220" y="112" fill="#8b97ad" font-size="11.5" font-weight="400">锁定问题</text>
+    <text x="340" y="94">Develop</text><text x="340" y="112" fill="#8b97ad" font-size="11.5" font-weight="400">探索方案</text>
+    <text x="460" y="94">Deliver</text><text x="460" y="112" fill="#8b97ad" font-size="11.5" font-weight="400">收敛交付</text>
+  </g>
+  <g text-anchor="middle" fill="#6ea8fe" font-size="11.5" font-family="monospace">
+    <text x="160" y="196">问题空间 · 发散→收敛</text>
+    <text x="400" y="196">方案空间 · 发散→收敛</text>
+  </g>
+</svg>
+<figcaption>本技能只把前两个阶段当作自己的活儿：Discover / Define 对应第 1–2 步，Develop 对应第 3–4 步；Deliver 之后的落地交给第 6 步的交接。</figcaption>
+</figure>
+</section>
+
+<!-- 04 -->
+<section id="s4">
+<div class="part">Part A · 产品侧</div>
+<h2><span class="no">04</span>方法工具箱</h2>
+<p class="sub">来自 <code>references/methods.md</code>，结构是"<b>我有什么需要 → 该用哪个方法 → 一手出处</b>"。按用途分三组。</p>
+
+<h3>组一 · 发现与定义（8 个核心方法）</h3>
+<table>
+<thead><tr><th style="width:22%">什么时候需要</th><th style="width:28%">方法</th><th>要点</th><th style="width:16%">一手来源</th></tr></thead>
+<tbody>
+<tr><td>探索并收窄问题<span class="en">Explore &amp; narrow</span></td><td>双钻<span class="en">Double Diamond</span></td><td>两次发散-收敛；防止过早跳到方案。</td><td><a class="src" href="https://www.designcouncil.org.uk/resources/the-double-diamond">Design Council</a></td></tr>
+<tr><td>做访谈、建立同理心<span class="en">Interview &amp; empathy</span></td><td>Design Thinking Bootleg<span class="en">设计思维手册</span></td><td>斯坦福 d.school 的工具包，访谈提纲、同理心地图等模板。</td><td><a class="src" href="https://dschool.stanford.edu/tools/design-thinking-bootleg">Stanford d.school</a></td></tr>
+<tr><td>理解用户想取得的进展<span class="en">Progress sought</span></td><td>Jobs to Be Done<span class="en">用户目标理论</span></td><td>看功能 / 情感 / 社交三个维度的 progress，不只是"他要什么功能"。</td><td><a class="src" href="https://www.christenseninstitute.org/resources/theory/jobs-to-be-done">Christensen Institute</a></td></tr>
+<tr><td>把任务-痛点-收益对上供给<span class="en">Map to offer</span></td><td>价值主张画布<span class="en">Value Proposition Canvas</span></td><td>只用<b>客户侧</b>（jobs/pains/gains）；本技能没要求默认画供给侧。</td><td><a class="src" href="https://www.strategyzer.com/value-proposition">Strategyzer</a></td></tr>
+<tr><td>经济性要紧时看全局<span class="en">Economics matter</span></td><td>商业模式画布<span class="en">Business Model Canvas</span></td><td>注意限定词——<b>"when economics matter"</b>。只有商业模式/成本收益成为关键问题时才上，别习惯性画。</td><td><a class="src" href="https://www.strategyzer.com/library/the-business-model-canvas">Strategyzer</a></td></tr>
+<tr><td>验证不确定的假设<span class="en">Test assumptions</span></td><td>Build–Measure–Learn<span class="en">构建-衡量-学习</span></td><td>本技能只取它的"有用部分"：命名<b>反证证据</b> + <b>最小验证步骤</b>。</td><td><a class="src" href="https://theleanstartup.com/principles">Lean Startup</a></td></tr>
+<tr><td>描述行为与验收<span class="en">Behavior &amp; acceptance</span></td><td>User Stories + 3C；INVEST<span class="en">故事与验收</span></td><td>3C = Card / Conversation / Confirmation。INVEST 是质量自查表（独立、可谈、有价值、可估算、够小、可测）。</td><td><a class="src" href="https://agilealliance.org/glossary/user-stories">stories</a> · <a class="src" href="https://agilealliance.org/glossary/invest">INVEST</a></td></tr>
+<tr><td>给有边界的范围排序<span class="en">Bounded scope</span></td><td>MoSCoW<span class="en">优先级四分法</span></td><td>Must / Should / Could / Won't。用之前先讲清 <b>Must 和 Should 的分界</b>。</td><td><a class="src" href="https://www.agilebusiness.org/resource/what-is-moscow-prioritization">Agile Business Consortium</a></td></tr>
+</tbody>
+</table>
+
+<h3>组二 · 交接层（按需挑，只挑团队真正用得上的）</h3>
+<table>
+<thead><tr><th style="width:26%">机制</th><th>解决什么</th><th style="width:22%">来源</th></tr></thead>
+<tbody>
+<tr><td>BDD<span class="en">行为驱动开发</span></td><td>用共享例子（shared examples）把行为讲给产品和工程共同听。</td><td><a class="src" href="https://cucumber.io/docs/bdd">Cucumber</a></td></tr>
+<tr><td>ADR<span class="en">架构决策记录</span></td><td>只记录<b>有后果的</b>决策，不是所有决策。</td><td><a class="src" href="https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html">AWS</a></td></tr>
+<tr><td>V&amp;V<span class="en">验证与确认</span></td><td>同时检查"规格对不对"（verification）和"是不是用户真正要的"（validation）。</td><td><a class="src" href="https://www.nist.gov/publications/reference-information-software-verification-and-validation-process">NIST</a></td></tr>
+<tr><td>Spec Kit<span class="en">规格驱动开发工具</span></td><td>结构化的规格工作，见 Part B。</td><td><a class="src" href="https://github.github.com/spec-kit/">官方文档</a></td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<b>组三 · 明确被排除的东西</b>
+<code>methods.md:16</code> 点名：<b>TDD、CI、GitHub Actions、DORA、DevOps 是工程实践，不是产品定义的必要阶段</b>。也就是说，这份技能主动划了一条线，防止"产品定义"被工程流程吞掉。这是一个容易被忘记的边界。
+</div>
+</section>
+
+<!-- 05 -->
+<section id="s5">
+<div class="part">Part A · 产品侧</div>
+<h2><span class="no">05</span>产出物：一份紧凑的决策记录</h2>
+<p class="sub">六步走完，交付的不是"一堆画布"，而是 <code>SKILL.md:21</code> 里列的七件东西。</p>
+
+<dl class="grid g2">
+  <div class="card"><dt><span class="num">1</span>问题与受众</dt><dd>Problem and audience——谁在什么情境下遇到什么。</dd></div>
+  <div class="card"><dt><span class="num">2</span>证据 vs 假设</dt><dd>Evidence versus assumptions——哪些已被支撑，哪些还悬着。</dd></div>
+  <div class="card"><dt><span class="num">3</span>选定方向 + 被否掉的备选</dt><dd>Chosen direction and <b>rejected alternatives</b>。写下为什么放弃，否则同一个讨论会反复重演。</dd></div>
+  <div class="card"><dt><span class="num">4</span>排过优先级的范围</dt><dd>Prioritized scope——Must / Should / Won't 落在纸面。</dd></div>
+  <div class="card"><dt><span class="num">5</span>验收例子</dt><dd>Acceptance examples——具体到能判断对错的行为描述。</dd></div>
+  <div class="card"><dt><span class="num">6</span>验证计划</dt><dd>Validation plan——什么证据能推翻假设，最小实验是什么。</dd></div>
+  <div class="card"><dt><span class="num">7</span>未决决策</dt><dd>Unresolved decisions——<b>显式保留</b>，不许它被实现细节悄悄替你做掉。</dd></div>
+  <div class="card"><dt><span class="num">+</span>链接</dt><dd>保留来源与决策的链接（Preserve links to sources and decisions）。</dd></div>
+</dl>
+</section>
+
+<!-- 06 -->
+<section id="s6">
+<div class="part">Part A · 产品侧</div>
+<h2><span class="no">06</span>边界与禁区</h2>
+<p class="sub">这份技能写了相当多的"不要"。这些负面清单往往比正面流程更有价值。</p>
+
+<div class="split">
+  <div class="col yes"><h4>✔ 应该做</h4><ul>
+    <li>先判断不确定性有多大，<b>再</b>决定流程规模</li>
+    <li>把"用户说的""观察到的""我猜的"标成三类</li>
+    <li>把功能逐条映射到痛点；<b>标出映射不上的功能</b></li>
+    <li>给每个关键假设配一个反证条件</li>
+    <li>小改动就只写一个短故事 + 验收例子</li>
+    <li>进别人的仓库前先读它<b>已有的规格和约定</b></li>
+  </ul></div>
+  <div class="col no"><h4>✘ 不要做</h4><ul>
+    <li>不要默认把每套画布都填满</li>
+    <li>不要把双钻 / 设计思维当成必须走完的仪式</li>
+    <li>不要编造研究发现来填补空白</li>
+    <li>不要为了一份产品简介就去初始化 Spec Kit</li>
+    <li>不要让 TDD / CI / DevOps 变成产品定义的必经阶段</li>
+    <li>不要让未决的产品决策<b>被实现任务隐式地替你做掉</b></li>
+    <li>不要指望一份漂亮的规格能替代"用户确实有这个问题"的证据</li>
+  </ul></div>
+</div>
+
+<h3>什么时候切到 Spec Kit（references/spec-kit.md 的判据）</h3>
+<ul>
+<li><b>时机</b>：产品方向已经选定，且实现<b>活动部件足够多</b>，值得有显式的需求、设计、任务和检查。</li>
+<li><b>上游不变</b>："Product discovery remains upstream" —— 产品发现永远在规格的上游。</li>
+<li><b>要带进规格的 8 项输入</b>：用户与情境、期望结果、证据与假设、范围内/范围外、行为示例、非功能约束、未决问题、验证计划。</li>
+</ul>
+</section>
+
+<!-- 07 -->
+<section id="s7">
+<div class="part">Part B · 工程侧：Spec Kit</div>
+<h2><span class="no">07</span>SDD 的核心：一次权力倒置</h2>
+<p class="sub">见 <code>tools/spec-kit/spec-driven.md</code>。这一节是整套工具的世界观，标题就叫 <b>The Power Inversion</b>。</p>
+
+<div class="key">
+<b>几十年来：规格服务于代码。SDD 之后：代码服务于规格。</b>
+PRD 不再是实现的<b>指南</b>，而是<b>生成</b>实现的源头。代码不再是唯一真相，它只是规格在某个语言、某个框架下的一次<b>表达</b>。
+</div>
+
+<p>过去的做法（文档、更详细的需求、更严的流程）之所以失败，是因为它们<b>承认"规格与实现之间有落差"是不可避免的</b>，只是试图缩小它。SDD 的做法是让规格和由它派生的实施计划<b>变成可执行的</b>——一旦规格能生成代码，落差就不存在了，只剩下转换。</p>
+
+<h3>由此推出的三个日常动作</h3>
+<div class="grid g3" style="display:grid">
+  <div class="card"><dt><span class="num">维护</span></dt><dd>维护软件 = <b>演进规格</b>，而不是打补丁。</dd></div>
+  <div class="card"><dt><span class="num">调试</span></dt><dd>调试 = <b>修复</b>生成了错误代码的那份规格。</dd></div>
+  <div class="card"><dt><span class="num">重构</span></dt><dd>重构 = 为清晰而重新组织规格与计划。</dd></div>
+</div>
+
+<h3>六条核心原则</h3>
+<table>
+<thead><tr><th style="width:24%">原则</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>规格即通用语<span class="en">Lingua Franca</span></td><td>规格是首要产物，代码是它在特定语言框架下的表达。</td></tr>
+<tr><td>可执行规格<span class="en">Executable</span></td><td>规格必须精确、完整、无歧义到<b>足以生成可用系统</b>。</td></tr>
+<tr><td>持续打磨<span class="en">Continuous Refinement</span></td><td>一致性校验是<b>持续进行</b>的，不是一次性的质量门。</td></tr>
+<tr><td>研究驱动上下文<span class="en">Research-Driven</span></td><td>研究 Agent 全程介入：库兼容性、性能、安全、组织约束自动纳入。</td></tr>
+<tr><td>双向反馈<span class="en">Bidirectional</span></td><td>生产现实反哺规格：事故与瓶颈变成新的非功能需求与约束。</td></tr>
+<tr><td>分支用于探索<span class="en">Branching</span></td><td>同一份规格可生成多个实现方向，分别优化性能 / 可维护性 / 体验 / 成本。</td></tr>
+</tbody>
+</table>
+
+<div class="note"><b>为什么是现在</b>原文给了三个理由：AI 已跨过"自然语言规格能可靠生成可运行代码"的阈值；软件复杂度指数上升，人工对齐意图越来越难；变化节奏加快，pivot 成了常态而非例外——SDD 把"改需求"从灾难变成<b>系统化的重新生成</b>。</div>
+</section>
+
+<!-- 08 -->
+<section id="s8">
+<div class="part">Part B · 工程侧：Spec Kit</div>
+<h2><span class="no">08</span>命令链与两条路径</h2>
+<p class="sub">9 个 <b>Agent 技能（在聊天里调用，不是终端命令）</b>。终端只用来装 CLI 和初始化项目。</p>
+
+<div class="flow" style="margin-top:14px">
+  <div class="step"><div class="t">constitution</div><div class="d">项目原则<br><b>每项目一次</b></div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">specify</div><div class="d">想法 → <code>spec.md</code></div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">clarify</div><div class="d">最多 5 问，消歧</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">plan</div><div class="d">技术选型 + 契约</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">checklist</div><div class="d">给"需求写得好不好"做单测</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">tasks</div><div class="d">分解为 T001…</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">analyze</div><div class="d">跨文档一致性，只读</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">implement</div><div class="d">按依赖顺序执行</div></div>
+  <div class="arrow">→</div>
+  <div class="step"><div class="t">converge</div><div class="d">代码 vs 规格 收口</div></div>
+</div>
+
+<div class="split">
+<div class="col"><h4>短路径 · 小功能</h4>
+<pre style="margin:10px 0 0"><span class="c"># 5 步</span>
+specify → plan → tasks → implement → converge</pre></div>
+<div class="col"><h4>完整路径 · 生产级功能</h4>
+<pre style="margin:10px 0 0"><span class="c"># 9 步，多出的三个是质量门</span>
+<span class="y">constitution</span> → specify → <span class="y">clarify</span> → plan →
+<span class="y">checklist</span> → tasks → <span class="y">analyze</span> → implement → converge</pre></div>
+</div>
+
+<h3>每个技能实际产出什么</h3>
+<table>
+<thead><tr><th style="width:16%">技能</th><th style="width:30%">产物</th><th>关键机制</th></tr></thead>
+<tbody>
+<tr><td>constitution</td><td><code>.specify/memory/constitution.md</code></td><td>只写这一个文件；<b>Scope Guard</b> 禁止它碰源码或 feature 产物。改动要升版本号并写 Sync Impact Report。</td></tr>
+<tr><td>specify</td><td><code>specs/NNN-name/spec.md</code></td><td>自动取 2–4 词短名、编号目录（序号或时间戳可配）、建 feature 目录、把当前 feature 记进 <code>.specify/feature.json</code>，并自动生成 <code>checklists/requirements.md</code>。一次只做一个 feature。</td></tr>
+<tr><td>clarify</td><td>回写 spec.md</td><td>最多 5 个问题，优先选择题；按覆盖度分类扫描歧义。写入 <code>## Clarifications</code> + <code>### Session YYYY-MM-DD</code>。</td></tr>
+<tr><td>plan</td><td><code>plan.md</code> + <code>research.md</code> + <code>data-model.md</code> + <code>contracts/</code> + <code>quickstart.md</code></td><td>先过 <b>Constitution Check 门</b>；门失败或还有未决澄清 → <b>直接报错停下</b>。产出后停在 tasks 之前。</td></tr>
+<tr><td>checklist</td><td><code>specs/…/checklists/&lt;name&gt;.md</code></td><td>关键定位：<b>这是"需求写作的单元测试"，不是实现验证</b>。</td></tr>
+<tr><td>tasks</td><td><code>tasks.md</code></td><td>格式 <code>- [ ] T001 [P] [US1] 描述 + 文件路径</code>。阶段 1 Setup → 2 Foundational → 3+ 每个用户故事 → Polish。独立任务标 <code>[P]</code> 可并行。</td></tr>
+<tr><td>analyze</td><td><b>不写文件</b></td><td>只读。跨 spec/plan/tasks 查重复、歧义、规格不足、 Constitution 不一致；给 CRITICAL/HIGH/MEDIUM/LOW + 覆盖率 + 下一步。<b>只建议修复，绝不自动改</b>。</td></tr>
+<tr><td>implement</td><td>代码</td><td>把 checklist 目录当<b>只读门禁</b>（有未勾项就先问要不要继续）；按依赖顺序执行任务；支持分阶段范围。</td></tr>
+<tr><td>converge</td><td>追加到 <code>tasks.md</code></td><td>拿现存代码对照规格/计划/任务，把缺口变成新的 Convergence 阶段任务（<code>T{M+1:03d}</code> 零填充，<b>从不重编号</b>）；无缺口时报 <b>✅ Converged</b>。</td></tr>
+</tbody>
+</table>
+
+<div class="key"><b>另有两个独立入口，不是 SDD 的前置阶段</b>
+<code>README.md</code> 开头明确："These are independent entry points, not mandatory phases."
+① <b>bug 修复</b>：<code>/speckit-bug-assess → fix → test</code>，产出 <code>.specify/bugs/&lt;slug&gt;/</code> 下的 assessment / fix / test，判定 verified / partial / failed。
+② <b>想法评估</b>：<code>/speckit-assess-intake → research → define → shape → decide</code>，产出 <code>.specify/assessments/&lt;slug&gt;/</code>，判定 go / needs-clarification / kill——<b>这个正好对应 Part A 的发现阶段</b>。
+</div>
+</section>
+
+<!-- 09 -->
+<section id="s9">
+<div class="part">Part B · 工程侧：Spec Kit</div>
+<h2><span class="no">09</span>模板如何"驯服"LLM</h2>
+<p class="sub">这是 <code>spec-driven.md</code> 里最实操的一段：模板本质是<b>带约束的提示词</b>，用结构逼出高质量输出。七个手法。</p>
+
+<dl class="grid g2">
+  <div class="card"><dt><span class="num">1</span>禁止过早写实现细节</dt>
+    <dd>spec 模板硬性要求：<code>✅ 关注用户需要什么和为什么 / ❌ 不写怎么实现（无技术栈、API、代码结构）</code>。防止 LLM 从"要实时刷新"跳到"用 React + Redux"，也让规格在技术栈更换时依然稳定。</dd></div>
+  <div class="card"><dt><span class="num">2</span>强制显式标注不确定</dt>
+    <dd>必须用 <code>[NEEDS CLARIFICATION: 具体问题]</code>。<b>"Don't guess"</b>——不许把"登录系统"默认猜成邮箱密码，要标成 <code>auth method not specified - email/password, SSO, OAuth?</code>。这是对抗 LLM"编造合理但错误假设"的主要武器。</dd></div>
+  <div class="card"><dt><span class="num">3</span>用清单当规格的"单元测试"</dt>
+    <dd>模板内置完整性检查：没有残留 NEEDS CLARIFICATION、需求可测且无歧义、成功标准可度量……逼 LLM 系统性地自查。</dd></div>
+  <div class="card"><dt><span class="num">4</span>用门（Gate）落实宪法合规</dt>
+    <dd>plan 模板里的 Phase -1 Gates，例如 Simplicity Gate（项目数 ≤ 3？没有未来预留设计？）、Anti-Abstraction Gate（是否直接用框架？单一模型表示？）。<b>门没过就得在 Complexity Tracking 里写清理由</b>——用复杂度问责替代过度设计。</dd></div>
+</dl>
+<dl class="grid g3">
+  <div class="card"><dt><span class="num">5</span>分层控制细节量</dt>
+    <dd>plan 保持高层可读；所有代码样例、详细算法必须挪进 <code>implementation-details/</code>。防止"规格退化成看不懂的代码堆"。</dd></div>
+  <div class="card"><dt><span class="num">6</span>测试优先的顺序约束</dt>
+    <dd>文件创建顺序被写死：<code>contracts/</code> → 契约测试 → 集成 → e2e → 单元测试 → 最后才写源码让测试通过。</dd></div>
+  <div class="card"><dt><span class="num">7</span>禁止投机性功能</dt>
+    <dd>清单里有"No speculative or 'might need' features"、"所有阶段都要有前置条件和交付物"。每个功能必须能追溯到具体的用户故事和验收标准。</dd></div>
+</dl>
+
+<div class="note"><b>原文的总结句，也是这套工具最好记的口号</b>
+模板把 LLM 从一个"有创造力的写作者"，变成一个"<b>有纪律的规格工程师</b>"（transforms the LLM from a creative writer into a disciplined specification engineer）。
+</div>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+<div class="part">Part B · 工程侧：Spec Kit</div>
+<h2><span class="no">10</span>宪法与可扩展生态</h2>
+
+<h3>宪法：项目的架构 DNA</h3>
+<p>宪法是一组<b>不可变的原则</b>，用来约束"规格如何变成代码"。它的力量来自不可变性——带来三个一致性：<b>跨时间</b>（今天和明年生成的代码遵循同样原则）、<b>跨模型</b>（不同 LLM 产出架构兼容的代码）、<b>架构完整性</b>（每个 feature 强化而非侵蚀设计）。</p>
+
+<div class="warn"><b>一个容易记错的点</b>
+<code>spec-driven.md</code> 里详细讲了"<b>九条条款</b>"（Article I 库优先、II CLI 接口强制、III 测试不可协商、IV–VI 由项目自定义、VII 极简、VIII 反抽象、IX 集成优先测试）——那是<b>方法论文章里的示例宪法</b>，描述的是早期 Specify 项目自己的规则。
+而当前 <code>templates/constitution-template.md</code> 只有占位式的 <code>## Core Principles</code> + 两个可选段 + <code>## Governance</code>，<b>具体条款由你的项目填写</b>；本仓库自己的 <code>.specify/memory/constitution.md</code> 就只批了 <b>五条</b>原则（代码质量、测试支撑变更、CLI 一致性、离线优先、最小依赖）。
+→ 记住：<b>结构稳定，内容自定义</b>。
+</div>
+
+<h3>四层解析栈：谁决定了最终用的模板/命令长什么样</h3>
+<figure>
+<svg viewBox="0 0 620 214" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif,system-ui">
+  <g font-size="13.5" font-weight="600">
+    <rect x="20" y="14" width="560" height="38" rx="8" fill="#16233a" stroke="#2b4670"/><text x="40" y="38" fill="#9dc2ff">① 项目本地 override</text><text x="330" y="38" fill="#8b97ad" font-size="12" font-weight="400">最高优先级 · .specify/templates/overrides/</text>
+    <rect x="20" y="60" width="560" height="38" rx="8" fill="#1b1c2e" stroke="#3a3665"/><text x="40" y="84" fill="#b9a9ff">② Preset</text><text x="330" y="84" fill="#8b97ad" font-size="12" font-weight="400">方法论/术语调整 · lean, scaffold…</text>
+    <rect x="20" y="106" width="560" height="38" rx="8" fill="#182521" stroke="#2c4a40"/><text x="40" y="130" fill="#7cdcb8">③ Extension</text><text x="330" y="130" fill="#8b97ad" font-size="12" font-weight="400">新增命令/门/流程 · bug, assess, git…</text>
+    <rect x="20" y="152" width="560" height="38" rx="8" fill="#241d1d" stroke="#4d3028"/><text x="40" y="176" fill="#f5b190">④ Core</text><text x="330" y="176" fill="#8b97ad" font-size="12" font-weight="400">spec-kit 自带的 9 个命令与模板</text>
+  </g>
+</svg>
+<figcaption>文档里把这一层叠关系称为 <b>artifact stack</b>（产物栈），用 <code>specify artifact list|info|lookup</code> 可以查某个命令/模板/脚本到底来自哪一层。<b>注意：这里的 "stack" 不是技术栈。</b></figcaption>
+</figure>
+
+<h3>四类可安装组件</h3>
+<table>
+<thead><tr><th style="width:15%">类型</th><th style="width:33%">已提供</th><th>是什么</th></tr></thead>
+<tbody>
+<tr><td><b>Extension</b><br><span class="en">扩展</span></td><td><span class="pill g">agent-context</span><span class="pill g">bug</span><span class="pill g">assess</span><span class="pill g">git</span><span class="pill g">github</span><span class="pill g">selftest</span></td>
+<td>加命令、加质量门、加一整套流程，或连外部工具。<code>agent-context</code> 在 <code>&lt;!-- SPECKIT START/END --&gt;</code> 标记之间托管 CLAUDE.md / AGENTS.md；<code>git</code> 提供编号分支与自动提交；<code>github</code> 把 tasks 转成 issues。装法：<code>specify extension add &lt;id&gt;</code>。每个命令执行前后都会跑 <code>.specify/extensions.yml</code> 里配的 <b>hook</b>。</td></tr>
+<tr><td><b>Preset</b><br><span class="en">预设</span></td><td><span class="pill a">lean</span><span class="pill a">constitution-sync</span><span class="pill a">scaffold</span><span class="pill a">self-test</span></td>
+<td>改写模板/命令/术语/方法论，<b>不加新能力</b>。<b>lean</b> 把 5 个核心命令换成约 20 行的极简版（单一产物、无样板）；<b>constitution-sync</b> 恢复把宪法具体条款传播进 plan/spec 模板的行为。</td></tr>
+<tr><td><b>Workflow</b><br><span class="en">工作流</span></td><td><span class="pill y">speckit</span><span class="pill y">bugfix</span><span class="pill y">assess</span></td>
+<td>YAML 编排（<code>schema_version / requires / inputs / steps</code>），<b>在终端跑</b>而不是聊天里，支持 run / resume / status 和每次运行的状态目录。<b>step 类型</b>很丰富：<code>command / prompt / shell / github / gate / if / switch / while / fan-out / fan-in / workflow</code>（可组合），还能写 Python 自定义 step 包。可用 <b>overlay</b> 在不 fork 的前提下改已装工作流。</td></tr>
+<tr><td><b>Bundle</b><br><span class="en">套装</span></td><td><span class="pill">assess</span><span class="pill">bugfix</span></td>
+<td>面向某个角色的一次性打包：扩展 + 工作流一起装。<code>specify bundle install assess</code>。</td></tr>
+</tbody>
+</table>
+
+<div class="note"><b>Integration：支持数十种编码 Agent</b>
+<code>specify init my-project --integration &lt;key&gt;</code>。<b>43+ 个集成键</b>，含 copilot、claude、gemini、cursor-agent、codex、qwen、opencode、<b>qodercli</b>、<b>lingma</b>、kiro-cli、trae、zed、goose、amp、dsh… 装进 Qoder 时技能落在 <code>.qoder/skills/speckit-&lt;command&gt;/SKILL.md</code>。同一个项目可装多个集成（多数声明 multi-install safe）。
+</div>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+<div class="part">Part B · 工程侧：Spec Kit</div>
+<h2><span class="no">11</span>落地速查</h2>
+
+<h3>安装与初始化</h3>
+<pre><span class="c"># 前置：Python 3.11+、uv、一个受支持的 AI 编码 Agent</span>
+<span class="k">uv tool install specify-cli</span>
+<span class="k">specify init</span> my-project <span class="v">--integration</span> qodercli   <span class="c"># 或 copilot / claude / codex / gemini / cursor-agent …</span>
+<span class="k">cd</span> my-project
+
+<span class="c"># 脚本可选 bash / powershell / python（非交互默认按操作系统选）</span>
+<span class="k">specify init</span> my-project <span class="v">--integration</span> claude <span class="v">--script</span> ps <span class="v">--non-interactive</span>
+
+<span class="c"># 组件检索（含社区目录；列出不等于安全审计，装前自己看代码）</span>
+<span class="k">specify</span> extension search | preset search | workflow search | bundle search
+<span class="k">specify</span> self check          <span class="c"># 离线检查 CLI 版本</span></pre>
+
+<h3>典型一轮（在 Agent 聊天里，<b>逐个调用并 review 结果</b>）</h3>
+<pre><span class="v">/speckit-constitution</span> 安全优先，所有用户输入必须校验，微服务架构，代码需完整注释
+<span class="v">/speckit-specify</span>      做一个相册管理器，按日期分册并带缩略图预览
+<span class="v">/speckit-plan</span>         Vite + 原生 JS，图片留在本地，元数据存 SQLite
+<span class="v">/speckit-tasks</span>
+<span class="v">/speckit-implement</span>
+<span class="v">/speckit-converge</span>     <span class="c"># 重复 implement 与 converge，直到它报 Converged</span></pre>
+
+<h3>初始化后目标仓库里会出现什么</h3>
+<pre>项目根/
+├── <span class="k">.specify/</span>
+│   ├── memory/constitution.md        <span class="c"># 宪法（项目原则）</span>
+│   ├── templates/  (+ templates/overrides/)   <span class="c"># 模板与本地 override</span>
+│   ├── scripts/{bash,powershell,python}/      <span class="c"># create-new-feature / setup-plan / setup-tasks / …</span>
+│   ├── extensions.yml  extensions/&lt;id&gt;/       <span class="c"># 扩展与 hook 配置</span>
+│   ├── presets/  workflows/                    <span class="c"># 已装预设与工作流</span>
+│   ├── feature.json                            <span class="c"># ★ 当前活动 feature 指针</span>
+│   ├── init-options.json                       <span class="c"># 编号方式等初始化选项</span>
+│   ├── bugs/&lt;slug&gt;/  assessments/&lt;slug&gt;/       <span class="c"># 两个扩展流程的产物</span>
+│   └── .gitignore                              <span class="c"># 忽略机器本地状态</span>
+└── <span class="k">specs/001-feature-name/</span>                    <span class="c"># ★ 规格产物在 .specify 之外</span>
+    ├── spec.md  plan.md  tasks.md  research.md
+    ├── data-model.md  quickstart.md
+    ├── contracts/        <span class="c"># API / 事件契约</span>
+    ├── checklists/requirements.md
+    └── implementation-details/   <span class="c"># 细节下沉到这里</span></pre>
+
+<div class="warn"><b>三个最容易踩的落地坑</b>
+① <b>活动 feature 不看 git 分支</b>，只看 <code>.specify/feature.json</code>（可用环境变量 <code>SPECIFY_FEATURE_DIRECTORY</code> 覆盖）。装了 git 扩展后 <code>git checkout</code> <b>不会</b>切换活动 feature，得改这个指针。<br>
+② 这些是 <b>Agent 技能，不是终端命令</b>；必须在聊天里一个一个调，看完结果再往下走。<br>
+③ 进<b>已有仓库</b>前先读它现有的规格和约定（<code>how-to/existing-projects.md</code>）；spec-kit.md 也重申了这一点。
+</div>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+<div class="part">Reference</div>
+<h2><span class="no">12</span>出处与本地文件</h2>
+
+<h3>本地</h3>
+<ul style="font-size:14px">
+<li><code>D:\AI产品设计技能与工具\product-design skills\SKILL.md</code> — 六步工作流与输出要求</li>
+<li><code>…\references\methods.md</code> — 需求 → 方法 → 一手来源映射表</li>
+<li><code>…\references\spec-kit.md</code> — Spec Kit 的使用时机与输入清单</li>
+<li><code>…\tools\spec-kit\spec-driven.md</code> — SDD 方法论全文（理念、九条款、模板约束）</li>
+<li><code>…\tools\spec-kit\README.md</code> / <code>docs\quickstart.md</code> — 四条流程入口与命令链</li>
+<li><code>…\tools\spec-kit\templates\commands\*.md</code> — 9 个命令的实际提示词</li>
+</ul>
+
+<h3>线上</h3>
+<p>
+<a class="src" href="https://github.com/github/spec-kit">github/spec-kit</a> ·
+<a class="src" href="https://github.github.com/spec-kit/">Spec Kit 官方文档</a> ·
+<a class="src" href="https://www.designcouncil.org.uk/resources/the-double-diamond">Design Council</a> ·
+<a class="src" href="https://dschool.stanford.edu/tools/design-thinking-bootleg">d.school Bootleg</a> ·
+<a class="src" href="https://www.christenseninstitute.org/resources/theory/jobs-to-be-done">Christensen / JTBD</a> ·
+<a class="src" href="https://www.strategyzer.com/value-proposition">Strategyzer VPC</a> ·
+<a class="src" href="https://theleanstartup.com/principles">Lean Startup</a> ·
+<a class="src" href="https://agilealliance.org/glossary/user-stories">Agile Alliance stories</a> ·
+<a class="src" href="https://agilealliance.org/glossary/invest">INVEST</a> ·
+<a class="src" href="https://www.agilebusiness.org/resource/what-is-moscow-prioritization">MoSCoW</a> ·
+<a class="src" href="https://cucumber.io/docs/bdd">BDD</a> ·
+<a class="src" href="https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html">ADR</a> ·
+<a class="src" href="https://www.nist.gov/publications/reference-information-software-verification-and-validation-process">NIST V&amp;V</a>
+</p>
+
+<h3>八句话带走</h3>
+<ol style="font-size:14.5px;color:var(--tx-2)">
+<li>从<b>要做的决策</b>出发，不是从模板出发；流程规模随不确定性伸缩。</li>
+<li>用户说的、观察到的、你猜的——<b>三件事分开记</b>。</li>
+<li>结论在验证前只是假设；<b>每个关键假设配一个反证</b>。</li>
+<li>方法清单是<b>目的不同的工具</b>，不是要跑完的流程。</li>
+<li>产品发现永远在规格上游，<b>漂亮规格换不来"用户真有这个问题"</b>。</li>
+<li>SDD = 权力倒置：代码服务于规格，<b>调试即修规格</b>。</li>
+<li>模板的价值在于<b>用结构约束 LLM</b>：禁止猜测、强制标注、门与清单。</li>
+<li>宪法<b>结构稳定、内容由项目填写</b>；改动要升版本并写影响报告。</li>
+</ol>
+
+<footer>
+生成于 2026-11-25 · 内容全部取自 <code>D:\AI产品设计技能与工具\product-design skills</code> 下的实际文件（SKILL.md、references/、tools/spec-kit @ specify-cli 1.3.3.dev0），未混入外部资料。
+</footer>
+</section>
+</main>
+</div>
+
+<script>
+// reading progress
+const bar=document.getElementById('progress');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+},{passive:true});
+// active nav
+const links=[...document.querySelectorAll('nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));
+  });
+},{rootMargin:'-15% 0px -75% 0px'});
+secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
