@@ -34,7 +34,8 @@ const aspects = [
 const play = $('#play');
 const mirror = $('.mirror', figs);
 const panes = all('.pane', mirror);
-const ASSET_V = '20261216g';
+const ASSET_V = '20261216i';
+const HOLD = 5.6;
 const take = i => `assets/studio/take-${i + 1}`;
 const smallScreen = matchMedia('(max-width:760px)');
 const takeFor = i => (smallScreen.matches ? `${take(i)}-m` : take(i));
@@ -59,6 +60,9 @@ let autoUnblockTries = 0;
 let retryTimer = 0;
 let playCheckTimer = 0;
 let unblockTimer = 0;
+let dwellTimer = 0;
+let dwellSecs = 0;
+let clipRate = 1;
 function updatePlay() {
   const paused = userPaused || blocked;
   actor.classList.toggle('paused', paused);
@@ -110,6 +114,28 @@ function clearPlayTimers() {
   clearTimeout(unblockTimer);
   retryTimer = playCheckTimer = unblockTimer = 0;
 }
+function applyRate(video, i) {
+  clipRate = video.duration > 1 ? Math.max(.7, Math.min(1, video.duration / HOLD)) : (i ? .8 : 1);
+  video.defaultPlaybackRate = video.playbackRate = clipRate;
+}
+// The carousel keeps turning on its own clock, so a take that cannot start still hands the stage to the next persona.
+function stopDwell() {
+  clearTimeout(dwellTimer);
+  dwellTimer = dwellSecs = 0;
+}
+function armDwell() {
+  if (!clip || userPaused || motion.matches) return;
+  const dur = clip.duration > 1 ? clip.duration : HOLD;
+  const secs = Math.round((dur / clipRate + 1.4) * 10) / 10;
+  if (dwellTimer && dwellSecs === secs) return;
+  stopDwell();
+  dwellSecs = secs;
+  dwellTimer = setTimeout(() => {
+    stopDwell();
+    if (turn && turn.playState === 'running') return armDwell();
+    applyPersona(state + 1);
+  }, secs * 1000);
+}
 // Some in-app browsers refuse play() until the page has fully settled, so try again a little later.
 function retryAfterBlock(video) {
   if (autoUnblockTries >= 2) return;
@@ -153,17 +179,19 @@ function watchPlayback(video) {
 function syncPlayback() {
   if (!clip || clip.error) return;
   if (!inView || document.hidden || current >= 0 || dialog.open || userPaused || swipe) {
+    stopDwell();
     clip.pause();
     return;
   }
   if (clip.ended) return applyPersona(state + 1);
+  armDwell();
   if (blocked) { updatePlay(); return; }
   const video = clip;
   if (!video.hasAttribute('src') && !video.querySelector('source')) video.src = video.dataset.src;
   video.muted = true;
   video.autoplay = true;
   video.setAttribute('autoplay', '');
-  video.playbackRate = state === 0 ? 1 : .8;
+  applyRate(video, state);
   watchPlayback(video);
   let promise;
   try {
@@ -287,6 +315,7 @@ function loadMotion(i, direction) {
   const old = panes[side];
   const from = side * 180;
   clearPlayTimers();
+  stopDwell();
   if (clip) {
     clip.onended = clip.ontimeupdate = null;
     clip.autoplay = false;
@@ -308,11 +337,16 @@ function loadMotion(i, direction) {
   bridgeTries = 0;
   autoUnblockTries = 0;
   clip.muted = true;
-  // Give the shorter takes a little more reading time.
-  clip.defaultPlaybackRate = clip.playbackRate = i === 0 ? 1 : .8;
+  // A pooled take that already ran to the end would otherwise read as "finished" and flip straight past this persona.
+  if (clip.ended || (clip.duration > 1 && clip.currentTime >= clip.duration - .05)) {
+    try { clip.currentTime = 0; } catch (e) {}
+  }
+  // Normal-takes play a touch slower so every persona gets the same reading time.
+  applyRate(clip, i);
   delete clip.dataset.retrying;
   clip.onloadeddata = clip.oncanplay = function () {
     if (this !== clip) return;
+    applyRate(this, state);
     if (clip.parentNode === pane) pane.classList.add('ready');
     if (this.paused && !blocked && !userPaused) syncPlayback();
   };
