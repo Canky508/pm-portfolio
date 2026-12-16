@@ -34,23 +34,15 @@ const aspects = [
 const play = $('#play');
 const mirror = $('.mirror', figs);
 const panes = all('.pane', mirror);
-const ASSET_V = '20261216e';
+const ASSET_V = '20261216g';
 const take = i => `assets/studio/take-${i + 1}`;
 const smallScreen = matchMedia('(max-width:760px)');
 const takeFor = i => (smallScreen.matches ? `${take(i)}-m` : take(i));
 const videoUrl = i => `${takeFor(i)}.mp4?v=${ASSET_V}`;
-// Seconds skipped at the head of each take: 01 opens on a stiff arm raise, 02-05 already walk.
-const TRIM = [3.9, 0, 0, 0, 0];
-const trimStart = i => TRIM[i] || 0;
-function seekStart(video, i) {
-  const start = trimStart(i);
-  const apply = () => { try { video.currentTime = start; } catch (e) {} };
-  if (video.readyState >= 1) apply();
-  else video.addEventListener('loadedmetadata', apply, {once: true});
-}
-// The markup ships the first take so the browser can start it as early as possible.
+const posterUrl = i => `${take(i)}.webp?v=${ASSET_V}`;
+// The markup ships the first take with its own <source> picks so the browser can start it as early as possible.
 const leadVideo = $('video', panes[0]);
-if (leadVideo) leadVideo.dataset.src = videoUrl(0);
+if (leadVideo && !leadVideo.querySelector('source')) leadVideo.dataset.src = videoUrl(0);
 let clip, turn, swipe;
 let side = 0;
 let inView = false;
@@ -167,7 +159,7 @@ function syncPlayback() {
   if (clip.ended) return applyPersona(state + 1);
   if (blocked) { updatePlay(); return; }
   const video = clip;
-  if (!video.hasAttribute('src')) video.src = video.dataset.src;
+  if (!video.hasAttribute('src') && !video.querySelector('source')) video.src = video.dataset.src;
   video.muted = true;
   video.autoplay = true;
   video.setAttribute('autoplay', '');
@@ -223,8 +215,8 @@ function makeVideo(url, i) {
 function preparePane(pane, i) {
   const url = videoUrl(i);
   const existing = $('video', pane);
-  if (existing && existing.dataset.src === url && !existing.error) {
-    if (!existing.hasAttribute('src')) existing.src = url;
+  if (existing && !existing.error && (existing.querySelector('source') || existing.dataset.src === url)) {
+    if (!existing.querySelector('source') && existing.getAttribute('src') !== url) existing.src = url;
     return;
   }
   pane.classList.remove('ready');
@@ -241,7 +233,7 @@ function preparePane(pane, i) {
   }
   const poster = document.createElement('img');
   poster.className = 'poster';
-  poster.src = `${take(i)}.webp`;
+  poster.src = posterUrl(i);
   poster.alt = '';
   poster.decoding = 'async';
   pane.replaceChildren(poster, video);
@@ -257,7 +249,7 @@ function prefetchPosters() {
     if (i === state) return;
     const img = new Image();
     img.decoding = 'async';
-    img.src = `${take(i)}.webp`;
+    img.src = posterUrl(i);
     posterCache.push(img);
   });
 }
@@ -318,7 +310,6 @@ function loadMotion(i, direction) {
   clip.muted = true;
   // Give the shorter takes a little more reading time.
   clip.defaultPlaybackRate = clip.playbackRate = i === 0 ? 1 : .8;
-  seekStart(clip, i);
   delete clip.dataset.retrying;
   clip.onloadeddata = clip.oncanplay = function () {
     if (this !== clip) return;
@@ -337,9 +328,7 @@ function loadMotion(i, direction) {
   clip.onended = syncPlayback;
   clip.ontimeupdate = function () {
     if (!this.duration) return;
-    const start = trimStart(state);
-    const span = this.duration - start;
-    facesBox.style.setProperty('--progress', `${360 * Math.max(0, this.currentTime - start) / span}deg`);
+    facesBox.style.setProperty('--progress', `${360 * this.currentTime / this.duration}deg`);
     if (this === clip && this.duration - this.currentTime < 1.4) warmNext();
   };
   clip.onerror = function () {
@@ -437,7 +426,6 @@ function applyPersona(i) {
     playRetries = 0;
     bridgeTries = 0;
     autoUnblockTries = 0;
-    if (clip.readyState) seekStart(clip, state);
     return syncPlayback();
   }
   state = (i + aspects.length) % aspects.length;
