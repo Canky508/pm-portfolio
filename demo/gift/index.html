@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>快来拆你的圣诞礼物 · 小屋寻宝</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --bg-deep: #070a1c;
+    --bg-mid: #14113a;
+    --gold: #ffd86b;
+    --gold-deep: #d99726;
+    --red: #e63946;
+    --cream: #fff6e5;
+    --cyan: #6ef3ff;
+    --pink: #ff6bd6;
+    --rainbow: linear-gradient(90deg, #ff5e7e, #ffbe4f, #fff066, #5ef29b, #56d4ff, #b37bff, #ff6bd6);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  .phone-shell {
+    width: 375px;
+    height: 812px;
+    border-radius: 42px;
+    background: #060918;
+    border: 6px solid #262a4a;
+    box-shadow: 0 26px 70px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,216,107,0.22);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .notch {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 118px;
+    height: 24px;
+    background: #050712;
+    border-radius: 999px;
+    z-index: 95;
+    pointer-events: none;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* ================= PAGE 1: FULL-BLEED IMMERSIVE INTEREST CARD ================= */
+  #screen-card {
+    background: radial-gradient(ellipse at 50% 35%, #23195a 0%, #100e2e 58%, #07091a 100%);
+    transition: background 0.6s ease;
+  }
+  #screen-card.bg-rare {
+    background: radial-gradient(ellipse at 50% 35%, #3d2480 0%, #1d1652 55%, #090d24 100%);
+  }
+  #screen-card.bg-legendary {
+    background: radial-gradient(ellipse at 50% 38%, #632b99 0%, #2c1969 48%, #100c33 100%);
+  }
+
+  /* Full-height canvas behind Page 1 */
+  #cardVfxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 375px;
+    height: 812px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Panoramic Fantasy Glow for Legendary */
+  .fantasy-panorama {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 44%, rgba(255, 240, 170, 0.36) 0%, rgba(255, 110, 210, 0.24) 38%, rgba(76, 195, 255, 0.2) 68%, transparent 88%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  #screen-card.bg-legendary .fantasy-panorama { opacity: 1; }
+  .fantasy-castle-silhouette {
+    position: absolute;
+    bottom: 110px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.92);
+    width: 330px;
+    opacity: 0;
+    filter: drop-shadow(0 0 32px rgba(255, 216, 107, 0.8)) brightness(1.15);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+  #screen-card.bg-legendary .fantasy-castle-silhouette {
+    opacity: 0.26;
+    transform: translateX(-50%) scale(1.06);
+  }
+  #screen-card.shake {
+    animation: cardShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes cardShake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(3px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, -1px, 0); }
+    40%, 60% { transform: translate3d(4px, 1px, 0); }
+  }
+
+  .host-status-bar {
+    height: 44px;
+    padding: 12px 22px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    z-index: 20;
+  }
+  .host-feed-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 4px 0 8px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.52);
+    z-index: 20;
+  }
+  .host-feed-tabs .current { color: #fff; font-weight: 700; position: relative; }
+  .host-feed-tabs .current::after {
+    content: "";
+    position: absolute;
+    bottom: -4px; left: 20%; right: 20%; height: 2px; background: #fff; border-radius: 2px;
+  }
+
+  .host-card-header {
+    padding: 6px 18px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .host-card-titles .main-title {
+    font-size: 19px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fff6d1 0%, #ffd86b 55%, #ff9eb5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .host-card-titles .sub-title {
+    font-size: 12px;
+    color: rgba(255, 240, 215, 0.8);
+    margin-top: 2px;
+  }
+  .host-ai-tag {
+    font-size: 10px;
+    color: rgba(255,255,255,0.65);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  /* Full-Screen Immersive Card Stage (fills the viewport cleanly!) */
+  .card-stage {
+    position: relative;
+    z-index: 15;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px 18px;
+  }
+
+  .face-top-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    gap: 8px;
+  }
+  .bag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(14, 15, 38, 0.72);
+    border: 1px solid rgba(255, 216, 107, 0.45);
+    padding: 5px 11px;
+    border-radius: 999px;
+    color: var(--gold);
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+  }
+  .tries-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(14, 15, 38, 0.72);
+    border: 1px solid rgba(110, 243, 255, 0.45);
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: var(--cyan);
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+  }
+  .sound-pill {
+    background: rgba(14, 15, 38, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  /* Center Hero Area — Full Presence! */
+  .hero-center-slot {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* 3D Santa Hero State (LARGE & IMMERSIVE) */
+  .santa-3d-zone {
+    position: relative;
+    width: 326px;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 800px;
+    cursor: pointer;
+  }
+  .santa-3d-card {
+    width: 318px;
+    height: 318px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.14s ease-out;
+    animation: santaFloat 3.6s ease-in-out infinite;
+  }
+  @keyframes santaFloat {
+    0%, 100% { transform: translateY(0px) rotateY(-4deg) rotateX(2deg); }
+    50% { transform: translateY(-10px) rotateY(5deg) rotateX(-2deg); }
+  }
+  .santa-3d-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 22px rgba(255, 216, 107, 0.28));
+    transform: translateZ(28px);
+  }
+  .santa-speech {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    background: linear-gradient(135deg, #fffdf5, #ffefc2);
+    color: #4d1919;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 16px 16px 16px 3px;
+    border: 1.5px solid #ffd86b;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+    transform: translateZ(48px);
+    white-space: nowrap;
+    animation: bubblePop 2.8s ease-in-out infinite;
+  }
+  @keyframes bubblePop {
+    0%, 100% { transform: translateZ(48px) scale(1); }
+    50% { transform: translateZ(48px) scale(1.05); }
+  }
+
+  /* Ribbon-Splitting Gift Box Explosion (shared aesthetic!) */
+  .box-unbox-zone {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 280px;
+    height: 280px;
+    position: relative;
+  }
+  .box-unbox-img {
+    width: 225px;
+    height: 225px;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 28px rgba(0,0,0,0.68));
+  }
+  .ribbon-half {
+    position: absolute;
+    top: 38%;
+    width: 82px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--rainbow);
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 0 18px rgba(255, 216, 107, 0.8);
+  }
+  .ribbon-half.left { left: 50%; margin-left: -82px; }
+  .ribbon-half.right { left: 50%; }
+  .box-charging { animation: boxCharge 0.52s cubic-bezier(.36,.07,.19,.97) forwards; }
+  .ribbon-split-l { animation: splitLeft 0.52s ease-out forwards; }
+  .ribbon-split-r { animation: splitRight 0.52s ease-out forwards; }
+
+  @keyframes boxCharge {
+    0% { transform: scale(0.85) rotate(0deg); filter: brightness(1); }
+    30% { transform: scale(1.08) rotate(-7deg); }
+    58% { transform: scale(1.16) rotate(8deg); filter: brightness(1.4) drop-shadow(0 0 32px #ffd86b); }
+    82% { transform: scale(1.26) rotate(-4deg); filter: brightness(1.9) drop-shadow(0 0 46px #fff); }
+    100% { transform: scale(1.65); opacity: 0; filter: brightness(2.6); }
+  }
+  @keyframes splitLeft {
+    0%, 55% { opacity: 0; transform: translate(0, 0) rotate(0deg) scaleX(0.5); }
+    70% { opacity: 1; transform: translate(-25px, -18px) rotate(-25deg) scaleX(1.1); }
+    100% { opacity: 0; transform: translate(-115px, -55px) rotate(-52deg) scaleX(1.4); }
+  }
+  @keyframes splitRight {
+    0%, 55% { opacity: 0; transform: translate(0, 0) rotate(0deg) scaleX(0.5); }
+    70% { opacity: 1; transform: translate(25px, -18px) rotate(25deg) scaleX(1.1); }
+    100% { opacity: 0; transform: translate(115px, -55px) rotate(52deg) scaleX(1.4); }
+  }
+
+  /* Gift Reveal State (NO 惊喜/惊吓 text badge!) */
+  .reveal-zone {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+  }
+  .rarity-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .rarity-common {
+    background: linear-gradient(135deg, #3b4b8a, #243061);
+    border: 1px solid #8faeff;
+    color: #dce8ff;
+  }
+  .rarity-rare {
+    background: linear-gradient(135deg, #7d3cff, #38b6ff);
+    border: 1px solid #a8f5ff;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(96, 224, 255, 0.55);
+  }
+  .rarity-legendary {
+    background: var(--rainbow);
+    border: 1.5px solid #fff8c9;
+    color: #1c0f2e;
+    box-shadow: 0 0 22px rgba(255, 216, 107, 0.9);
+  }
+
+  .reveal-gift-wrap {
+    position: relative;
+    width: 215px;
+    height: 215px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+  }
+  .reveal-halo {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    filter: blur(22px);
+    opacity: 0.72;
+    animation: haloPulse 2s ease-in-out infinite;
+  }
+  @keyframes haloPulse {
+    0%, 100% { transform: scale(0.94); opacity: 0.65; }
+    50% { transform: scale(1.14); opacity: 0.95; }
+  }
+  .reveal-gift-img {
+    width: 208px;
+    height: 208px;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 14px 24px rgba(0,0,0,0.68));
+    animation: giftPopIn 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes giftPopIn {
+    0% { transform: scale(0.22) rotate(-14deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .reveal-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff8dc;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+    margin-top: 4px;
+  }
+  .reveal-copy {
+    font-size: 13px;
+    line-height: 1.52;
+    color: rgba(255, 245, 228, 0.94);
+    background: rgba(10, 12, 34, 0.62);
+    border: 1px solid rgba(255, 216, 107, 0.28);
+    border-radius: 14px;
+    padding: 9px 13px;
+    margin-top: 8px;
+    width: 100%;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Bottom Action Stack on Page 1 */
+  .card-bottom-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+  }
+
+  /* Custom Festive Tactile Buttons */
+  .cta-primary {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 13px 18px;
+    border-radius: 16px;
+    border: 2px solid #ffe494;
+    background: linear-gradient(180deg, #ff5263 0%, #d92338 55%, #a11427 100%);
+    color: #fff9e6;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #6b0c19, 0 12px 24px rgba(230, 57, 70, 0.5), inset 0 2px 3px rgba(255,255,255,0.42);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    text-shadow: 0 2px 4px rgba(85, 8, 18, 0.65);
+  }
+  .cta-primary::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+    animation: shimmerSweep 2.4s infinite;
+  }
+  @keyframes shimmerSweep { 0% { left: -80%; } 45%, 100% { left: 140%; } }
+  .cta-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #6b0c19; }
+
+  .reveal-actions {
+    display: none;
+    width: 100%;
+    gap: 10px;
+  }
+  .btn-save {
+    flex: 1;
+    padding: 11px 8px;
+    border-radius: 14px;
+    border: 1.5px solid #ffd86b;
+    background: linear-gradient(180deg, #ffe38e 0%, #e5a329 100%);
+    color: #2b1307;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #8f5c0d, inset 0 1px 2px rgba(255,255,255,0.65);
+  }
+  .btn-save:active { transform: translateY(3px); box-shadow: 0 1px 0 #8f5c0d; }
+  .btn-again {
+    flex: 1;
+    padding: 11px 8px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(130, 232, 255, 0.72);
+    background: linear-gradient(180deg, #3c348c 0%, #1e1854 100%);
+    color: #fff6e5;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #100c33, inset 0 1px 2px rgba(255,255,255,0.25);
+  }
+  .btn-again:active { transform: translateY(3px); box-shadow: 0 1px 0 #100c33; }
+
+  /* Next-step Hunt CTA: HIDDEN until first gift is unboxed! */
+  .next-hunt-cta {
+    display: none;
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 15px;
+    border: 1.5px solid rgba(255, 216, 107, 0.7);
+    background: linear-gradient(90deg, rgba(255, 94, 126, 0.32), rgba(110, 82, 255, 0.42), rgba(86, 212, 255, 0.32));
+    color: #fff8df;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+    animation: slideUpIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes slideUpIn {
+    0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .next-hunt-cta .cta-arrow {
+    background: var(--gold);
+    color: #211033;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 900;
+  }
+
+  .host-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.68);
+    padding-top: 2px;
+  }
+  .host-music-marquee { display: flex; align-items: center; gap: 6px; color: rgba(255,238,198,0.85); }
+  .music-disc {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: conic-gradient(#ffd86b, #ff6bd6, #56d4ff, #ffd86b);
+    animation: spinDisc 4s linear infinite;
+  }
+  @keyframes spinDisc { to { transform: rotate(360deg); } }
+
+  /* ================= PAGE 2: LOW-POLY CHRISTMAS CABIN HIDDEN HUNT ================= */
+  #screen-room {
+    background: #0d091d;
+    width: 100%;
+    height: 100%;
+  }
+  .room-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+  #roomVfxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 375px;
+    height: 812px;
+    z-index: 8;
+    pointer-events: none;
+  }
+  #hotspotsLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+  }
+
+  .room-hud {
+    position: relative;
+    z-index: 25;
+    padding: 46px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(8, 10, 28, 0.85) 0%, rgba(8, 10, 28, 0.35) 75%, transparent 100%);
+  }
+  .hud-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hud-back {
+    background: rgba(15, 16, 40, 0.78);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .hud-timer-box {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(15, 16, 40, 0.82);
+    border: 1.5px solid var(--gold);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .hud-timer-box.urgent { border-color: #ff5263; color: #ff6b7b; animation: urgentPulse 0.5s infinite; }
+  @keyframes urgentPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .hud-count {
+    background: rgba(15, 16, 40, 0.82);
+    border: 1px solid rgba(110, 243, 255, 0.5);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+  .timer-bar-track { width: 100%; height: 6px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+  .timer-bar-fill { height: 100%; width: 100%; background: var(--rainbow); border-radius: 999px; transition: width 0.25s linear; }
+
+  /* Subtle Hidden Room Hotspots (truly hidden, delicate shimmer!) */
+  .hotspot {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    transform: translate(-50%, -50%);
+    z-index: 13;
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hotspot-glint {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 248, 200, 0.72) 0%, rgba(255, 216, 107, 0.2) 48%, transparent 72%);
+    animation: subtleHint 2.8s ease-in-out infinite;
+    position: relative;
+  }
+  .hotspot-glint::after {
+    content: "✦";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 250, 224, 0.85);
+    font-size: 12px;
+    text-shadow: 0 0 8px #ffd86b, 0 0 14px #ff6bd6;
+  }
+  @keyframes subtleHint {
+    0%, 100% { transform: scale(0.55); opacity: 0.24; }
+    50% { transform: scale(1.1); opacity: 0.88; }
+  }
+  .hotspot.found { pointer-events: none; }
+  .hotspot.found .hotspot-glint { display: none; }
+  .hotspot-found-badge {
+    display: none;
+    background: rgba(16, 18, 48, 0.8);
+    border: 1.5px solid #5ef29b;
+    color: #5ef29b;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .hotspot.found .hotspot-found-badge { display: block; }
+
+  /* LARGE CENTERED 3D-ZOOMABLE BLINKING SANTA IN THE CABIN (TALLER THAN FIREPLACE MANTLE!) */
+  .room-santa-stage {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 368px;
+    height: 368px;
+    z-index: 16;
+    perspective: 780px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .room-santa-ground-shadow {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 230px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(10, 5, 18, 0.72) 0%, rgba(10, 5, 18, 0.24) 58%, transparent 80%);
+    pointer-events: none;
+  }
+  .room-santa-3d {
+    position: relative;
+    width: 364px;
+    height: 364px;
+    transform-style: preserve-3d;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: roomSantaBreathe 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .room-santa-3d.zoomed {
+    animation: none;
+    transform: scale(1.16) translateY(-10px) rotateX(4deg);
+  }
+  @keyframes roomSantaBreathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.018); }
+  }
+  .room-santa-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 18px rgba(18, 8, 28, 0.55)) drop-shadow(0 0 12px rgba(255, 206, 130, 0.25));
+    pointer-events: none;
+  }
+
+  /* Hidden Gift Drop Hotspots ON Santa Himself! */
+  .santa-secret-btn {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+  .santa-secret-btn .s-spark {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(255, 107, 214, 0.35), transparent 75%);
+    animation: santaSecretPulse 2.2s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #fffbe0;
+  }
+  @keyframes santaSecretPulse {
+    0%, 100% { transform: scale(0.6); opacity: 0.3; }
+    50% { transform: scale(1.15); opacity: 0.95; }
+  }
+  .santa-secret-btn.found { pointer-events: none; }
+  .santa-secret-btn.found .s-spark { display: none; }
+
+  .santa-zoom-pill {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 15, 44, 0.88);
+    border: 1px solid rgba(255, 216, 107, 0.65);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    z-index: 22;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    pointer-events: auto;
+  }
+  .room-santa-tip {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 249, 232, 0.96);
+    color: #4a151b;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 12px;
+    border: 1.5px solid #ffd86b;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .room-santa-tip.show { opacity: 1; }
+
+  .room-bottom-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    z-index: 25;
+    display: flex;
+    gap: 10px;
+  }
+  .room-finish-btn {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1.5px solid #ffd86b;
+    background: linear-gradient(180deg, rgba(28, 22, 72, 0.92), rgba(14, 12, 40, 0.96));
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+  }
+
+  /* Center-Screen Ribbon-Split Gift Burst Modal inside Room! */
+  .room-burst-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 38;
+    background: rgba(8, 10, 28, 0.66);
+    backdrop-filter: blur(4px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .room-burst-modal.show { display: flex; }
+  .room-burst-box-wrap {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .room-burst-box-wrap img {
+    width: 176px;
+    height: 176px;
+    object-fit: contain;
+  }
+  .room-burst-reveal {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 310px;
+  }
+  .room-burst-reveal img {
+    width: 185px;
+    height: 185px;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 26px rgba(0,0,0,0.75)) drop-shadow(0 0 22px rgba(255,216,107,0.45));
+    animation: giftPopIn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .room-burst-source {
+    font-size: 11px;
+    color: var(--cyan);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .room-burst-continue {
+    margin-top: 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  /* Room Intro Overlay */
+  .room-intro-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 42;
+    background: rgba(8, 10, 28, 0.72);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .room-intro-card {
+    width: 100%;
+    background: linear-gradient(165deg, #1d174f 0%, #0d1030 100%);
+    border: 2px solid var(--gold);
+    border-radius: 24px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .room-intro-card img {
+    width: 124px; height: 124px; object-fit: contain; margin-bottom: 6px;
+    filter: drop-shadow(0 8px 18px rgba(255,216,107,0.35));
+  }
+  .room-intro-card h2 { font-size: 19px; color: var(--gold); margin-bottom: 8px; }
+  .room-intro-card p { font-size: 13px; line-height: 1.6; color: rgba(255,244,226,0.9); margin-bottom: 18px; }
+
+  /* ================= PAGE 3: SYNTHESIZED GIFT CARD POSTER & DOUYIN SHARE SHEET ================= */
+  #screen-result {
+    background: radial-gradient(circle at 50% 15%, #2b1a66 0%, #0e102e 55%, #07091a 100%);
+    padding: 46px 16px 20px;
+    overflow-y: auto;
+    align-items: center;
+  }
+  .result-header { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .result-header h2 { font-size: 16px; color: var(--gold); font-weight: 800; }
+  .poster-preview-wrap {
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 216, 107, 0.65);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.65);
+    background: #0a0c22;
+    margin-bottom: 14px;
+  }
+  #posterCanvas { width: 100%; height: auto; display: block; }
+  .result-actions { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .result-btn-row { display: flex; gap: 10px; }
+
+  .global-toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 18, 52, 0.96);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+  }
+  .global-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  body {margin:0;background:radial-gradient(circle at 45% 40%,#3f2458,#0a0c22 80%);color:white;font:14px system-ui,sans-serif;overflow:hidden}
+  button {cursor:pointer;font-family:inherit}
+  .phone-shell {position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%) scale(var(--fit,1));border-radius:24px}
+  .result-actions {display:grid;gap:10px}
+  @media(max-width:430px){.phone-shell{border-radius:0}}
+  </style></head><body>
+    <div class="phone-shell">
+      <div class="notch"></div>
+
+      <!-- ==================== PAGE 1: FULL-BLEED IMMERSIVE INTEREST CARD ==================== -->
+      <div class="screen active" id="screen-card">
+        <div class="fantasy-panorama"></div>
+        <img class="fantasy-castle-silhouette" src="assets-optimized/gift_castle.webp" alt="" />
+        <canvas id="cardVfxCanvas" width="375" height="812"></canvas>
+
+        <div class="host-status-bar">
+          <span>22:36</span>
+          <span>5G 100%</span>
+        </div>
+        <div class="host-feed-tabs">
+          <span>关注</span>
+          <span>朋友</span>
+          <span class="current">推荐</span>
+        </div>
+
+        <div class="host-card-header">
+          <div class="host-card-titles">
+            <div class="main-title">快来拆你的圣诞礼物</div>
+            <div class="sub-title">先拆一份惊喜，再去圣诞小屋寻宝</div>
+          </div>
+        </div>
+
+        <div class="card-stage">
+          <div class="face-top-row">
+            <div class="bag-pill">🎁 已收下 <span id="bagCount">0</span> 份</div>
+            <div class="tries-pill">✨ 剩余拆礼 <span id="triesLeftText">3</span>/3</div>
+            <button class="sound-pill" id="sfxToggleBtn" onclick="toggleSfx()">🔇 音效关</button>
+          </div>
+
+          <div class="hero-center-slot">
+            <!-- State A: Large 3D Santa Hero -->
+            <div class="santa-3d-zone" id="santaHeroZone" onclick="santaGreet()">
+              <div class="santa-3d-card" id="santa3dCard">
+                <img class="santa-3d-img" src="assets-optimized/santa_hero.webp" alt="3D圣诞老人" />
+                <div class="santa-speech" id="santaSpeech">Ho~Ho~ 快拆开看看！</div>
+              </div>
+            </div>
+
+            <!-- State B: Ribbon-Splitting Gift Box Explosion -->
+            <div class="box-unbox-zone" id="boxUnboxZone">
+              <div class="ribbon-half left" id="p1RibL"></div>
+              <div class="ribbon-half right" id="p1RibR"></div>
+              <img class="box-unbox-img" id="boxUnboxImg" src="assets-optimized/box_1.webp" alt="礼物盒" />
+            </div>
+
+            <!-- State C: Gift Revealed (NO 惊喜/惊吓 text badge; communicated via SFX!) -->
+            <div class="reveal-zone" id="revealZone">
+              <span class="rarity-badge rarity-common" id="revealRarity">普通 · 星光微闪</span>
+              <div class="reveal-gift-wrap">
+                <div class="reveal-halo" id="revealHalo"></div>
+                <img class="reveal-gift-img" id="revealImg" src="" alt="礼物" />
+              </div>
+              <div class="reveal-name" id="revealName">礼物名称</div>
+              <div class="reveal-copy" id="revealCopy">戏剧性拆盒文案</div>
+            </div>
+          </div>
+
+          <!-- Bottom Actions inside full-screen Page 1 -->
+          <div class="card-bottom-stack">
+            <button class="cta-primary" id="btnUnbox" onclick="startUnbox()">✨ 拆开这份礼物</button>
+
+            <div class="reveal-actions" id="revealActions">
+              <button class="btn-save" id="btnSaveGift" onclick="saveCurrentGift()">🎁 放入礼物袋</button>
+              <button class="btn-again" id="btnAgainGift" onclick="unboxAgain()">✨ 继续拆 (剩2次)</button>
+            </div>
+
+            <!-- ONLY appears AFTER unboxing the 1st gift! -->
+            <button class="next-hunt-cta" id="nextHuntCta" onclick="switchScreen('room')">
+              <span>🎄 进入圣诞小屋 · 限时寻宝拆更多</span>
+              <span class="cta-arrow">去寻宝 →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 2: LOW-POLY CHRISTMAS CABIN TREASURE HUNT ==================== -->
+      <div class="screen" id="screen-room">
+        <img class="room-bg-img" src="assets-optimized/room_bg.webp" alt="低多边形圣诞小屋" />
+        <canvas id="roomVfxCanvas" width="375" height="812"></canvas>
+
+        <div class="room-hud">
+          <div class="hud-top-row">
+            <button class="hud-back" onclick="switchScreen('card')">← 回首页</button>
+            <div class="hud-timer-box" id="roomTimerBox">⏱ <span id="roomTimerText">25</span>s</div>
+            <!-- Do NOT spoil total count! -->
+            <div class="hud-count">🎁 已找到 <span id="roomFoundCount">0</span> 份</div>
+          </div>
+          <div class="timer-bar-track">
+            <div class="timer-bar-fill" id="timerBarFill"></div>
+          </div>
+        </div>
+
+        <!-- Subtle Hidden Room Hiding Spots -->
+        <div id="hotspotsLayer"></div>
+
+        <!-- LARGE CENTERED 3D-ZOOMABLE BLINKING SANTA WITH SECRET DROP BUTTONS -->
+        <div class="room-santa-stage" id="roomSantaStage">
+          <div class="room-santa-ground-shadow"></div>
+          <div class="room-santa-tip" id="roomSantaTip">Ho~Ho~ 我身上也藏着礼物哦！</div>
+          <div class="room-santa-3d" id="roomSanta3d">
+            <img class="room-santa-img" id="roomSantaImg0" src="assets-optimized/santa_room_0.webp" alt="圣诞老人" style="position:absolute;inset:0;opacity:1;" />
+            <img class="room-santa-img" id="roomSantaImg1" src="assets-optimized/santa_room_1.webp" alt="" style="position:absolute;inset:0;opacity:0;" />
+            <img class="room-santa-img" id="roomSantaImg2" src="assets-optimized/santa_room_2.webp" alt="" style="position:absolute;inset:0;opacity:0;" />
+            <!-- 3 Hidden Drop Spots ON Santa Himself! -->
+            <div class="santa-secret-btn" id="santaSpot0" style="left:27%;top:35%;" title="圣诞老人的礼物袋" onclick="onSantaSecretClick(0, '圣诞老人的礼物袋', event)">
+              <div class="s-spark">✦</div>
+            </div>
+            <div class="santa-secret-btn" id="santaSpot1" style="left:66%;top:25%;" title="圣诞老人的魔法绒球" onclick="onSantaSecretClick(1, '圣诞老人的魔法绒球', event)">
+              <div class="s-spark">✦</div>
+            </div>
+            <div class="santa-secret-btn" id="santaSpot2" style="left:45%;top:60%;" title="圣诞老人的黄金腰带扣" onclick="onSantaSecretClick(2, '圣诞老人的黄金腰带扣', event)">
+              <div class="s-spark">✦</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="room-bottom-bar">
+          <button class="room-finish-btn" onclick="finishRoomHunt()">✨ 提前合成我的圣诞礼物卡</button>
+        </div>
+
+        <!-- Center-Screen Ribbon-Split Gift Box Burst Modal -->
+        <div class="room-burst-modal" id="roomBurstModal" onclick="closeRoomBurst()">
+          <div class="room-burst-box-wrap" id="roomBurstBoxWrap">
+            <div class="ribbon-half left" id="rRibL"></div>
+            <div class="ribbon-half right" id="rRibR"></div>
+            <img id="roomBurstBoxImg" src="assets-optimized/box_1.webp" alt="礼盒爆开" />
+          </div>
+          <div class="room-burst-reveal" id="roomBurstReveal">
+            <div class="room-burst-source" id="roomBurstSource">✨ 从「神秘角落」流出</div>
+            <span class="rarity-badge rarity-common" id="roomBurstRarity">普通</span>
+            <img id="roomBurstGiftImg" src="" alt="礼物" />
+            <div class="reveal-name" id="roomBurstName"></div>
+            <div class="reveal-copy" id="roomBurstCopy"></div>
+            <div class="room-burst-continue">点击任意处继续寻宝…</div>
+          </div>
+        </div>
+
+        <!-- Room Intro Overlay (No total number spoiled!) -->
+        <div class="room-intro-overlay" id="roomIntroOverlay">
+          <div class="room-intro-card">
+            <img src="assets-optimized/santa_room_0.webp" alt="圣诞老人" />
+            <h2>🎄 圣诞小屋 · 限时寻宝</h2>
+            <p>这间奇幻小屋里藏着<b>好多份</b>神秘圣诞礼物！<br/>仔细留意发光的角落，<b>圣诞老人身上也藏着彩蛋</b>，点一点就能掉出礼物！在 <b>25 秒</b>内找到多少算多少，结束后自动合成你的专属礼物卡！</p>
+            <button class="cta-primary" onclick="startRoomHunt()">✨ 开始 25 秒寻宝</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE 3: SYNTHESIZED GIFT CARD POSTER ==================== -->
+      <div class="screen" id="screen-result">
+        <div class="result-header">
+          <button class="hud-back" onclick="switchScreen('room')">← 回小屋</button>
+          <h2>🎄 你的专属圣诞礼物卡</h2>
+          <span style="font-size:12px;color:var(--cyan);font-weight:700;" id="resultTotalTag">0 件</span>
+        </div>
+
+        <div class="poster-preview-wrap">
+          <canvas id="posterCanvas" width="750" height="1140"></canvas>
+        </div>
+
+        <div class="result-actions">
+          <button class="cta-primary" onclick="replayRoomHunt()">再寻一次宝</button>
+          <button class="btn-again" onclick="location.reload()">重新拆礼物</button>
+        </div>
+      </div>
+    </div>
+  <div class="global-toast" id="globalToast"></div>
+
+<script>
+// ==================== 1. GIFT DATABASE ====================
+const GIFTS = [
+  // COMMON (6)
+  { id: 'coal_sock', name: '圣诞老人的欠条煤炭袜', rarity: 'common', mood: 'scare', isNew: true, img: 'assets-optimized/gift_coal_sock.webp', box: 'assets-optimized/box_1.webp',
+    copy: '“叮！圣诞老人今年预算超支，先给你塞块热乎煤炭，剩下的明年画饼补发！”' },
+  { id: 'boss_pie', name: '老板画的 3D 超级大饼', rarity: 'common', mood: 'scare', isNew: true, img: 'assets-optimized/gift_boss_pie.webp', box: 'assets-optimized/box_2.webp',
+    copy: '“热气腾腾的年终画饼！色泽金黄香气扑鼻，唯一缺点是——咬下去全是空气！”' },
+  { id: 'snowman', name: '会讲冷笑话的雪人', rarity: 'common', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_snowman.webp', box: 'assets-optimized/box_1.webp',
+    copy: '“它一开口室温直降十度，但答应承包你整个冬天的尴尬冷场！”' },
+  { id: 'cookie', name: '越吃越瘦姜饼小人', rarity: 'common', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_cookie.webp', box: 'assets-optimized/box_2.webp',
+    copy: '“咬掉它的头它也不会生气，热量自动转移到讨厌的人身上（仅限今晚）。”' },
+  { id: 'gloves', name: '偷走懒觉的魔法手套', rarity: 'common', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_gloves.webp', box: 'assets-optimized/box_1.webp',
+    copy: '“戴上它打字翻倍、抢红包必中最大，就是不太适合用来写年终总结。”' },
+  { id: 'boots', name: '踩屎感雪地小靴子', rarity: 'common', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_boots.webp', box: 'assets-optimized/box_2.webp',
+    copy: '“踩进雪里会发出‘咯吱咯吱’解压神音，走一步好运加一格！”' },
+
+  // RARE (6)
+  { id: 'coriander_cookie', name: '香菜味圣诞姜饼人', rarity: 'rare', mood: 'scare', isNew: true, img: 'assets-optimized/gift_coriander_cookie.webp', box: 'assets-optimized/box_3.webp',
+    copy: '“警告！前方高能翠绿暴击！爱它的人狂喜，恨它的人已连夜退订圣诞节！”' },
+  { id: 'shield_headphones', name: '防催婚结界降噪耳机', rarity: 'rare', mood: 'surprise', isNew: true, img: 'assets-optimized/gift_shield_headphones.webp', box: 'assets-optimized/box_3.webp',
+    copy: '“一键开启物理静音结界：亲戚问对象、问工资、问年终奖，全部自动转成圣诞颂歌！”' },
+  { id: 'clown', name: '午夜神秘小丑玩偶', rarity: 'rare', mood: 'scare', isNew: false, img: 'assets-optimized/gift_clown.webp', box: 'assets-optimized/box_3.webp',
+    copy: '“礼盒刚开它就对你咧嘴一笑……别怕，它只是来提醒你：今年的小丑竟是你自己？”' },
+  { id: 'console', name: '复古掌上摸鱼游戏机', rarity: 'rare', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_console.webp', box: 'assets-optimized/box_3.webp',
+    copy: '“自带老板雷达感应！脚步声靠近 3 米内自动切屏成 Excel 表格！”' },
+  { id: 'stopwatch', name: '时间暂停黄金秒表', rarity: 'rare', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_stopwatch.webp', box: 'assets-optimized/box_3.webp',
+    copy: '“按下它，周末就能延长 48 小时！副作用是周一早高峰还是逃不掉。”' },
+  { id: 'mask', name: '剧场幻影假面', rarity: 'rare', mood: 'scare', isNew: false, img: 'assets-optimized/gift_mask.webp', box: 'assets-optimized/box_3.webp',
+    copy: '“戴上它，社恐秒变社交悍匪！摘下来后请自行承担社死后果。”' },
+
+  // LEGENDARY (4)
+  { id: 'monday_remote', name: '周一消失魔法遥控器', rarity: 'legendary', mood: 'surprise', isNew: true, img: 'assets-optimized/gift_monday_remote.webp', box: 'assets-optimized/box_4.webp',
+    copy: '“【传说神迹】轻轻一按，地球日历直接跳过星期一！全人类打工人为你起立鼓掌！”' },
+  { id: 'hair_potion', name: '永不秃头极光生发魔药', rarity: 'legendary', mood: 'surprise', isNew: true, img: 'assets-optimized/gift_hair_potion.webp', box: 'assets-optimized/box_4.webp',
+    copy: '“【传说神迹】熬夜再狠发际线也纹丝不动！发量多到理发师看见你就叹气！”' },
+  { id: 'gpu', name: '圣诞限定 RGB 神级显卡', rarity: 'legendary', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_gpu.webp', box: 'assets-optimized/box_4.webp',
+    copy: '“【传说神迹】圣诞老人亲自翻遍北极矿场挖出来的梦幻神卡，帧率拉满直冲云霄！”' },
+  { id: 'castle', name: '极光水晶冰雪城堡', rarity: 'legendary', mood: 'surprise', isNew: false, img: 'assets-optimized/gift_castle.webp', box: 'assets-optimized/box_4.webp',
+    copy: '“【传说神迹】恭喜喜提北极海景独栋城堡一座！物业费全免，就是取暖全靠抖。”' },
+];
+
+const RARITY_META = {
+  common: { label: '普通 · 星光微闪', short: '普通', color: '#8faeff', halo: 'rgba(130, 170, 255, 0.55)' },
+  rare: { label: '稀有 · 极光环绕', short: '稀有', color: '#6ef3ff', halo: 'rgba(110, 243, 255, 0.72)' },
+  legendary: { label: '传说 · 彩虹瀑布全开', short: '传说', color: '#ffd86b', halo: 'rgba(255, 216, 107, 0.92)' },
+};
+
+// 7 Subtle Hiding Spots in the NEW Low-Poly Cabin (+ 3 hidden spots ON Santa = 10 total, never spoiled!)
+const ROOM_SPOTS = [
+  { x: 16, y: 53, label: '壁炉左圣诞袜' },
+  { x: 35, y: 53, label: '壁炉右圣诞袜' },
+  { x: 10, y: 72, label: '角落神秘木宝箱' },
+  { x: 18, y: 15, label: '复古木屋吊灯' },
+  { x: 91, y: 32, label: '书架暖光灯笼' },
+  { x: 76, y: 33, label: '圣诞树顶大金星' },
+  { x: 82, y: 55, label: '圣诞树枝叶深处' },
+];
+
+// ==================== 2. APP STATE ====================
+let state = {
+  screen: 'card',
+  rarityMode: 'auto',
+  sfxEnabled: false,
+  bgmPlaying: false,
+  page1TriesLeft: 3,
+  hasUnboxedOnce: false,
+  currentGift: null,
+  savedCurrent: false,
+  isUnboxing: false,
+  collected: [],
+  roomRunning: false,
+  roomPaused: false,
+  roomTimeLeft: 25,
+  roomTimerId: null,
+  roomSpotGifts: [],
+  santaSecretGifts: [],
+  roomFoundIndices: new Set(),
+  santaFoundIndices: new Set(),
+  santaZoomed: false,
+  vfxTier: 'idle',
+  streamProgress: 1, // 0 -> 1 pouring out animation!
+};
+
+// ==================== 3. MULTI-INSTRUMENT FESTIVE WEB AUDIO ENGINE ====================
+let audioCtx = null;
+let bgmTimer = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, duration, type = 'triangle', gainVal = 0.12, delay = 0, slideTo = null) {
+  if (!state.sfxEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.018);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.04);
+}
+
+// Soft filtered noise burst for sleigh bells / ribbon whoosh
+function playNoise(duration, filterFreq, gainVal, delay = 0) {
+  if (!state.sfxEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime + delay;
+  const bufSize = Math.floor(audioCtx.sampleRate * duration);
+  const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = filterFreq;
+  filter.Q.value = 3.5;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(gainVal, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  src.start(now);
+}
+
+function playSfx(kind, combo = 0) {
+  if (!state.sfxEnabled) return;
+  if (kind === 'santa') {
+    // Cheerful Ho-Ho-Ho bounce + sleigh bells
+    [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, 0.22, 'sine', 0.12, i * 0.1));
+    playNoise(0.18, 6200, 0.06, 0.02);
+    playNoise(0.18, 7400, 0.05, 0.14);
+  } else if (kind === 'charge') {
+    // Ribbon untie whoosh + rising magic chime
+    playNoise(0.28, 3200, 0.07, 0.05);
+    [330, 392, 493, 587, 740].forEach((f, i) => playTone(f, 0.15, 'triangle', 0.1, i * 0.08));
+  } else if (kind === 'common') {
+    // Bright cheerful surprise harp!
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.34, 'sine', 0.12, i * 0.065));
+    playNoise(0.15, 7200, 0.04, 0.05);
+  } else if (kind === 'scare') {
+    // DISTINCT comedic "惊吓" sound (boing + descending wah-wah trombone) — replaces text badge!
+    playTone(220, 0.18, 'triangle', 0.14, 0, 520); // comedic spring boing!
+    [392, 370, 349, 311].forEach((f, i) => playTone(f, 0.28, 'sawtooth', 0.055, 0.16 + i * 0.13, i === 3 ? 255 : null));
+  } else if (kind === 'rare') {
+    [523.25, 659.25, 783.99, 987.77, 1318.5, 1567.98].forEach((f, i) => playTone(f, 0.48, 'triangle', 0.13, i * 0.055));
+    playNoise(0.26, 6800, 0.06, 0.06);
+  } else if (kind === 'legendary') {
+    // Grand prismatic symphony chord + sleigh shimmer!
+    [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => {
+      playTone(f, 0.78, 'triangle', 0.11, i * 0.045);
+      playTone(f * 1.5, 0.6, 'sine', 0.05, i * 0.045 + 0.03);
+    });
+    playNoise(0.45, 7600, 0.08, 0.05);
+  } else if (kind === 'pickup') {
+    const scale = [523, 587, 659, 740, 784, 880, 988, 1047, 1175];
+    const base = scale[Math.min(combo, scale.length - 1)];
+    playTone(base, 0.22, 'sine', 0.14, 0);
+    playTone(base * 1.5, 0.28, 'triangle', 0.1, 0.07);
+  } else if (kind === 'tick') {
+    playTone(1318.5, 0.08, 'sine', 0.07, 0);
+  } else if (kind === 'shutter') {
+    playNoise(0.08, 4200, 0.08, 0);
+    playTone(1318, 0.28, 'sine', 0.11, 0.08);
+  }
+}
+
+function toggleSfx() {
+  state.sfxEnabled = !state.sfxEnabled;
+  document.getElementById('sfxToggleBtn').textContent = state.sfxEnabled ? '🔊 音效开' : '🔇 音效关';
+}
+
+// Card animation
+const cardCanvas = document.getElementById('cardVfxCanvas');
+const cCtx = cardCanvas.getContext('2d');
+let cardStars = Array.from({ length: 34 }, () => ({
+  x: Math.random() * 375,
+  y: Math.random() * 812,
+  r: 1.4 + Math.random() * 2.6,
+  phase: Math.random() * Math.PI * 2,
+}));
+let cardBurstParticles = [];
+let vfxTime = 0;
+
+function drawFourPointStar(ctx, x, y, r, color, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    ctx.lineTo(Math.cos(a + Math.PI / 4) * (r * 0.32), Math.sin(a + Math.PI / 4) * (r * 0.32));
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Evaluate cubic Bezier point & normal at parameter t in [0, 1]
+function cubicPt(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  const x = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
+  const y = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y;
+  const dx = 3*u*u*(p1.x-p0.x) + 6*u*t*(p2.x-p1.x) + 3*t*t*(p3.x-p2.x);
+  const dy = 3*u*u*(p1.y-p0.y) + 6*u*t*(p2.y-p1.y) + 3*t*t*(p3.y-p2.y);
+  const len = Math.hypot(dx, dy) || 1;
+  return { x, y, nx: -dy / len, ny: dx / len };
+}
+
+// Draw ONE soft feathered aurora-prism rainbow veil streaming gracefully (ZERO harsh pipes, smooth fade!)
+function drawStreamingRibbon(ctx, p0, p1, p2, p3, maxWidth, flowOffset, progress, alpha) {
+  const colors = [
+    'rgba(255, 94, 146, 0.55)',
+    'rgba(255, 190, 92, 0.52)',
+    'rgba(104, 242, 180, 0.48)',
+    'rgba(86, 212, 255, 0.52)',
+    'rgba(176, 118, 255, 0.55)',
+  ];
+  const steps = 28;
+  const maxStep = Math.max(2, Math.floor(steps * progress));
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+
+  // Soft wide aurora glow under-layer so edges melt naturally into the night sky
+  for (let c = 0; c < colors.length; c++) {
+    const bandFrac = (c / (colors.length - 1)) - 0.5;
+    ctx.beginPath();
+    for (let i = 0; i <= maxStep; i++) {
+      const t = i / steps;
+      const pt = cubicPt(p0, p1, p2, p3, t);
+      const widthEnv = Math.sin(t * Math.PI) * 0.92 + 0.14;
+      const w = maxWidth * widthEnv;
+      const px = pt.x + pt.nx * (bandFrac * w);
+      const py = pt.y + pt.ny * (bandFrac * w);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = colors[c];
+    ctx.globalAlpha = alpha * (0.42 + 0.18 * Math.sin(flowOffset * 2.4 + c));
+    ctx.lineWidth = (maxWidth / colors.length) * 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = colors[c];
+    ctx.shadowBlur = 18;
+    ctx.stroke();
+  }
+
+  // Flowing golden-white stardust beads gliding gracefully along the aurora arc
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = '#fff6c4';
+  const beadCount = 8;
+  for (let b = 0; b < beadCount; b++) {
+    const t = ((flowOffset * 0.48 + b / beadCount) % 1) * progress;
+    if (t < 0.06 || t > 0.94) continue;
+    const pt = cubicPt(p0, p1, p2, p3, t);
+    const spread = Math.sin(b * 4.7 + flowOffset) * maxWidth * 0.34;
+    const bx = pt.x + pt.nx * spread;
+    const by = pt.y + pt.ny * spread;
+    const fade = Math.sin((t / Math.max(0.05, progress)) * Math.PI);
+    drawFourPointStar(ctx, bx, by, 3.2 + (b % 3) * 1.4, '#fffce6', fade * 0.88);
+  }
+  ctx.restore();
+}
+
+function drawOutwardRainbowWaterfall(ctx, w, h, t, tier) {
+  // Position arcs cleanly in the UPPER-CENTER hero zone (y: 120..470) so text & buttons below stay 100% crisp & unobstructed!
+  const cx = w * 0.5;
+  const cy = h * 0.39;
+  const prog = state.streamProgress;
+
+  if (tier === 'legendary') {
+    // Soft prismatic aurora beams radiating behind the hero
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let r = 0; r < 10; r++) {
+      const ang = (r / 10) * Math.PI * 2 + t * 0.22;
+      const grad = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang)*240, cy + Math.sin(ang)*240);
+      grad.addColorStop(0, `hsla(${(r*36 + t*55)%360}, 100%, 78%, 0.22)`);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, 240, ang - 0.1, ang + 0.1);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Sweeping panoramic diagonal rainbow aurora cascading from top-left to right & top-right to left behind the gift!
+    drawStreamingRibbon(ctx, {x:-20, y:125}, {x:110, y:240}, {x:260, y:265}, {x:w+25, y:435}, 64, t*1.6, prog, 0.78);
+    drawStreamingRibbon(ctx, {x:w+20, y:145}, {x:255, y:260}, {x:115, y:295}, {x:-25, y:455}, 56, t*1.6+0.45, prog, 0.72);
+    drawStreamingRibbon(ctx, {x:cx-15, y:cy-10}, {x:cx-140, y:cy-135}, {x:cx+140, y:cy-130}, {x:w+15, y:210}, 36, t*1.9+0.2, prog, 0.58);
+  } else if (tier === 'rare') {
+    // Widened soft diagonal aurora ribbon flowing gracefully behind the gift (never cutting through text below!)
+    drawStreamingRibbon(ctx, {x:-20, y:195}, {x:115, y:275}, {x:255, y:295}, {x:w+20, y:420}, 44, t*1.25, prog, 0.64);
+    drawStreamingRibbon(ctx, {x:w+15, y:235}, {x:240, y:305}, {x:120, y:320}, {x:-20, y:435}, 32, t*1.25+0.5, prog, 0.5);
+  } else if (tier === 'common') {
+    // Delicate thin aurora mist gently gliding diagonally behind the gift
+    drawStreamingRibbon(ctx, {x:15, y:245}, {x:135, y:295}, {x:235, y:315}, {x:w-15, y:395}, 22, t*0.85, prog, 0.44);
+  } else {
+    // Idle: soft glowing rainbow aurora ribbon sweeping diagonally behind 3D Santa (like his illustration!)
+    drawStreamingRibbon(ctx, {x:-18, y:215}, {x:120, y:300}, {x:255, y:335}, {x:w+18, y:470}, 36, t*0.95, 1, 0.54);
+  }
+
+  // Smooth vertical bottom fade-out mask so the title/copy/buttons area (y > 465) is 100% clean & unobstructed!
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  const mask = ctx.createLinearGradient(0, 440, 0, 540);
+  mask.addColorStop(0, 'rgba(0,0,0,0)');
+  mask.addColorStop(1, 'rgba(0,0,0,1)');
+  ctx.fillStyle = mask;
+  ctx.fillRect(0, 440, w, h - 440);
+  ctx.restore();
+}
+
+function triggerCardBurst(tier) {
+  state.streamProgress = 0.08; // starts pouring outward from center!
+  const count = tier === 'legendary' ? 115 : tier === 'rare' ? 54 : 26;
+  const cx = 187, cy = 355;
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (tier === 'legendary' ? 3.0 : 1.7) + Math.random() * (tier === 'legendary' ? 6.8 : 4.0);
+    cardBurstParticles.push({
+      x: cx, y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.2,
+      size: 2.8 + Math.random() * (tier === 'legendary' ? 6.8 : 4.2),
+      life: 1,
+      decay: 0.013 + Math.random() * 0.016,
+      hue: (i * 21 + Math.random() * 35) % 360,
+    });
+  }
+}
+
+function renderCardVfx() {
+  if (state.screen !== 'card') return;
+  vfxTime += 0.018;
+  if (state.streamProgress < 1) {
+    state.streamProgress = Math.min(1, state.streamProgress + 0.045);
+  }
+  cCtx.clearRect(0, 0, 375, 812);
+
+  // 1. Outward Streaming Rainbow Waterfall
+  drawOutwardRainbowWaterfall(cCtx, 375, 812, vfxTime, state.vfxTier);
+
+  // 2. Ambient & Orbiting Stars
+  const starCount = state.vfxTier === 'legendary' ? 34 : state.vfxTier === 'rare' ? 24 : 16;
+  for (let i = 0; i < starCount; i++) {
+    const s = cardStars[i];
+    if (state.vfxTier === 'rare' || state.vfxTier === 'legendary') {
+      const ang = vfxTime * (state.vfxTier === 'legendary' ? 1.15 : 0.7) + s.phase;
+      const rad = 85 + (i % 7) * 20;
+      const ox = 187 + Math.cos(ang) * rad;
+      const oy = 355 + Math.sin(ang) * (rad * 0.9);
+      const tw = 0.45 + 0.55 * Math.sin(vfxTime * 4 + s.phase);
+      const col = i % 3 === 0 ? '#6ef3ff' : i % 3 === 1 ? '#ffd86b' : '#ff9ee6';
+      drawFourPointStar(cCtx, ox, oy, s.r * (state.vfxTier === 'legendary' ? 2.4 : 1.75), col, tw);
+    } else {
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(vfxTime * 2.2 + s.phase));
+      drawFourPointStar(cCtx, s.x, s.y, s.r * 1.4, '#ffe89c', tw * 0.78);
+    }
+  }
+
+  // 3. Burst Particles
+  for (let i = cardBurstParticles.length - 1; i >= 0; i--) {
+    const p = cardBurstParticles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.vx *= 0.98; p.life -= p.decay;
+    if (p.life <= 0) { cardBurstParticles.splice(i, 1); continue; }
+    drawFourPointStar(cCtx, p.x, p.y, p.size * p.life, `hsl(${p.hue}, 100%, 76%)`, p.life);
+  }
+
+  vfxFrame = requestAnimationFrame(renderCardVfx);
+}
+let vfxFrame;
+renderCardVfx();
+
+// 3D Pointer Tilt for Santa on Page 1
+const santaZone = document.getElementById('santaHeroZone');
+const santaCard = document.getElementById('santa3dCard');
+santaZone.addEventListener('mousemove', (e) => {
+  const rect = santaZone.getBoundingClientRect();
+  const nx = (e.clientX - rect.left) / rect.width - 0.5;
+  const ny = (e.clientY - rect.top) / rect.height - 0.5;
+  santaCard.style.animation = 'none';
+  santaCard.style.transform = `rotateY(${nx * 26}deg) rotateX(${-ny * 22}deg) scale(1.03)`;
+});
+santaZone.addEventListener('mouseleave', () => {
+  santaCard.style.animation = 'santaFloat 3.6s ease-in-out infinite';
+  santaCard.style.transform = '';
+});
+
+const SANTA_LINES = [
+  'Ho~Ho~ 快拆开看看！',
+  '今晚手气绝不一般哦~',
+  '听说里面有传说级宝贝！',
+  '拆开听听声音就知道啦！',
+];
+function santaGreet() {
+  playSfx('santa');
+  document.getElementById('santaSpeech').textContent = SANTA_LINES[Math.floor(Math.random() * SANTA_LINES.length)];
+  triggerCardBurst('common');
+}
+
+// ==================== 5. PAGE 1 UNBOXING (WITH 3-TRY LIMIT & DELAYED HUNT CTA) ====================
+function rollGift(forcedGiftId = null) {
+  if (forcedGiftId) return GIFTS.find(g => g.id === forcedGiftId);
+  let targetRarity = state.rarityMode;
+  if (targetRarity === 'auto') {
+    const r = Math.random();
+    targetRarity = r < 0.13 ? 'legendary' : r < 0.45 ? 'rare' : 'common';
+  }
+  const pool = GIFTS.filter(g => g.rarity === targetRarity);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function updateTriesUI() {
+  document.getElementById('triesLeftText').textContent = state.page1TriesLeft;
+  const btnAgain = document.getElementById('btnAgainGift');
+  if (state.page1TriesLeft > 0) {
+    btnAgain.style.display = 'block';
+    btnAgain.textContent = `✨ 继续拆 (剩${state.page1TriesLeft}次)`;
+    btnAgain.onclick = unboxAgain;
+  } else {
+    // 次数用完后隐藏重复按钮，只留下方「去寻宝」，「收下并保存」自动居中铺展
+    btnAgain.style.display = 'none';
+  }
+}
+
+function startUnbox(forcedGiftId = null) {
+  if (state.isUnboxing) return;
+  if (!forcedGiftId && state.page1TriesLeft <= 0) {
+    showToast('首页 3 次免费拆礼已用完，快去圣诞小屋寻宝拆更多吧！');
+    switchScreen('room');
+    return;
+  }
+  state.isUnboxing = true;
+  state.savedCurrent = false;
+  if (!forcedGiftId) state.page1TriesLeft = Math.max(0, state.page1TriesLeft - 1);
+  updateTriesUI();
+
+  const gift = rollGift(forcedGiftId);
+  state.currentGift = gift;
+
+  document.getElementById('santaHeroZone').style.display = 'none';
+  document.getElementById('revealZone').style.display = 'none';
+  document.getElementById('btnUnbox').style.display = 'none';
+  document.getElementById('revealActions').style.display = 'none';
+
+  const boxZone = document.getElementById('boxUnboxZone');
+  const boxImg = document.getElementById('boxUnboxImg');
+  const ribL = document.getElementById('p1RibL');
+  const ribR = document.getElementById('p1RibR');
+  boxImg.src = gift.box;
+  boxImg.classList.remove('box-charging');
+  ribL.classList.remove('ribbon-split-l');
+  ribR.classList.remove('ribbon-split-r');
+  void boxImg.offsetWidth;
+  boxZone.style.display = 'flex';
+  boxImg.classList.add('box-charging');
+  ribL.classList.add('ribbon-split-l');
+  ribR.classList.add('ribbon-split-r');
+
+  playSfx('charge');
+
+  setTimeout(() => {
+    boxZone.style.display = 'none';
+    showRevealedGift(gift);
+    state.isUnboxing = false;
+  }, 500);
+}
+
+function showRevealedGift(gift) {
+  state.vfxTier = gift.rarity;
+  state.hasUnboxedOnce = true;
+
+  const screenCard = document.getElementById('screen-card');
+  screenCard.classList.remove('bg-rare', 'bg-legendary', 'shake');
+  if (gift.rarity === 'rare') screenCard.classList.add('bg-rare');
+  else if (gift.rarity === 'legendary') screenCard.classList.add('bg-legendary', 'shake');
+
+  triggerCardBurst(gift.rarity);
+
+  // Surprise vs Scare delivered purely via SFX (NO text badge!)
+  if (gift.mood === 'scare' && gift.rarity !== 'legendary') {
+    playSfx('scare');
+  } else {
+    playSfx(gift.rarity);
+  }
+
+  const meta = RARITY_META[gift.rarity];
+  const rBadge = document.getElementById('revealRarity');
+  rBadge.className = `rarity-badge rarity-${gift.rarity}`;
+  rBadge.textContent = meta.label;
+
+  document.getElementById('revealHalo').style.background = meta.halo;
+  const img = document.getElementById('revealImg');
+  img.style.animation = 'none';
+  img.src = gift.img;
+  void img.offsetWidth;
+  img.style.animation = 'giftPopIn 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+
+  document.getElementById('revealName').textContent = gift.name;
+  document.getElementById('revealCopy').textContent = gift.copy;
+
+  document.getElementById('revealZone').style.display = 'flex';
+  document.getElementById('revealActions').style.display = 'flex';
+  document.getElementById('btnSaveGift').textContent = '🎁 放入礼物袋';
+
+  // Reveal the "去圣诞小屋寻宝" next-step CTA ONLY after first unbox!
+  document.getElementById('nextHuntCta').style.display = 'flex';
+}
+
+function saveCurrentGift() {
+  if (!state.currentGift) return;
+  if (!state.savedCurrent) {
+    state.collected.push(state.currentGift);
+    state.savedGifts = state.collected.slice();
+    state.savedCurrent = true;
+    document.getElementById('bagCount').textContent = state.collected.length;
+    document.getElementById('btnSaveGift').textContent = '✅ 已收入礼物袋';
+    playSfx('pickup', 4);
+    showToast(`已收下「${state.currentGift.name}」并同步到礼物卡！`);
+  } else {
+    showToast('这份礼物已经放进你的礼物袋啦~');
+  }
+}
+
+function unboxAgain() { startUnbox(); }
+
+// ==================== 6. PAGE 2: LOW-POLY CABIN HUNT + 3D ZOOM SANTA + RIBBON BURST ====================
+const roomCanvas = document.getElementById('roomVfxCanvas');
+const rCtx = roomCanvas.getContext('2d');
+let roomParticles = [];
+let roomStreams = []; // temporary outward rainbow streams when clicking Santa or hiding spots!
+let roomSnow = Array.from({ length: 28 }, () => ({
+  x: Math.random() * 375,
+  y: Math.random() * 812,
+  r: 1 + Math.random() * 2,
+  vy: 0.35 + Math.random() * 0.7,
+  vx: (Math.random() - 0.5) * 0.35,
+}));
+
+function spawnRoomBurst(x, y, rarity) {
+  const cnt = rarity === 'legendary' ? 68 : rarity === 'rare' ? 40 : 24;
+  for (let i = 0; i < cnt; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1.6 + Math.random() * (rarity === 'legendary' ? 5.6 : 3.6);
+    roomParticles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 1.4,
+      size: 3 + Math.random() * 5,
+      life: 1,
+      decay: 0.018 + Math.random() * 0.014,
+      hue: (i * 26) % 360,
+    });
+  }
+  // Pour a rainbow ribbon stream from the clicked spot toward screen center!
+  roomStreams.push({
+    x, y,
+    tx: 187, ty: 385,
+    progress: 0.05,
+    life: 1,
+    width: rarity === 'legendary' ? 48 : rarity === 'rare' ? 32 : 22,
+  });
+}
+
+function renderRoomVfx() {
+  if (state.screen !== 'room') return;
+  rCtx.clearRect(0, 0, 375, 812);
+  rCtx.fillStyle = 'rgba(255, 250, 235, 0.58)';
+  roomSnow.forEach(s => {
+    s.y += s.vy; s.x += s.vx;
+    if (s.y > 816) { s.y = -4; s.x = Math.random() * 375; }
+    rCtx.beginPath();
+    rCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    rCtx.fill();
+  });
+
+  // Streaming rainbow ribbons pouring from discovered spots
+  for (let i = roomStreams.length - 1; i >= 0; i--) {
+    const st = roomStreams[i];
+    st.progress = Math.min(1, st.progress + 0.075);
+    st.life -= 0.018;
+    if (st.life <= 0) { roomStreams.splice(i, 1); continue; }
+    drawStreamingRibbon(
+      rCtx,
+      { x: st.x, y: st.y },
+      { x: st.x + (st.tx - st.x) * 0.35 - 55, y: st.y - 65 },
+      { x: st.tx + 55, y: st.ty - 45 },
+      { x: st.tx, y: st.ty },
+      st.width,
+      vfxTime * 2,
+      st.progress,
+      st.life * 0.85
+    );
+  }
+
+  for (let i = roomParticles.length - 1; i >= 0; i--) {
+    const p = roomParticles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life -= p.decay;
+    if (p.life <= 0) { roomParticles.splice(i, 1); continue; }
+    drawFourPointStar(rCtx, p.x, p.y, p.size * p.life, `hsl(${p.hue}, 100%, 75%)`, p.life);
+  }
+  vfxFrame = requestAnimationFrame(renderRoomVfx);
+}
+
+// Multi-frame Santa Blinking Loop (zero network re-fetches, zero flicker!)
+function setSantaFrame(idx) {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById(`roomSantaImg${i}`);
+    if (el) el.style.opacity = i === idx ? '1' : '0';
+  }
+}
+function scheduleSantaBlink() {
+  setTimeout(() => {
+    setSantaFrame(1);
+    setTimeout(() => setSantaFrame(2), 75);
+    setTimeout(() => setSantaFrame(1), 210);
+    setTimeout(() => setSantaFrame(0), 285);
+    scheduleSantaBlink();
+  }, 2400 + Math.random() * 2000);
+}
+scheduleSantaBlink();
+
+// 3D Touch/Click Zoom & Perspective Tilt for Room Santa
+const roomSantaStage = document.getElementById('roomSantaStage');
+const roomSanta3d = document.getElementById('roomSanta3d');
+roomSantaStage.addEventListener('mousemove', (e) => {
+  const rect = roomSantaStage.getBoundingClientRect();
+  const nx = (e.clientX - rect.left) / rect.width - 0.5;
+  const ny = (e.clientY - rect.top) / rect.height - 0.5;
+  const sc = state.santaZoomed ? 1.24 : 1.03;
+  const ty = state.santaZoomed ? -14 : 0;
+  roomSanta3d.style.animation = 'none';
+  roomSanta3d.style.transform = `translateY(${ty}px) scale(${sc}) rotateY(${nx * 24}deg) rotateX(${-ny * 18}deg)`;
+});
+roomSantaStage.addEventListener('mouseleave', () => {
+  if (state.santaZoomed) {
+    roomSanta3d.style.transform = 'scale(1.22) translateY(-14px) rotateX(4deg)';
+  } else {
+    roomSanta3d.style.transform = '';
+    roomSanta3d.style.animation = 'roomSantaBreathe 3.2s ease-in-out infinite';
+  }
+});
+
+function toggleSantaZoom() {
+  state.santaZoomed = !state.santaZoomed;
+  roomSanta3d.classList.toggle('zoomed', state.santaZoomed);
+  document.getElementById('santaZoomBtn').textContent = state.santaZoomed ? '🔎 还原圣诞老人大小' : '🔍 3D放大看看圣诞老人';
+  playSfx('santa');
+  const tip = document.getElementById('roomSantaTip');
+  tip.textContent = state.santaZoomed ? 'Ho~Ho~ 仔细看看我的礼物袋和腰带！' : 'Ho~Ho~ 房间角落也有发光点哦！';
+  tip.classList.add('show');
+  setTimeout(() => tip.classList.remove('show'), 2000);
+}
+
+function setupRoomSpots() {
+  const layer = document.getElementById('hotspotsLayer');
+  layer.innerHTML = '';
+  state.roomFoundIndices = new Set();
+  state.santaFoundIndices = new Set();
+
+  // Reset 3 hidden spots ON Santa
+  [0, 1, 2].forEach(i => document.getElementById(`santaSpot${i}`).classList.remove('found'));
+
+  // Pick 10 shuffled gifts (7 for room nooks + 3 for Santa himself!)
+  const pool = [...GIFTS].sort(() => Math.random() - 0.5);
+  state.roomSpotGifts = pool.slice(0, ROOM_SPOTS.length);
+  state.santaSecretGifts = pool.slice(ROOM_SPOTS.length, ROOM_SPOTS.length + 3);
+
+  ROOM_SPOTS.forEach((spot, idx) => {
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.style.left = spot.x + '%';
+    el.style.top = spot.y + '%';
+    el.title = spot.label;
+    el.innerHTML = `<div class="hotspot-glint"></div><div class="hotspot-found-badge">✓</div>`;
+    el.onclick = () => onSpotClick(idx, spot.label, el);
+    layer.appendChild(el);
+  });
+
+  document.getElementById('roomFoundCount').textContent = '0';
+  document.getElementById('roomTimerText').textContent = '25';
+  document.getElementById('timerBarFill').style.width = '100%';
+  document.getElementById('roomTimerBox').classList.remove('urgent');
+}
+
+function startRoomHunt() {
+  document.getElementById('roomIntroOverlay').style.display = 'none';
+  state.collected = (state.savedGifts || []).slice();
+  setupRoomSpots();
+  state.roomRunning = true;
+  state.roomPaused = false;
+  state.roomTimeLeft = 25;
+  playSfx('santa');
+
+  clearInterval(state.roomTimerId);
+  state.roomTimerId = setInterval(() => {
+    if (state.roomPaused || document.hidden) return; // pause briefly while enjoying the ribbon-split reveal!
+    state.roomTimeLeft--;
+    document.getElementById('roomTimerText').textContent = state.roomTimeLeft;
+    document.getElementById('timerBarFill').style.width = (state.roomTimeLeft / 25 * 100) + '%';
+    if (state.roomTimeLeft <= 5 && state.roomTimeLeft > 0) {
+      document.getElementById('roomTimerBox').classList.add('urgent');
+      playSfx('tick');
+    }
+    if (state.roomTimeLeft <= 0) {
+      finishRoomHunt();
+    }
+  }, 1000);
+}
+
+let roomBurstCloseTimer = null;
+function triggerRoomGiftDiscovery(gift, sourceLabel, originX, originY) {
+  state.collected.push(gift);
+  const totalFound = state.roomFoundIndices.size + state.santaFoundIndices.size;
+  document.getElementById('bagCount').textContent = state.collected.length;
+  document.getElementById('roomFoundCount').textContent = totalFound;
+
+  spawnRoomBurst(originX, originY, gift.rarity);
+
+  // Pause timer briefly and play Center-Screen Ribbon-Split Box Explosion!
+  state.roomPaused = true;
+  const modal = document.getElementById('roomBurstModal');
+  const boxWrap = document.getElementById('roomBurstBoxWrap');
+  const boxImg = document.getElementById('roomBurstBoxImg');
+  const ribL = document.getElementById('rRibL');
+  const ribR = document.getElementById('rRibR');
+  const reveal = document.getElementById('roomBurstReveal');
+
+  reveal.style.display = 'none';
+  boxImg.src = gift.box;
+  boxImg.classList.remove('box-charging');
+  ribL.classList.remove('ribbon-split-l');
+  ribR.classList.remove('ribbon-split-r');
+  void boxImg.offsetWidth;
+  boxWrap.style.display = 'flex';
+  boxImg.classList.add('box-charging');
+  ribL.classList.add('ribbon-split-l');
+  ribR.classList.add('ribbon-split-r');
+  modal.classList.add('show');
+  playSfx('charge');
+
+  roomBurstCloseTimer = setTimeout(() => {
+    boxWrap.style.display = 'none';
+    const meta = RARITY_META[gift.rarity];
+    document.getElementById('roomBurstSource').textContent = `🌈 从「${sourceLabel}」流了出来！`;
+    const rb = document.getElementById('roomBurstRarity');
+    rb.className = `rarity-badge rarity-${gift.rarity}`;
+    rb.textContent = meta.label;
+    document.getElementById('roomBurstGiftImg').src = gift.img;
+    document.getElementById('roomBurstName').textContent = gift.name;
+    document.getElementById('roomBurstCopy').textContent = gift.copy;
+    reveal.style.display = 'flex';
+
+    if (gift.mood === 'scare' && gift.rarity !== 'legendary') playSfx('scare');
+    else if (gift.rarity === 'legendary') playSfx('legendary');
+    else playSfx('pickup', totalFound);
+
+    clearTimeout(roomBurstCloseTimer);
+    roomBurstCloseTimer = setTimeout(closeRoomBurst, 1650);
+  }, 460);
+}
+
+function closeRoomBurst() {
+  clearTimeout(roomBurstCloseTimer);
+  document.getElementById('roomBurstModal').classList.remove('show');
+  state.roomPaused = false;
+  const totalFound = state.roomFoundIndices.size + state.santaFoundIndices.size;
+  if (totalFound >= ROOM_SPOTS.length + 3) {
+    roomBurstCloseTimer = setTimeout(finishRoomHunt, 300);
+  }
+}
+
+function onSpotClick(idx, label, el) {
+  if (!state.roomRunning || state.roomPaused || state.roomFoundIndices.has(idx)) return;
+  state.roomFoundIndices.add(idx);
+  el.classList.add('found');
+  const spot = ROOM_SPOTS[idx];
+  triggerRoomGiftDiscovery(state.roomSpotGifts[idx], label, (spot.x / 100) * 375, (spot.y / 100) * 812);
+}
+
+function onSantaSecretClick(idx, label, e) {
+  e.stopPropagation();
+  if (!state.roomRunning || state.roomPaused || state.santaFoundIndices.has(idx)) return;
+  state.santaFoundIndices.add(idx);
+  document.getElementById(`santaSpot${idx}`).classList.add('found');
+  triggerRoomGiftDiscovery(state.santaSecretGifts[idx], label, 187, 560);
+}
+
+function finishRoomHunt() {
+  if (!state.roomRunning) return;
+  clearInterval(state.roomTimerId);
+  clearTimeout(roomBurstCloseTimer);
+  document.getElementById('roomBurstModal').classList.remove('show');
+  state.roomRunning = false;
+  state.roomPaused = false;
+  playSfx('shutter');
+  switchScreen('result');
+}
+
+function replayRoomHunt() {
+  switchScreen('room');
+  document.getElementById('roomIntroOverlay').style.display = 'none';
+  startRoomHunt();
+}
+
+// ==================== 7. PAGE 3: CANVAS GIFT CARD POSTER & DOUYIN SHARE ====================
+function computeLuckTitle(items) {
+  const legCount = items.filter(g => g.rarity === 'legendary').length;
+  const scareCount = items.filter(g => g.mood === 'scare').length;
+  if (items.length === 0) return { title: '佛系拆盒观察员', quote: '圣诞老人等你好久啦，快回小屋多拆几个吧！' };
+  if (legCount >= 2) return { title: '🌈 彩虹瀑布天选主理人', quote: '北极极光都为你亮起！今年你的好运已经严重超标！' };
+  if (scareCount >= Math.ceil(items.length * 0.5)) return { title: '🤡 圣诞整蛊受害者会长', quote: '别人收礼物你收喜剧，圣诞老人说你是全场最开心果！' };
+  if (items.length >= 7) return { title: '🎅 圣诞老人破产元凶', quote: '连圣诞老人身上都被你摸空了，手速堪称人类奇迹！' };
+  if (legCount >= 1) return { title: '✨ 欧皇附体 · 星光幸运儿', quote: '成功召唤彩虹瀑布传说礼！快把这份欧气转发给朋友吧！' };
+  return { title: '🎄 暖冬圣诞寻宝家', quote: '每一份奇奇怪怪的礼物，都是今年冬天最特别的纪念！' };
+}
+
+function loadImg(src) {
+  return new Promise((resolve) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+async function renderPoster() {
+  const canvas = document.getElementById('posterCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 750, H = 1140;
+
+  const items = state.collected;
+  const showItems = items;
+  document.getElementById('resultTotalTag').textContent = `共 ${items.length} 件`;
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1b144f');
+  bg.addColorStop(0.45, '#100e33');
+  bg.addColorStop(1, '#07091c');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Flowing rainbow ribbon across header
+  drawStreamingRibbon(ctx, {x:-20, y:120}, {x:220, y:240}, {x:520, y:20}, {x:W+20, y:160}, 86, 1.2, 1, 0.52);
+
+  ctx.strokeStyle = 'rgba(255, 216, 107, 0.65)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+
+  for (let i = 0; i < 24; i++) {
+    drawFourPointStar(ctx, 45 + (i * 97) % (W - 90), 40 + (i * 131) % 250, 6 + (i % 4) * 3, '#ffe799', 0.7);
+  }
+
+  ctx.fillStyle = '#ffd86b';
+  ctx.font = 'bold 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✦ 2026 奇幻圣诞手气鉴定卡 ✦', W / 2, 82);
+
+  const verdict = computeLuckTitle(items);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 44px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(verdict.title, W / 2, 148);
+
+  const legN = items.filter(g => g.rarity === 'legendary').length;
+  const rareN = items.filter(g => g.rarity === 'rare').length;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.beginPath();
+  ctx.roundRect(95, 178, W - 190, 54, 27);
+  ctx.fill();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = 'bold 23px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(`共拆获 ${items.length} 份  ·  传说 ${legN}  ·  稀有 ${rareN}`, W / 2, 214);
+
+  const cols = items.length > 9 ? 4 : items.length > 4 ? 3 : 2;
+  const rows = Math.ceil(items.length / cols);
+  const cardW = 204, cardH = 216, gapX = 24, gapY = 22;
+  const scale = items.length === 1 ? 2.1 : cols === 2 ? 1.45 : cols === 4 ? .72 : 1;
+  const startY = 606 - scale * (rows * (cardH + gapY) - gapY) / 2;
+  const loadedImgs = await Promise.all(showItems.map(g => loadImg(g.img)));
+
+  showItems.forEach((g, idx) => {
+    const col = idx % cols, row = Math.floor(idx / cols);
+    const rowCount = Math.min(cols, items.length - row * cols);
+    const startX = (W - scale * (rowCount * (cardW + gapX) - gapX)) / 2;
+    ctx.save();
+    ctx.translate(startX + scale * col * (cardW + gapX), startY + scale * row * (cardH + gapY));
+    ctx.scale(scale,scale);
+    const x = 0, y = 0;
+    const meta = RARITY_META[g.rarity];
+
+    ctx.fillStyle = g.rarity === 'legendary' ? 'rgba(255, 216, 107, 0.16)' : g.rarity === 'rare' ? 'rgba(110, 243, 255, 0.12)' : 'rgba(255, 255, 255, 0.06)';
+    ctx.strokeStyle = meta.color;
+    ctx.lineWidth = g.rarity === 'legendary' ? 3 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, cardW, cardH, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    const im = loadedImgs[idx];
+    if (im) ctx.drawImage(im, x + 32, y + 18, 140, 140);
+
+    ctx.fillStyle = meta.color;
+    ctx.font = 'bold 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`[${meta.short}]`, x + cardW / 2, y + 178);
+
+    ctx.fillStyle = '#fff6e5';
+    ctx.font = 'bold 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const shortName = g.name.length > 9 ? g.name.slice(0, 9) + '…' : g.name;
+    ctx.fillText(shortName, x + cardW / 2, y + 203);
+    ctx.restore();
+  });
+  if (!items.length) {
+    ctx.fillStyle = '#fff6e5';
+    ctx.font = 'bold 34px system-ui';
+    ctx.fillText('再试一次，点亮小屋里闪光的角落', W/2, 600);
+  }
+
+  const footY = 988;
+  ctx.fillStyle = 'rgba(255, 216, 107, 0.12)';
+  ctx.strokeStyle = 'rgba(255, 216, 107, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(48, footY, W - 96, 104, 18);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffd86b';
+  ctx.font = 'bold 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText('🎅 圣诞老人亲笔判词', W / 2, footY + 38);
+
+  ctx.fillStyle = '#fff6e5';
+  ctx.font = '20px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText(verdict.quote, W / 2, footY + 76);
+
+ }
+function switchScreen(name) {
+  if (state.screen === 'room' && name !== 'room') {
+    clearInterval(state.roomTimerId);clearTimeout(roomBurstCloseTimer);
+    state.roomRunning = false; state.roomPaused = false;
+    document.getElementById('roomBurstModal').classList.remove('show');
+  }
+  if (name === 'card') {
+    state.collected = (state.savedGifts || []).slice();
+    document.getElementById('bagCount').textContent = state.collected.length;
+  }
+  clearTimeout(toastTimer);
+  document.getElementById('globalToast').classList.remove('show');
+  state.screen = name;
+  cancelAnimationFrame(vfxFrame);
+  if (name === 'card') renderCardVfx();
+  if (name === 'room') renderRoomVfx();
+  ['card', 'room', 'result'].forEach(s => {
+    document.getElementById(`screen-${s}`).classList.toggle('active', s === name);
+
+  });
+  if (name === 'room' && !state.roomRunning) {
+    document.getElementById('roomIntroOverlay').style.display = 'flex';
+  }
+  if (name === 'result') renderPoster();
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('globalToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function resize() {
+  document.documentElement.style.setProperty('--fit',Math.min(innerWidth/375,innerHeight/812,1.12));
+}
+addEventListener('resize',resize);resize();
+</script></body></html>

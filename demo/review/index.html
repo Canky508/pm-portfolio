@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识机制 · 议题与文献证据</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5fa;color:#1c3552;font:15px/1.65 'Microsoft YaHei',sans-serif}main{max-width:1030px;margin:auto;padding:4%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}h1{font-size:clamp(20px,2.6vw,30px);line-height:1.35;margin:7px 0}small{letter-spacing:.07em;color:#416580}p{margin:7px 0}#network{position:relative;aspect-ratio:1;max-width:420px;margin:auto}svg{width:100%;height:100%;display:block}path{fill:none;stroke:#acc9d8;stroke-width:1.2}path.selected{stroke:#007b91;stroke-width:2.6}button{cursor:pointer;font:600 14px Arial;position:absolute;translate:-50% -50%;width:12%;aspect-ratio:1;color:#145877;background:#fff;border:1px solid #9dbfd3;border-radius:50%;box-shadow:0 4px 8px #15558118}button[aria-pressed=true]{background:#075a78;color:white;outline:4px solid #98deda80}article{background:white;padding:24px;border-radius:20px;box-shadow:0 15px 35px #37568410}select{width:100%;padding:12px 7px;font:inherit;font-size:14px;border:1px solid #b5cdda;border-radius:9px;color:#184961;background:#f5fbfe}h2{font-size:21px}h3{margin:20px 0 0;color:#007387;font-size:15px}cite{display:block;font:italic 17px/1.55 Georgia,serif;overflow-wrap:anywhere}#source{border-top:1px solid #dfe8ef;margin-top:16px;padding-top:12px;color:#47637b}@media(max-width:700px){main{display:block}#network{max-width:260px}article{padding:18px}h2{font-size:18px;margin:10px 0}h3{margin:10px 0 2px}}
+</style>
+<main><section><small>文献综述 SKILL　/　证据溯源</small><h1>服务企业国际化中的知识机制</h1><p>88 篇文献 · 13 个议题 · 点击编号查看研究发现</p><div id="network"><svg viewBox="0 0 400 400" aria-hidden="true"></svg></div></section>
+<article><select aria-label="选择研究议题"></select><div aria-live="polite"><h2></h2><h3>研究发现摘记</h3><p id="finding"></p><div id="source"><b></b><cite lang="en"></cite></div></div></article></main>
+<script src="evidence.js"></script>
+<script>
+const by = s=>document.querySelector(s), menu=by('select');
+const nodes = topics.map((t,i)=>{
+  const angle = i * Math.PI*2/topics.length - Math.PI/2;
+  const x=200+164*Math.cos(angle), y=200+164*Math.sin(angle);
+  const button=document.createElement('button');button.textContent=i+1;button.setAttribute('aria-label',t.name);button.title=t.name;
+  button.style.left=x/4+'%';button.style.top=y/4+'%';button.onclick=()=>choose(i);
+  by('#network').append(button);menu.add(new Option(`${i+1}　${t.name}`,i));return {button,x,y};
+});
+function choose(i){
+  menu.value=i;nodes.forEach((n,j)=>n.button.setAttribute('aria-pressed',String(i===j)));
+  by('svg').innerHTML=connections.map(([a,b])=>`<path class="${a===i||b===i?'selected':''}" d="M${nodes[a].x} ${nodes[a].y}Q200 200 ${nodes[b].x} ${nodes[b].y}"/>`).join('');
+  const t=topics[i];by('h2').textContent=`${t.name} · ${t.count} 篇`;by('#finding').textContent=t.finding;by('#source b').textContent=t.cite;by('cite').textContent=t.title;
+}
+menu.onchange=()=>choose(menu.selectedIndex);choose(0);
+</script>
+</html>

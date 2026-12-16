@@ -1,87 +1,73 @@
 # 谭倩琪 · 产品作品集
 
-一个纯静态、移动优先的求职作品集页面，集中展示 4 个产品 + 3 件自研技能与工具：
-
-1. 哒乐星 StarFun（校园社交 · 蒲公英内测）
-2. 挪啦（重要短信提醒 · Android 已上架）
-3. 漫画学雅思 / 芽芽英语（微信小程序 · 可交互原型）
-4. 金灵酒鬼（AI 调酒 Web MVP · 48h 黑客松 · 在线预览）
-5. 文献综述 Skill（lit-review / lit-review-revise / varmap）
-6. 研迹 · 文献综述工作台（本地优先的文献检索与分析网页）
-7. 产品设计 Skill（六步工作流 + Spec Kit）
-
-## 本地预览
-
-直接双击 `index.html` 即可；图片与可交互原型都在本地，不依赖构建。
-
-也可以起一个静态服务（推荐，避免个别浏览器对本地文件的限制）：
-
-```bash
-npx serve .
-```
-
-然后打开 `http://localhost:3000`。
-
-## 页面结构
-
-- `index.html`：作品集主页面（内联 CSS / JS，零依赖）
-- `demo/yaya/`：漫画学雅思可交互原型（来自漫画学雅思项目的交互原型）
-- `demo/starfun/`：哒乐星交互原型（来自 `starfun-app` 的 `docs/design/forest/prototype`，已去掉右侧说明面板，只保留主题切换与操作按钮）
-- `demo/jinling/`：金灵酒鬼在线预览（可交互完整流程，示例数据，不调用真实 AI）
-- `demo/yanji/`：研迹 · 文献综述工作台（单文件网页，导入 RIS / ENW 即可试用）
-- `demo/design-skill/`：产品设计技能回顾与实操手册（两份单文件 HTML）
-- `demo/varmap/`：13 议题变量关系网络图（单文件，建议电脑宽屏查看）
-- `assets/`：截图、图标与二维码
-- `assets/yanji-*.webp`：研迹的四张分析界面截图
-- `assets/qr-site.svg` / `qr-site.png`：指向线上地址的二维码
-- `assets/og.png`：分享封面图
-
-## 相关 Demo
-
-- 哒乐星交互原型：`/demo/starfun/index.html`
-- 漫画学雅思 H5 原型：`/demo/yaya/index.html`
-- 金灵酒鬼在线预览：`/demo/jinling/index.html`（示例数据，不调用真实 AI）
-- 研迹 · 文献综述工作台：`/demo/yanji/index.html`
-- 产品设计技能回顾：`/demo/design-skill/review.html`
-- 产品设计方法实操手册：`/demo/design-skill/handbook.html`
-- 13 议题变量关系网络图：`/demo/varmap/index.html`
-
-> 金灵酒鬼在作品集中以「在线预览」形式展示，使用示例数据，不调用真实 AI。
-
-## 部署
+一个纯静态、无构建步骤的个人作品集网站：首屏是五态人格与镜像翻面短片，下方是精选作品墙，点击任一作品进入同页阅读抽屉，站内可直接打开交互原型。
 
 线上地址：<https://canky508.github.io/pm-portfolio/>
 
-更新内容后：
+## 页面内容
+
+首屏「多元的我」：左侧人格文案、中央虚拟形象短片、右侧精选作品入口。五个状态共用同一套翻面卡片（`take-1` 至 `take-5`）：
+
+1. 行动派 — 用户洞察 × 增长思维
+2. 故事编织者 — 想象力 × 叙事感
+3. 田野观察者 — 好奇心 × 共情力
+4. 产品造梦师 — 结构感 × 执行力
+5. 增长探路者 — 商业直觉 × 数据判断
+
+作品墙共 9 项，按展览顺序：
+
+1. 挪啦（产品运营 · 商业化）
+2. 哒乐星（校园社交 · 产品设计）
+3. 抖音兴趣卡（内容增长 · 轻交互）
+4. 漫芽学英语（学习产品 · 内容设计）
+5. 金灵酒鬼（AI 应用 · 黑客松）
+6. 文献综述 Skill（AI 工作流 · 证据核查）
+7. 研迹 · 文献研究工作台（效率工具 · 产品设计）
+8. 柑普茶（消费者洞察 · 市场研究）
+9. 科研助理（实地调研 · 数据分析）
+
+## 本地预览
+
+直接双击 `index.html` 即可打开；所有资源都在本地，不依赖构建或 CDN。也可以起一个静态服务：
 
 ```bash
-git add .
+python -m http.server 8080
+```
+
+然后打开 `http://localhost:8080/`。
+
+## 目录结构
+
+- `index.html`：页面骨架与首屏
+- `projects.js`：九项作品的事实、文案、链接与展览顺序
+- `app.js`：人格切换、镜像翻面、阅读抽屉、灯箱与站内原型弹窗
+- `exhibit.js`：九项作品的封面拼贴与视觉素材
+- `sky.js`：Canvas 天空与星轨背景
+- `stage.css` / `reader.css`：首屏与阅读抽屉样式
+- `assets/`：封面、画廊截图、图标与 `studio/` 下的五段短片、海报和头像
+- `assets/studio/take-*.mp4`、`take-*.webp`、`face-*.webp`：五态人格短片、海报与切换头像
+- `demo/`：六个可离线运行的站内交互原型
+  - `demo/starfun/`：哒乐星校园组局原型（地图拖拽、邀约、打招呼）
+  - `demo/yaya/`：漫芽学英语 H5 试读
+  - `demo/jinling/`：金灵酒鬼示例流程（示例数据，不调用真实 AI）
+  - `demo/koi/`：抖音兴趣卡 · 求职锦鲤抽签
+  - `demo/gift/`：抖音兴趣卡 · 圣诞小屋寻宝
+  - `demo/review/`：文献综述 Skill · 13 议题证据网络
+
+## 设计取舍
+
+- 人物形象最终采用 8 秒 720×1280 短视频（先定稿正面图，再图生视频），在 `<video>` 中播放并由 `ended` 事件驱动自动翻面。
+- 遵循 `prefers-reduced-motion`：用户开启减少动态效果时停在静态海报，不自动播放和翻面。
+- 所有路径为相对路径，可直接部署在仓库子路径（如 GitHub Pages 的 `/pm-portfolio/`）下。
+
+## 部署
+
+本站由 `master` 分支根目录通过 GitHub Pages 发布。更新后：
+
+```bash
+git add <改动文件>
 git commit -m "update portfolio"
-git push
+git push origin master
 ```
 
-GitHub Pages 会自动更新（分支 `master`，根目录）。
-
-> 说明：GitHub Free 的 Pages 只支持公开仓库，仓库设为私有后公开页面会失效。因此作品集使用本地静态的「在线预览」展示金灵酒鬼效果，不依赖单独部署的 API 服务。
-
-## 二维码
-
-当前二维码内容：
-
-```
-https://canky508.github.io/pm-portfolio/
-```
-
-如果更换域名，重新生成：
-
-```bash
-npx qrcode -o assets/qr-site.png -w 1024 "https://你的域名/"
-```
-
-同时替换 `assets/qr-site.svg` 与 `assets/og.png` 中的地址/封面。
-
-## 说明
-
-- 页面设置了 `noindex, nofollow`，不希望被搜索引擎收录。
-- 联系方式只保留邮箱，未放手机号。
-- 产品截图与素材版权归各项目所有，本页仅用于求职展示。
+提交前请确认没有带入本地备份、设计草稿或含隐私信息的文件。

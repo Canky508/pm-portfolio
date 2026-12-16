@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今日求职锦鲤签 · 面试挑战</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .card-widget {
+      flex: 1;
+      background: #06070D;
+      border-radius: 12px;
+      padding: 8px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .card-header {
+      display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 6px;
+    }
+    .card-title-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .card-title { font-size: 22px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.5px; }
+    .card-sub { font-size: 13px; color: rgba(246,242,234,0.68); margin-top: 3px; }
+    .pill {
+      padding: 2px 10px; border-radius: 999px; background: rgba(243,210,133,0.16);
+      color: #F3D285; font-size: 11px; font-weight: 700;
+    }
+    .pill.trap { background: rgba(118,176,230,0.18); color: #8AC4FF; }
+    .koi-stage {
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: center; perspective: 950px; min-height: 344px; cursor: pointer;
+    }
+    .koi-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .koi-holo-card {
+      position: relative; width: 252px; height: 336px; border-radius: 24px;
+      background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.06) 0%, rgba(16,20,36,0.65) 68%, rgba(6,7,13,0.92) 100%);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      animation: gentleWobble 4s ease-in-out infinite;
+      transition: transform 0.55s cubic-bezier(0.22,1,0.36,1), opacity 0.25s;
+    }
+    .koi-holo-card.flipping { transform: rotateY(90deg) scale(0.92); opacity: 0.7; }
+    .koi-holo-card.flipped .koi-face-front { transform: rotateY(180deg); opacity: 0; }
+    .koi-holo-card.flipped .koi-face-back { transform: rotateY(0deg); opacity: 1; }
+    .koi-face {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 24px;
+      transition: transform 0.55s cubic-bezier(0.22,1,0.36,1), opacity 0.25s;
+    }
+    .koi-face-front { transform: rotateY(0deg); opacity: 1; }
+    .koi-face-back {
+      transform: rotateY(-180deg); opacity: 0; background: rgba(18,22,38,0.95); padding: 16px 14px; justify-content: space-between; text-align: center;
+    }
+    @keyframes gentleWobble {
+      0%, 100% { transform: rotateY(-5deg) translateY(0px); }
+      50% { transform: rotateY(5deg) translateY(-4px); }
+    }
+    .holo-sheen {
+      position: absolute; left: -40%; top: -20%; width: 180%; height: 140%; pointer-events: none; z-index: 3;
+      animation: holoSweep 3.8s ease-in-out infinite;
+    }
+    @keyframes holoSweep {
+      0%, 100% { transform: translateX(-45%) rotate(8deg); opacity: 0.32; }
+      50% { transform: translateX(35%) rotate(8deg); opacity: 0.92; }
+    }
+    .koi-face-front img { position: relative; z-index: 2; width: 238px; height: 238px; object-fit: contain; pointer-events: none; }
+    .external-copy {
+      font-size: 13px; line-height: 19px; color: rgba(246,242,234,0.86); text-align: center;
+      margin: 6px 4px 4px;
+    }
+    .flip-hint { font-size: 11px; color: rgba(243,210,133,0.68); margin-top: 3px; text-align: center; }
+    .btn-row { display: flex; gap: 10px; width: 100%; }
+    .btn-primary {
+      flex: 1; height: 42px; border: none; border-radius: 999px;
+      background: linear-gradient(90deg, #F3D285 0%, #C06CFF 55%, #4FE3E8 100%);
+      color: #06070D; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-primary:active { transform: scale(0.96); filter: brightness(1.18); }
+    .btn-secondary {
+      flex: 1; height: 42px; padding: 0 16px; border: none; border-radius: 999px;
+      background: rgba(255,255,255,0.1); color: #F6F2EA; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .landing-shell { flex: 1; display: flex; flex-direction: column; padding: 14px 18px 20px; overflow-y: auto; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 16px; }
+    .progress-bar { height: 100%; border-radius: 999px; transition: width 0.1s linear; background: linear-gradient(90deg, #4FE3E8, #C06CFF, #F3D285); }
+    .opt-card {
+      width: 100%; border: none; border-radius: 16px; background: rgba(255,255,255,0.05);
+      padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; text-align: left;
+      color: #F6F2EA; font-size: 13px; line-height: 19px; cursor: pointer; margin-bottom: 10px;
+    }
+    .opt-card.picked { background: linear-gradient(90deg, rgba(243,210,133,0.22), rgba(192,108,255,0.18), rgba(79,227,232,0.15)); }
+    .opt-key {
+      width: 22px; height: 22px; border-radius: 999px; background: rgba(255,255,255,0.1);
+      color: #F3D285; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .opt-card.picked .opt-key { background: #F3D285; color: #06070D; }
+    .feedback-box { border-radius: 16px; background: rgba(255,255,255,0.06); padding: 12px 14px; font-size: 12px; line-height: 18px; margin-top: 4px; }
+    .persona-scene { perspective: 1000px; }
+    /* 铺满整张卡片的人格立绘（零切割感） */
+    .persona-holo-card {
+      width: 270px; height: 360px; margin: 0 auto; border-radius: 24px; background: #0A0C16; position: relative; overflow: hidden;
+      animation: gentleWobble 4.2s ease-in-out infinite;
+    }
+    .persona-holo-card img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+    }
+    .gender-switch { display: inline-flex; background: rgba(255,255,255,0.06); border-radius: 999px; padding: 2px; gap: 2px; }
+    .gender-pill {
+      border: none; border-radius: 999px; padding: 3px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+      background: transparent; color: rgba(246,242,234,0.6);
+    }
+    .gender-pill.active { background: #F3D285; color: #06070D; }
+    .external-verdict {
+      margin-top: 12px; background: rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 14px; font-size: 12px; line-height: 18px; text-align: left;
+    }
+
+    * { box-sizing:border-box }
+    [hidden] { display:none!important }
+    body {margin:0;background:radial-gradient(ellipse at 50% 15%,#343056,#0a0a17 70%);color:#fff;font:15px/1.55 system-ui,sans-serif;display:grid;min-height:100dvh;place-items:center}
+    button {cursor:pointer;font-family:inherit}
+    main {width:min(100%,390px);padding:18px 16px;background:linear-gradient(#19182d,#06070d 75%);border-radius:26px;box-shadow:0 14px 48px #0005}
+    .card-widget {background:none;padding:0}
+    .card-title {font-size:25px}
+    #koi-img {mask-image:linear-gradient(black 85%,transparent)}
+    .koi-stage {min-height:310px}
+    .landing-shell {padding:5px 0;overflow:visible}
+    .opt-card {width:100%;text-align:left}
+    .btn-primary {width:100%}
+    .external-copy:empty {display:none}
+    .external-copy {font-size:14px;line-height:1.6}
+    .btn-row {margin-top:14px}
+    #c-actions {display:grid;gap:12px;text-align:center}
+    .back {display:block;border:none;color:#d2c4eb;font-size:13px;background:none;padding:6px 0 16px}
+    .koi-holo-card {max-width:92%}
+    @media(max-width:450px){main{border-radius:0;min-height:100dvh;display:grid;align-content:center} .koi-stage{min-height:280px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  </style></head><body>
+  <main>
+        <div class="card-widget">
+          <div class="card-header">
+            <div class="card-title-row">
+              <div class="card-title" id="c-title">快来抽个锦鲤</div>
+              <div class="pill" id="c-pill" style="display:none">SSR</div>
+            </div>
+            <div class="card-sub" id="c-sub">抽取面试情境 · 挑战五道求职问题</div>
+          </div>
+
+          <div class="koi-stage" role="button" tabindex="0" aria-label="抽取或翻看求职卡" onclick="currentCard ? toggleKoiFlip() : drawKoi()" onkeydown="if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();this.click()}">
+            <canvas class="koi-canvas" id="koi-canvas" width="310" height="260"></canvas>
+            <div class="koi-holo-card" id="koi-card">
+              <div class="koi-face koi-face-front">
+                <div class="holo-sheen" id="koi-sheen" style="background:linear-gradient(115deg, rgba(243,210,133,0) 28%, rgba(243,210,133,0.18) 46%, rgba(255,255,255,0.16) 52%, rgba(243,210,133,0) 70%)"></div>
+                <img id="koi-img" src="welcome.webp" alt="koi" />
+              </div>
+              <div class="koi-face koi-face-back" id="koi-back"></div>
+            </div>
+          </div>
+
+          <div class="external-copy" id="c-punch"></div>
+          <div class="btn-row" id="c-actions">
+            <button class="btn-primary" onclick="drawKoi()">抽今日锦鲤</button>
+          </div>
+        </div>
+    <section id="challenge" hidden><button class="back" onclick="resetAll()">← 回到抽卡</button><div class="landing-shell" id="quiz-root"></div></section>
+  </main>
+  <script src="bank.js"></script>
+  <script>
+    const WELCOME_URL = 'welcome.webp';
+    const KOIS = {
+      koi_01: { url: 'koi_01.webp', stars: ['#C06CFF','#F3D285','#E8C4FF'], sheen: 'linear-gradient(115deg, rgba(192,108,255,0) 28%, rgba(192,108,255,0.24) 45%, rgba(243,210,133,0.22) 55%, rgba(192,108,255,0) 72%)' },
+      koi_02: { url: 'koi_02.webp', stars: ['#FF8FB1','#FFD2E2','#F3E8FF'], sheen: 'linear-gradient(115deg, rgba(255,143,177,0) 28%, rgba(255,143,177,0.22) 45%, rgba(235,200,255,0.2) 55%, rgba(255,143,177,0) 72%)' },
+      koi_03: { url: 'koi_03.webp', stars: ['#4FE3E8','#9EF7D2','#E0FFFF'], sheen: 'linear-gradient(115deg, rgba(79,227,232,0) 28%, rgba(79,227,232,0.22) 45%, rgba(160,244,210,0.2) 55%, rgba(79,227,232,0) 72%)' },
+      koi_04: { url: 'koi_04.webp', stars: ['#C9ADFF','#F3D285','#F4EEFF'], sheen: 'linear-gradient(115deg, rgba(201,173,255,0) 28%, rgba(201,173,255,0.22) 45%, rgba(243,210,133,0.18) 55%, rgba(201,173,255,0) 72%)' },
+      koi_05: { url: 'koi_05.webp', stars: ['#76B0E6','#A5D2F5','#CBE5FF'], sheen: 'linear-gradient(115deg, rgba(118,176,230,0) 28%, rgba(118,176,230,0.2) 46%, rgba(180,220,255,0.16) 54%, rgba(118,176,230,0) 72%)' },
+    };
+    const CARDS = [
+      { id:'card_ssr_oc', koi:'koi_01', rarity:'SSR', tag:'欧皇护体', cat:'lucky', name:'OC直通卡', punch:'今天投出去的那份精修简历，刚好撞上急招干活的善良业务主管。', quote:'属于我的工位正在路上', do:'抓紧投递最想去的 3 个岗位', dont:'因为害怕没准备好而迟迟不敢投递' },
+      { id:'card_sr_mentor', koi:'koi_02', rarity:'SR', tag:'欧皇护体', cat:'lucky', name:'神仙带教卡', punch:'遇到愿意手把手教业务、还帮你把名字写进周报邀功的靠谱导师。', quote:'遇到好导师少走三年弯路', do:'多向带教请教业务逻辑并同步进度', dont:'闷头干活不汇报产出' },
+      { id:'card_r_resume', koi:'koi_04', rarity:'R', tag:'欧皇护体', cat:'lucky', name:'简历秒过卡', punch:'你的简历完美避开筛选黑洞，HR 刚打开就顺手推给了业务主管。', quote:'今日份欧气：已读必约面', do:'把最亮眼的项目产出放前两行', dont:'等简历改到完美才肯投递' },
+      { id:'card_real_karma', koi:'koi_03', rarity:'N', tag:'人间真实', cat:'real', name:'面经攒品卡', punch:'每次挂掉的面试都不是白挨打，写完复盘就成了下一场通关的梯子。', quote:'复盘就是下一场欧气的起点', do:'花 10 分钟记下卡壳问题并复盘', dont:'被一次压力面打击到直接躺平' },
+      { id:'card_trap_pool', koi:'koi_05', rarity:'TRAP', tag:'刺客预警', cat:'trap', name:'泡池子咸鱼卡', punch:'面试官笑眯眯说「等后续通知」，结果把你放进人才库从初冬泡到春招。', quote:'别人抽锦鲤我抽咸鱼，照样撕碎套路', do:'立刻多面两家拿保底', dont:'每天刷新招聘状态自我内耗' }
+    ];
+    let QUESTIONS = [], elapsed = 0, mouthpiece = false;
+    const PERSONAS = {
+      mind_reader: { title:'草台班子读心师', sub:'手速飞快一眼识破烂饼 · 全题存活王者', badge:'反套路满级', verdict:'面试官刚张嘴你就听出了弦外之音，既没被画饼忽悠，又稳稳拿捏了体面分寸。', advice:'继续保持敏锐直觉，记得多面两家留足选择权。', sheen:'linear-gradient(115deg, rgba(192,108,255,0) 28%, rgba(192,108,255,0.22) 46%, rgba(243,210,133,0.2) 54%, rgba(192,108,255,0) 72%)', f:'pf_mind_reader.webp', m:'pm_mind_reader.webp' },
+      trap_breaker: { title:'逆风手撕刺客侠', sub:'开局抽中刺客坏卡 · 照样闯关硬刚到底', badge:'刺客克星', verdict:'哪怕盲盒开局抽中泡池子，你也靠清醒头脑把套路当场撕碎。', advice:'遇到敷衍面试别内耗，下一张真 Offer 正在路上。', sheen:'linear-gradient(115deg, rgba(255,92,141,0) 28%, rgba(255,92,141,0.2) 46%, rgba(243,210,133,0.18) 54%, rgba(255,92,141,0) 72%)', f:'pf_trap_breaker.webp', m:'pm_trap_breaker.webp' },
+      mouthpiece: { title:'互联网嘴替判官', sub:'嘴比脑子快 · 专治各种不服与强行画饼', badge:'顶级嘴替', verdict:'别人还在纠结怎么委婉拒绝白嫖，你已经替全国大学生把心里话拍在了面试官脸上。', advice:'心里爽完记得在真实面试留三分体面。', sheen:'linear-gradient(115deg, rgba(192,108,255,0) 28%, rgba(192,108,255,0.22) 46%, rgba(79,227,232,0.18) 54%, rgba(192,108,255,0) 72%)', f:'pf_mouthpiece.webp', m:'pm_mouthpiece.webp' },
+      survivor: { title:'人间清醒端水王', sub:'稳扎稳打 · 深谙职场防坑与留后手之道', badge:'求职稳健派', verdict:'不被画饼冲昏头，手里永远有备选 Offer 兜底，面完就复盘绝不内耗。', advice:'继续保持稳定投递节奏，好 Offer 马上敲门。', sheen:'linear-gradient(115deg, rgba(79,227,232,0) 28%, rgba(79,227,232,0.2) 46%, rgba(243,210,133,0.18) 54%, rgba(79,227,232,0) 72%)', f:'pf_survivor.webp', m:'pm_survivor.webp' },
+      charity: { title:'清澈大厂慈善家', sub:'真诚过头频频踩雷 · 险些免费打工做慈善', badge:'急需防骗补丁', verdict:'那双清澈愚蠢又无比真诚的眼睛，最容易让画饼老板感动到流泪。', advice:'善良留给靠谱导师，面试记得看清书面条款。', sheen:'linear-gradient(115deg, rgba(255,143,177,0) 28%, rgba(255,143,177,0.18) 46%, rgba(243,210,133,0.18) 54%, rgba(255,143,177,0) 72%)', f:'pf_charity.webp', m:'pm_charity.webp' },
+      cpu_burn: { title:'礼貌卡壳观察员', sub:'大脑 CPU 干烧沉默 · 急需锦鲤外挂护体', badge:'呆萌防呆中', verdict:'面对面试官连环画饼，你的大脑直接死机，眼神礼貌又透着清澈的迷茫。', advice:'先读一遍招聘黑话翻译，下局秒变反套路王者。', sheen:'linear-gradient(115deg, rgba(118,176,230,0) 28%, rgba(118,176,230,0.2) 46%, rgba(192,108,255,0.18) 54%, rgba(118,176,230,0) 72%)', f:'pf_cpu_burn.webp', m:'pm_cpu_burn.webp' }
+    };
+
+    let currentCard = null;
+    function applyKoiCard(card) {
+      currentCard = card;
+      const cardEl = document.getElementById('koi-card');
+      cardEl.classList.remove('flipped');
+      cardEl.classList.add('flipping');
+      setTimeout(() => {
+        document.getElementById('c-title').textContent = card.name;
+        document.getElementById('c-sub').textContent = `${card.rarity} · ${card.tag}`;
+        const pill = document.getElementById('c-pill');
+        pill.style.display = 'block';
+        pill.textContent = card.rarity;
+        pill.className = card.cat === 'trap' ? 'pill trap' : 'pill';
+        document.getElementById('c-punch').innerHTML = `${card.punch}<div class="flip-hint">点击卡片左右翻转看签语 ↻</div>`;
+        document.getElementById('koi-img').src = KOIS[card.koi].url;
+        document.getElementById('koi-sheen').style.background = KOIS[card.koi].sheen;
+        document.getElementById('koi-back').innerHTML = `
+          <div style="font-size:11px;font-weight:700;color:#F3D285">${card.rarity} · 今日锦鲤签语</div>
+          <div style="font-size:13px;line-height:19px;font-weight:600;color:#fff">「${card.quote}」</div>
+          <div style="width:100%;background:rgba(255,255,255,0.05);border-radius:12px;padding:10px;text-align:left;font-size:11px;line-height:16px">
+            <div style="color:#8BF5F8;margin-bottom:4px">宜：${card.do}</div>
+            <div style="color:#FF9CB8">忌：${card.dont}</div>
+          </div>
+          <div class="flip-hint">点击翻回正面 ↻</div>`;
+        document.getElementById('c-actions').innerHTML = `<button class="btn-primary" onclick="startQuiz()">开始闯关 · 每题 10 秒</button>`;
+        stars = makeStars(KOIS[card.koi].stars);
+      }, 180);
+      setTimeout(() => cardEl.classList.remove('flipping'), 520);
+    }
+
+    function drawKoi() {
+      if (currentCard) return;
+      
+      applyKoiCard(CARDS[Math.floor(Math.random()*CARDS.length)]);
+    }
+    function toggleKoiFlip() {
+      if (!currentCard) return;
+      
+      document.getElementById('koi-card').classList.toggle('flipped');
+    }
+
+    const ctx = document.getElementById('koi-canvas').getContext('2d');
+    function makeStars(colors) {
+      const arr = [];
+      for (let i=0;i<18;i++) {
+        arr.push({ x: 18+Math.random()*274, y: 12+Math.random()*236, s: 2.6+Math.random()*5.4, p: Math.random()*6.28, sp: 0.08+Math.random()*0.1, c: colors[i%colors.length] });
+      }
+      return arr;
+    }
+    let stars = makeStars(['#F3D285','#FFEAB0','#FFFFFF']), ripples = [];
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    setInterval(() => {
+      if (document.hidden || !document.querySelector('#challenge').hidden || reduceMotion.matches) return;
+      if (currentCard?.cat === 'trap' && Math.random() < 0.14) ripples.push({ x: 155+(Math.random()-0.5)*36, y: 222, rx: 14, ry: 4, a: 0.6 });
+      ctx.clearRect(0,0,310,260);
+      for (let i=ripples.length-1;i>=0;i--) {
+        const r = ripples[i]; r.rx += 1.35; r.ry += 0.4; r.a -= 0.015;
+        if (r.a <= 0.03) { ripples.splice(i,1); continue; }
+        ctx.save(); ctx.globalAlpha = r.a; ctx.strokeStyle = 'rgba(130,185,240,0.72)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+      }
+      for (const s of stars) {
+        s.p += s.sp;
+        const tw = 0.18 + 0.82*(0.5 + 0.5*Math.sin(s.p));
+        const r = s.s*(0.65 + 0.45*tw);
+        ctx.save(); ctx.globalAlpha = tw; ctx.fillStyle = s.c;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y-r); ctx.quadraticCurveTo(s.x,s.y,s.x+r,s.y);
+        ctx.quadraticCurveTo(s.x,s.y,s.x,s.y+r); ctx.quadraticCurveTo(s.x,s.y,s.x-r,s.y);
+        ctx.quadraticCurveTo(s.x,s.y,s.x,s.y-r); ctx.fill(); ctx.restore();
+      }
+    }, 50);
+
+    let qi = 0, tLeft = 10.0, pickedOpt = null, okCount = 0, qTimer = null, gender = 'female', activePersonaKey = 'mind_reader';
+    function startQuiz() {
+      document.querySelector('.card-widget').hidden = true;
+      document.querySelector('#challenge').hidden = false;
+      elapsed = 0; mouthpiece = false;
+      QUESTIONS = [1,2,3,4,5].map(n => {
+        const pool = bank.filter(q => q.n === n);
+        return pool[Math.floor(Math.random()*pool.length)];
+      });
+      
+      qi = 0; okCount = 0; pickedOpt = null; tLeft = 10.0;
+      renderQuiz();
+      clearInterval(qTimer);
+      qTimer = setInterval(() => {
+        if (pickedOpt || document.hidden) return;
+        tLeft = Math.max(0, Number((tLeft - 0.1).toFixed(1)));
+        const bar = document.getElementById('q-bar'), lbl = document.getElementById('q-time');
+        if (!tLeft) {
+          elapsed += 10;
+          pickedOpt = {os:'时间到，这道题先跳过。',tip:QUESTIONS[qi].opts.find(o=>o.ok && !o.mp).tip};
+          renderQuiz(); return;
+        }
+        if (bar) bar.style.width = `${(tLeft/10)*100}%`;
+        if (lbl) lbl.textContent = tLeft <= 0 ? '已超时' : `${tLeft.toFixed(1)}s`;
+      }, 100);
+    }
+    function renderQuiz() {
+      if (!pickedOpt) scrollTo(0,0);
+      const q = QUESTIONS[qi];
+      document.getElementById('quiz-root').innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+          <span style="color:#F3D285;font-weight:700">第 ${qi+1} / ${QUESTIONS.length} 关 · ${q.stage}</span>
+          <span id="q-time" style="color:rgba(246,242,234,0.55)">${tLeft ? tLeft.toFixed(1)+'s' : '已超时'}</span>
+        </div>
+        <div class="progress-track"><div class="progress-bar" id="q-bar" style="width:${(tLeft/10)*100}%"></div></div>
+        <div style="font-size:12px;color:rgba(243,210,133,0.75);margin-bottom:6px">${q.tag}</div>
+        <div style="font-size:16px;font-weight:700;line-height:24px;margin-bottom:14px">${q.q}</div>
+        ${q.opts.map((o,idx)=>`<button ${pickedOpt ? "disabled" : ""} class="opt-card ${pickedOpt?.k===o.k?'picked':''}" onclick="chooseOpt(${idx})"><span class="opt-key">${o.k}</span><span>${o.t}</span></button>`).join('')}
+        ${pickedOpt ? `<div class="feedback-box"><div>潜台词：${pickedOpt.os}</div><div style="color:#F3D285;margin-top:4px">防坑：${pickedOpt.tip}</div></div>
+        <button class="btn-primary" style="margin-top:14px;flex:none" onclick="nextQ()">${qi+1<QUESTIONS.length?'下一关':'揭晓我的求职人格'}</button>`:''}`;
+    }
+    function chooseOpt(idx) {
+      if (pickedOpt) return;
+      
+      pickedOpt = QUESTIONS[qi].opts[idx];
+      if (pickedOpt.ok) okCount++;
+      elapsed += 10 - tLeft; mouthpiece ||= pickedOpt.mp;
+      renderQuiz();
+    }
+    function nextQ() {
+      
+      if (!pickedOpt) return;
+      if (qi + 1 < QUESTIONS.length) { qi++; pickedOpt = null; tLeft = 10.0; renderQuiz(); }
+      else {
+        clearInterval(qTimer); 
+        activePersonaKey = okCount === 5 && elapsed <= 22.5 ? 'mind_reader' :
+          currentCard?.cat === 'trap' && okCount >= 3 ? 'trap_breaker' :
+          mouthpiece && okCount >= 2 ? 'mouthpiece' : okCount >= 3 ? 'survivor' : okCount ? 'charity' : 'cpu_burn';
+        renderResult();
+      }
+    }
+    function switchGender(g) { gender = g; renderResult(); }
+    function renderResult() {
+      const p = PERSONAS[activePersonaKey] || PERSONAS.mind_reader;
+      document.getElementById('quiz-root').innerHTML = `
+        <div style="text-align:center;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:12px;color:rgba(243,210,133,0.8)">求职人格鉴定卡</span>
+            <div class="gender-switch">
+              <button class="gender-pill ${gender==='female'?'active':''}" onclick="switchGender('female')">女</button>
+              <button class="gender-pill ${gender==='male'?'active':''}" onclick="switchGender('male')">男</button>
+            </div>
+          </div>
+          <div style="display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(243,210,133,0.16);color:#F3D285;font-size:11px;font-weight:700;margin-bottom:4px">${p.badge}</div>
+          <div style="font-size:21px;font-weight:700">${p.title}</div>
+          <div style="font-size:12px;color:rgba(243,210,133,0.85);margin-top:2px">${p.sub}</div>
+        </div>
+        <div class="persona-scene">
+          <div class="persona-holo-card">
+            <div class="holo-sheen" style="background:${p.sheen}"></div>
+            <img src="${p[gender === 'male' ? 'm' : 'f']}" />
+          </div>
+        </div>
+        <div class="external-verdict">
+          <div>${p.verdict}</div>
+          <div style="color:#B7B4C7;margin-top:6px">学长解药：${p.advice}</div>
+        </div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn-primary" onclick="resetAll()">再抽一张</button>
+        </div>`;
+      scrollTo(0,0);
+    }
+    function resetLeft() {
+      currentCard = null;
+      document.getElementById('c-title').textContent = '快来抽个锦鲤';
+      document.getElementById('c-sub').textContent = '抽取面试情境 · 挑战五道求职问题';
+      document.getElementById('c-pill').style.display = 'none';
+      document.getElementById('c-punch').innerHTML = '';
+      document.getElementById('koi-card').classList.remove('flipped');
+      document.getElementById('c-actions').innerHTML = `<button class="btn-primary" onclick="drawKoi()">抽今日锦鲤</button>`;
+      document.getElementById('koi-img').src = WELCOME_URL;
+      document.getElementById('koi-sheen').style.background = 'linear-gradient(115deg, rgba(243,210,133,0) 28%, rgba(243,210,133,0.18) 46%, rgba(255,255,255,0.16) 52%, rgba(243,210,133,0) 70%)';
+      stars = makeStars(['#F3D285','#FFEAB0','#FFFFFF']);
+    }
+    function resetAll() {
+      clearInterval(qTimer);
+      document.querySelector('.card-widget').hidden = false;
+      document.querySelector('#challenge').hidden = true;
+      resetLeft(); scrollTo(0,0);
+    }
+  </script></body></html>

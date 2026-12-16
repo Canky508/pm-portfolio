@@ -108,7 +108,6 @@
   @keyframes scan{from{top:9%}to{top:88%}}
   .loading-text{font-family:var(--serif);font-size:17px;margin:0}
   .loading-sub{font-size:10.5px;color:rgba(244,241,234,.45);margin-top:8px}
-  .loading-ip{height:96px;width:auto;margin-top:22px;opacity:.9}
 
   /* shared light bits */
   .back-link{border:0;background:none;color:var(--muted);font-size:12px;padding:14px 0 6px;display:inline-flex;gap:6px;align-items:center}
@@ -270,7 +269,6 @@
             </div>
             <p class="loading-text" id="loadingText">灵瑞正在认真看酒标…</p>
             <p class="loading-sub">示例数据 · 约 2 秒出结果</p>
-            <img class="loading-ip" src="assets/ip-wine-guide.png" alt="">
           </div>
         </section>
 
@@ -370,7 +368,7 @@
       </div>
     </div>
   </div>
-  <p class="preview-note">金灵酒鬼 · 在线预览 · 示例数据，不调用大模型 · <a href="../../index.html#jinling">返回作品集</a></p>
+  <p class="preview-note">金灵酒鬼 · 在线预览 · 示例数据，不调用大模型</p>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -713,7 +711,7 @@
   $('#copyBtn').addEventListener('click', copyInvite);
   $('#shareBtn').addEventListener('click', copyInvite);
   $('#backBtn').addEventListener('click', function(){
-    if(current === 'upload'){ location.href = '../../index.html#jinling'; return; }
+    if(current === 'upload'){ parent.postMessage('close-demo', '*'); return; }
     var i = FLOW.indexOf(current);
     var prev = FLOW[i - 1];
     if(!prev || prev === 'loading'){ prev = 'upload'; }
