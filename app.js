@@ -118,6 +118,11 @@ function applyRate(video, i) {
   clipRate = video.duration > 1 ? Math.max(.7, Math.min(1, video.duration / HOLD)) : (i ? .8 : 1);
   video.defaultPlaybackRate = video.playbackRate = clipRate;
 }
+// A pooled take left part-way through would otherwise resume near its end and flip straight past this persona.
+function rewind(video) {
+  if (!video.ended && !(video.currentTime > .25)) return;
+  try { video.currentTime = 0; } catch (e) {}
+}
 // The carousel keeps turning on its own clock, so a take that cannot start still hands the stage to the next persona.
 function stopDwell() {
   clearTimeout(dwellTimer);
@@ -337,10 +342,7 @@ function loadMotion(i, direction) {
   bridgeTries = 0;
   autoUnblockTries = 0;
   clip.muted = true;
-  // A pooled take that already ran to the end would otherwise read as "finished" and flip straight past this persona.
-  if (clip.ended || (clip.duration > 1 && clip.currentTime >= clip.duration - .05)) {
-    try { clip.currentTime = 0; } catch (e) {}
-  }
+  rewind(clip);
   // Normal-takes play a touch slower so every persona gets the same reading time.
   applyRate(clip, i);
   delete clip.dataset.retrying;
@@ -460,6 +462,7 @@ function applyPersona(i) {
     playRetries = 0;
     bridgeTries = 0;
     autoUnblockTries = 0;
+    rewind(clip);
     return syncPlayback();
   }
   state = (i + aspects.length) % aspects.length;
