@@ -12,6 +12,97 @@
   const stars = Array.from({length:320}, () => ({
     x:Math.random(), y:Math.random(), z:Math.random(), phase:Math.random()*tau
   }));
+  const cloudDay = document.querySelector('#clouds-day');
+  const cloudNight = document.querySelector('#clouds-night');
+  function hash2(ix, iy, seed) {
+    let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+  function vnoise(x, y, seed) {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
+    const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y, seed, oct) {
+    let amp = .55, freq = 1, sum = 0, norm = 0;
+    for (let i = 0; i < oct; i++) {
+      sum += amp * vnoise(x * freq, y * freq, seed + i * 31);
+      norm += amp; amp *= .5; freq *= 2.03;
+    }
+    return sum / norm;
+  }
+  function smoothstep(a, b, x) {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  function paintCloudLayer(canvas, ratio, isNight) {
+    const g = canvas.getContext('2d');
+    if (!g) return;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const gw = Math.max(120, Math.round(width * .62));
+    const gh = Math.max(120, Math.round(height * .62));
+    const off = document.createElement('canvas');
+    off.width = gw; off.height = gh;
+    const og = off.getContext('2d');
+    const img = og.createImageData(gw, gh);
+    const data = img.data;
+    const shade = isNight ? [34, 38, 126] : [146, 124, 228];
+    const light = isNight ? [150, 152, 246] : [255, 255, 255];
+    const maxA = isNight ? .5 : .97;
+    const seed = isNight ? 311 : 97;
+    for (let j = 0; j < gh; j++) {
+      const v = j / (gh - 1);
+      for (let i = 0; i < gw; i++) {
+        const u = i / (gw - 1);
+        const d1 = Math.hypot((u - .99) / .36, (v - .33) / .34);
+        const d2 = Math.hypot((u - .98) / .42, (v - .04) / .16);
+        const d3 = Math.hypot((u - .45) / .85, (v - .80) / .22);
+        const d4 = Math.hypot((u + .05) / .38, (v - .26) / .16);
+        const d5 = Math.hypot((u - .12) / .38, (v - .58) / .16);
+        const d6 = Math.hypot((u - .86) / .42, (v - .60) / .17);
+        const mask = Math.max(
+          Math.max(0, 1 - d1),
+          Math.max(0, 1 - d2) * .98,
+          Math.max(0, 1 - d3) * .92,
+          Math.max(0, 1 - d4) * .72,
+          Math.max(0, 1 - d5) * .68,
+          Math.max(0, 1 - d6) * .95
+        );
+        if (mask <= .002) continue;
+        const n = fbm(u * 4.4 + 1.3, v * 4.4 + .7, seed, 4);
+        const b = fbm(u * 2.0 + 4.1, v * 2.0 + 2.3, seed + 53, 3);
+        const raw = mask * .78 + n * .52 + b * .32;
+        const a = smoothstep(.7, .86, raw);
+        if (a <= .003) continue;
+        const lit = smoothstep(.34, .8, b * .52 + n * .48 + mask * .14 + (.55 - v) * .2);
+        const idx = (j * gw + i) * 4;
+        data[idx] = shade[0] + (light[0] - shade[0]) * lit;
+        data[idx + 1] = shade[1] + (light[1] - shade[1]) * lit;
+        data[idx + 2] = shade[2] + (light[2] - shade[2]) * lit;
+        data[idx + 3] = Math.round(255 * maxA * a);
+      }
+    }
+    og.putImageData(img, 0, 0);
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(off, 0, 0, canvas.width, canvas.height);
+  }
+  function paintClouds() {
+    if (!cloudDay || !cloudNight) return;
+    if (width >= 760 || !width || !height) {
+      cloudDay.width = cloudNight.width = 0;
+      cloudDay.height = cloudNight.height = 0;
+      return;
+    }
+    const ratio = Math.min(1.5, devicePixelRatio || 1);
+    paintCloudLayer(cloudDay, ratio, false);
+    paintCloudLayer(cloudNight, ratio, true);
+  }
   let width, height, frame, visible = true, last = 0, clock = 0, mix = +night();
   let x = 0, y = 0, targetX = 0, targetY = 0, burst = null;
   let panX = 0, panY = 0;
@@ -20,6 +111,7 @@
     const ratio = Math.min(width < 760 ? 1 : 1.6, devicePixelRatio || 1);
     canvas.width = width * ratio; canvas.height = height * ratio;
     ctx.setTransform(ratio,0,0,ratio,0,0);
+    paintClouds();
     start();
   }
   function gleam(px, py, r, opacity, color) {

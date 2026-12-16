@@ -34,9 +34,11 @@ const aspects = [
 const play = $('#play');
 const mirror = $('.mirror', figs);
 const panes = all('.pane', mirror);
+const ASSET_V = '20261216d';
 const take = i => `assets/studio/take-${i + 1}`;
 const smallScreen = matchMedia('(max-width:760px)');
 const takeFor = i => (smallScreen.matches ? `${take(i)}-m` : take(i));
+const videoUrl = i => `${takeFor(i)}.mp4?v=${ASSET_V}`;
 let clip, turn, swipe;
 let side = 0;
 let inView = false;
@@ -191,7 +193,7 @@ function makeVideo(url, i) {
   return video;
 }
 function preparePane(pane, i) {
-  const url = takeFor(i) + '.mp4';
+  const url = videoUrl(i);
   const existing = $('video', pane);
   if (existing && existing.dataset.src === url && !existing.error) return;
   pane.classList.remove('ready');
@@ -237,7 +239,7 @@ function prefetchVideos() {
     body.appendChild(poolBox);
   }
   aspects.forEach((_, i) => {
-    const url = takeFor(i) + '.mp4';
+    const url = videoUrl(i);
     const entry = pool.get(i);
     if (entry && entry.url === url && !entry.video.error) return;
     if (entry && entry.video && entry.video.parentNode) entry.video.remove();
