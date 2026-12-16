@@ -247,3 +247,5 @@ dialog p { line-height:1.85; margin-top:14px }dialog h2 { margin-top:10px }dialo
   .evidence { font-size:12px }.work-item { gap:1px }.work-item svg { width:15px }
 }
 @media(prefers-reduced-motion:reduce) { *,*::after,*::before { transition:none!important; animation:none!important; scroll-behavior:auto!important } }
+.video-pool { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none }
+.video-pool video { width: 1px; height: 1px }

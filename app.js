@@ -35,12 +35,18 @@ const play = $('#play');
 const mirror = $('.mirror', figs);
 const panes = all('.pane', mirror);
 const take = i => `assets/studio/take-${i + 1}`;
-const takeFor = i => (matchMedia('(max-width:760px)').matches ? `${take(i)}-m` : take(i));
+const smallScreen = matchMedia('(max-width:760px)');
+const takeFor = i => (smallScreen.matches ? `${take(i)}-m` : take(i));
 let clip, turn, swipe;
 let side = 0;
 let inView = false;
 let blocked = false;
 let unlockBound = false;
+let bridgeRetried = false;
+let videosPrefetched = false;
+let poolBox = null;
+const pool = new Map();
+const posterCache = [];
 let userPaused = Boolean(motion.matches || navigator.connection?.saveData);
 function updatePlay() {
   const paused = userPaused || blocked;
@@ -49,19 +55,24 @@ function updatePlay() {
   play.setAttribute('aria-label', play.title);
   play.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${paused ? 'M6 4v16l14-8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'}"/></svg>`;
 }
+function resumePlayback() {
+  if (!blocked) return;
+  blocked = false;
+  updatePlay();
+  syncPlayback();
+}
 function bindUnlock() {
   if (unlockBound) return;
   unlockBound = true;
   const retry = event => {
     if (!blocked) return;
     if (event.target instanceof Element && event.target.closest('#play')) return;
-    blocked = false;
-    updatePlay();
-    syncPlayback();
+    resumePlayback();
   };
-  for (const type of ['pointerdown', 'touchstart', 'keydown', 'click']) {
+  for (const type of ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'keydown', 'click']) {
     addEventListener(type, retry, {capture: true, passive: true});
   }
+  document.addEventListener('WeixinJSBridgeReady', resumePlayback, false);
 }
 function syncPlayback() {
   if (!clip || clip.error) return;
@@ -80,6 +91,10 @@ function syncPlayback() {
     if (error.name === 'NotAllowedError') {
       blocked = true;
       bindUnlock();
+      if (!bridgeRetried && window.WeixinJSBridge) {
+        bridgeRetried = true;
+        try { window.WeixinJSBridge.invoke('getNetworkType', {}, resumePlayback); } catch (e) {}
+      }
       updatePlay();
       return;
     }
@@ -87,24 +102,82 @@ function syncPlayback() {
     updatePlay();
   });
 }
-function preparePane(pane, i) {
-  const url = takeFor(i) + '.mp4';
-  const existing = $('video', pane);
-  if (existing && existing.dataset.src === url) return;
-  pane.classList.remove('ready');
-  pane.innerHTML = `<img class="poster" src="${take(i)}.webp" alt="" decoding="async"><video muted playsinline webkit-playsinline x5-playsinline disablepictureinpicture preload="auto" aria-label="${aspects[i][0]} · 虚拟形象短片"></video>`;
-  const video = $('video', pane);
-  video.dataset.src = url;
+function makeVideo(url, i) {
+  const video = document.createElement('video');
   video.muted = true;
   video.defaultMuted = true;
   video.playsInline = true;
+  video.preload = 'auto';
   video.setAttribute('muted', '');
   video.setAttribute('playsinline', '');
-  const markReady = () => pane.classList.add('ready');
-  video.addEventListener('loadeddata', markReady);
-  video.addEventListener('playing', markReady);
+  video.setAttribute('webkit-playsinline', 'true');
+  video.setAttribute('x5-playsinline', 'true');
+  video.setAttribute('x5-video-player-type', 'h5');
+  video.setAttribute('disablepictureinpicture', '');
+  video.setAttribute('preload', 'auto');
+  video.setAttribute('aria-label', `${aspects[i][0]} · 虚拟形象短片`);
+  video.dataset.src = url;
   video.src = url;
+  return video;
+}
+function preparePane(pane, i) {
+  const url = takeFor(i) + '.mp4';
+  const existing = $('video', pane);
+  if (existing && existing.dataset.src === url && !existing.error) return;
+  pane.classList.remove('ready');
+  let video;
+  if (smallScreen.matches) {
+    const entry = pool.get(i);
+    if (entry && entry.url === url && !entry.video.error) video = entry.video;
+    else {
+      video = makeVideo(url, i);
+      pool.set(i, {url, video});
+    }
+  } else {
+    video = makeVideo(url, i);
+  }
+  const poster = document.createElement('img');
+  poster.className = 'poster';
+  poster.src = `${take(i)}.webp`;
+  poster.alt = '';
+  poster.decoding = 'async';
+  pane.replaceChildren(poster, video);
+  const markReady = () => {
+    if (video.parentNode === pane) pane.classList.add('ready');
+  };
+  video.onloadeddata = video.onplaying = markReady;
   if (video.readyState >= 2) markReady();
+}
+function prefetchPosters() {
+  aspects.forEach((_, i) => {
+    if (i === state) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = `${take(i)}.webp`;
+    posterCache.push(img);
+  });
+}
+function prefetchVideos() {
+  if (!smallScreen.matches || motion.matches || navigator.connection?.saveData) return;
+  if (!poolBox) {
+    poolBox = document.createElement('div');
+    poolBox.className = 'video-pool';
+    poolBox.setAttribute('aria-hidden', 'true');
+    body.appendChild(poolBox);
+  }
+  aspects.forEach((_, i) => {
+    const url = takeFor(i) + '.mp4';
+    const entry = pool.get(i);
+    if (entry && entry.url === url && !entry.video.error) return;
+    const video = makeVideo(url, i);
+    pool.set(i, {url, video});
+    poolBox.appendChild(video);
+  });
+}
+function prefetchMedia() {
+  if (videosPrefetched) return;
+  videosPrefetched = true;
+  prefetchVideos();
 }
 function warmNext() {
   if (state >= 0 && inView && !document.hidden && current < 0 && !dialog.open && !swipe && !(turn && turn.playState === 'running')) {
@@ -132,6 +205,13 @@ function loadMotion(i, direction) {
   clip.muted = true;
   // Give the shorter takes a little more reading time.
   clip.defaultPlaybackRate = clip.playbackRate = i === 0 ? 1 : .8;
+  try { clip.currentTime = 0; } catch (e) {}
+  delete clip.dataset.retrying;
+  clip.onplaying = function () {
+    if (this !== clip) return;
+    pane.classList.add('ready');
+    if (!videosPrefetched) setTimeout(prefetchMedia, 300);
+  };
   clip.onended = syncPlayback;
   clip.ontimeupdate = function () {
     if (!this.duration) return;
@@ -141,8 +221,17 @@ function loadMotion(i, direction) {
   clip.onerror = function () {
     if (this !== clip) return;
     pane.classList.remove('ready');
-    this.remove();
-    play.hidden = true;
+    blocked = false;
+    updatePlay();
+    if (this.dataset.retrying) return;
+    this.dataset.retrying = '1';
+    setTimeout(() => {
+      if (this !== clip || !clip.error) return;
+      try {
+        clip.load();
+        if (!userPaused) syncPlayback();
+      } catch (e) {}
+    }, 1500);
   };
   mirror.style.transform = `rotateX(${side * 180}deg)`;
   if (old !== pane) {
@@ -170,11 +259,16 @@ play.onclick = () => {
   } else {
     userPaused = !userPaused;
   }
+  if (clip && clip.error) {
+    delete clip.dataset.retrying;
+    try { clip.load(); } catch (e) {}
+  }
   updatePlay();
   syncPlayback();
 };
 new IntersectionObserver(([entry]) => { inView = entry.intersectionRatio >= .25; syncPlayback(); }, {threshold:.25}).observe(figs);
 document.addEventListener('visibilitychange', syncPlayback);
+addEventListener('pageshow', syncPlayback);
 motion.addEventListener('change', () => {
   userPaused = motion.matches || Boolean(navigator.connection?.saveData);
   turn?.finish();
@@ -191,7 +285,9 @@ const faceBtns = all('.faces button');
 function applyPersona(i) {
   const direction = i < state ? -1 : 1;
   if (clip && i === state && !clip.error) {
-    if (clip.readyState) clip.currentTime = 0;
+    if (clip.readyState) {
+      try { clip.currentTime = 0; } catch (e) {}
+    }
     return syncPlayback();
   }
   state = (i + aspects.length) % aspects.length;
@@ -578,6 +674,8 @@ addEventListener('keydown', (e) => {
 });
 
 applyPersona(0);
+bindUnlock();
+setTimeout(prefetchPosters, 250);
 
 // Preserve earlier résumé / local preview anchors without routing normal taps away.
 const requested = location.hash.slice(1);
