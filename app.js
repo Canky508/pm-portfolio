@@ -42,12 +42,15 @@ let side = 0;
 let inView = false;
 let blocked = false;
 let unlockBound = false;
-let bridgeRetried = false;
+let bridgeTries = 0;
 let videosPrefetched = false;
 let poolBox = null;
 const pool = new Map();
 const posterCache = [];
 let userPaused = Boolean(motion.matches || navigator.connection?.saveData);
+let playRetries = 0;
+let retryTimer = 0;
+let playCheckTimer = 0;
 function updatePlay() {
   const paused = userPaused || blocked;
   actor.classList.toggle('paused', paused);
@@ -55,11 +58,23 @@ function updatePlay() {
   play.setAttribute('aria-label', play.title);
   play.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${paused ? 'M6 4v16l14-8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'}"/></svg>`;
 }
-function resumePlayback() {
-  if (!blocked) return;
+function resumePlayback(force = false) {
+  if (!force && !blocked) return;
   blocked = false;
   updatePlay();
   syncPlayback();
+}
+function tryWeixinUnlock() {
+  if (!window.WeixinJSBridge || bridgeTries >= 2) return false;
+  bridgeTries++;
+  try {
+    window.WeixinJSBridge.invoke('getNetworkType', {}, () => {
+      if (!userPaused) resumePlayback(true);
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 function bindUnlock() {
   if (unlockBound) return;
@@ -67,16 +82,57 @@ function bindUnlock() {
   const retry = event => {
     if (!blocked) return;
     if (event.target instanceof Element && event.target.closest('#play')) return;
-    resumePlayback();
+    bridgeTries = 0;
+    playRetries = 0;
+    resumePlayback(true);
   };
   for (const type of ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'keydown', 'click']) {
     addEventListener(type, retry, {capture: true, passive: true});
   }
-  document.addEventListener('WeixinJSBridgeReady', resumePlayback, false);
+  document.addEventListener('WeixinJSBridgeReady', () => {
+    bridgeTries = 0;
+    tryWeixinUnlock();
+    if (!userPaused) resumePlayback(true);
+  }, false);
+}
+bindUnlock();
+function clearPlayTimers() {
+  clearTimeout(retryTimer);
+  clearTimeout(playCheckTimer);
+  retryTimer = playCheckTimer = 0;
+}
+function schedulePlayRetry(video, delay) {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => {
+    if (video !== clip || userPaused || blocked || clip.error) return;
+    syncPlayback();
+  }, delay);
+}
+function watchPlayback(video) {
+  clearTimeout(playCheckTimer);
+  playCheckTimer = setTimeout(() => {
+    if (video !== clip || userPaused || blocked || clip.error) return;
+    if (!inView || document.hidden || current >= 0 || dialog.open || swipe) return;
+    if (!video.paused && video.currentTime > 0) {
+      playRetries = 0;
+      return;
+    }
+    if (video.readyState < 2) return;
+    if (playRetries < 2) {
+      playRetries++;
+      tryWeixinUnlock();
+      schedulePlayRetry(video, 360 * playRetries);
+      return;
+    }
+    blocked = true;
+    updatePlay();
+  }, 700);
 }
 function syncPlayback() {
   if (!clip || clip.error) return;
   if (!inView || document.hidden || current >= 0 || dialog.open || userPaused || swipe) {
+    clip.autoplay = false;
+    clip.removeAttribute('autoplay');
     clip.pause();
     return;
   }
@@ -84,22 +140,36 @@ function syncPlayback() {
   if (blocked) { updatePlay(); return; }
   const video = clip;
   if (!video.hasAttribute('src')) video.src = video.dataset.src;
+  video.muted = true;
+  video.autoplay = true;
+  video.setAttribute('autoplay', '');
   video.playbackRate = state === 0 ? 1 : .8;
-  const promise = video.play();
-  if (promise && promise.catch) promise.catch(error => {
-    if (video !== clip || error.name === 'AbortError') return;
+  watchPlayback(video);
+  let promise;
+  try {
+    promise = video.play();
+  } catch (error) {
+    promise = Promise.reject(error);
+  }
+  if (promise && promise.then) promise.then(() => {
+    if (video === clip) playRetries = 0;
+  }).catch(error => {
+    if (video !== clip || !error || error.name === 'AbortError') return;
     if (error.name === 'NotAllowedError') {
       blocked = true;
-      bindUnlock();
-      if (!bridgeRetried && window.WeixinJSBridge) {
-        bridgeRetried = true;
-        try { window.WeixinJSBridge.invoke('getNetworkType', {}, resumePlayback); } catch (e) {}
-      }
       updatePlay();
+      tryWeixinUnlock();
       return;
     }
-    userPaused = true;
+    if (video.readyState < 2) return;
+    if (playRetries < 2) {
+      playRetries++;
+      schedulePlayRetry(video, 300 * playRetries);
+      return;
+    }
+    blocked = true;
     updatePlay();
+    tryWeixinUnlock();
   });
 }
 function makeVideo(url, i) {
@@ -113,11 +183,11 @@ function makeVideo(url, i) {
   video.setAttribute('webkit-playsinline', 'true');
   video.setAttribute('x5-playsinline', 'true');
   video.setAttribute('x5-video-player-type', 'h5');
+  video.setAttribute('x5-video-player-fullscreen', 'false');
   video.setAttribute('disablepictureinpicture', '');
   video.setAttribute('preload', 'auto');
   video.setAttribute('aria-label', `${aspects[i][0]} · 虚拟形象短片`);
   video.dataset.src = url;
-  video.src = url;
   return video;
 }
 function preparePane(pane, i) {
@@ -142,6 +212,7 @@ function preparePane(pane, i) {
   poster.alt = '';
   poster.decoding = 'async';
   pane.replaceChildren(poster, video);
+  if (!video.hasAttribute('src')) video.src = url;
   const markReady = () => {
     if (video.parentNode === pane) pane.classList.add('ready');
   };
@@ -169,9 +240,11 @@ function prefetchVideos() {
     const url = takeFor(i) + '.mp4';
     const entry = pool.get(i);
     if (entry && entry.url === url && !entry.video.error) return;
+    if (entry && entry.video && entry.video.parentNode) entry.video.remove();
     const video = makeVideo(url, i);
     pool.set(i, {url, video});
     poolBox.appendChild(video);
+    video.src = url;
   });
 }
 function prefetchMedia() {
@@ -188,8 +261,11 @@ function loadMotion(i, direction) {
   turn?.cancel();
   const old = panes[side];
   const from = side * 180;
+  clearPlayTimers();
   if (clip) {
     clip.onended = clip.ontimeupdate = null;
+    clip.autoplay = false;
+    clip.removeAttribute('autoplay');
     clip.pause();
     side = 1 - side;
   }
@@ -202,14 +278,26 @@ function loadMotion(i, direction) {
     play.hidden = true;
     return;
   }
+  blocked = false;
+  playRetries = 0;
+  bridgeTries = 0;
   clip.muted = true;
   // Give the shorter takes a little more reading time.
   clip.defaultPlaybackRate = clip.playbackRate = i === 0 ? 1 : .8;
   try { clip.currentTime = 0; } catch (e) {}
   delete clip.dataset.retrying;
+  clip.onloadeddata = clip.oncanplay = function () {
+    if (this !== clip) return;
+    if (clip.parentNode === pane) pane.classList.add('ready');
+    if (this.paused && !blocked && !userPaused) syncPlayback();
+  };
   clip.onplaying = function () {
     if (this !== clip) return;
+    blocked = false;
+    playRetries = 0;
+    clearPlayTimers();
     pane.classList.add('ready');
+    updatePlay();
     if (!videosPrefetched) setTimeout(prefetchMedia, 300);
   };
   clip.onended = syncPlayback;
@@ -222,6 +310,8 @@ function loadMotion(i, direction) {
     if (this !== clip) return;
     pane.classList.remove('ready');
     blocked = false;
+    playRetries = 0;
+    clearPlayTimers();
     updatePlay();
     if (this.dataset.retrying) return;
     this.dataset.retrying = '1';
@@ -253,11 +343,14 @@ function loadMotion(i, direction) {
   syncPlayback();
 }
 play.onclick = () => {
-  if (blocked) {
+  const stop = userPaused || blocked;
+  if (stop) {
     blocked = false;
     userPaused = false;
+    playRetries = 0;
+    bridgeTries = 0;
   } else {
-    userPaused = !userPaused;
+    userPaused = true;
   }
   if (clip && clip.error) {
     delete clip.dataset.retrying;
@@ -266,9 +359,28 @@ play.onclick = () => {
   updatePlay();
   syncPlayback();
 };
+function computeInView() {
+  const r = figs.getBoundingClientRect();
+  const vh = innerHeight || document.documentElement.clientHeight;
+  const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+  return r.height > 0 && visible >= r.height * .25;
+}
+inView = computeInView();
 new IntersectionObserver(([entry]) => { inView = entry.intersectionRatio >= .25; syncPlayback(); }, {threshold:.25}).observe(figs);
-document.addEventListener('visibilitychange', syncPlayback);
-addEventListener('pageshow', syncPlayback);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && blocked) {
+    bridgeTries = 0;
+    tryWeixinUnlock();
+  }
+  syncPlayback();
+});
+addEventListener('pageshow', () => {
+  if (blocked) {
+    bridgeTries = 0;
+    tryWeixinUnlock();
+  }
+  syncPlayback();
+});
 motion.addEventListener('change', () => {
   userPaused = motion.matches || Boolean(navigator.connection?.saveData);
   turn?.finish();
@@ -285,6 +397,9 @@ const faceBtns = all('.faces button');
 function applyPersona(i) {
   const direction = i < state ? -1 : 1;
   if (clip && i === state && !clip.error) {
+    blocked = false;
+    playRetries = 0;
+    bridgeTries = 0;
     if (clip.readyState) {
       try { clip.currentTime = 0; } catch (e) {}
     }

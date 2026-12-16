@@ -11,14 +11,13 @@ body.night { --base:#090f26; --ink:#fffaff; --secondary:#dae0ff; --blue:#bddcff;
 .sky::before,.sky::after { content:''; position:absolute; inset:-4%; background:center / 100% 100% no-repeat; translate:var(--pan-x,0) var(--pan-y,0); animation:drift 38s ease-in-out infinite alternate }
 .sky::before { background-image:url('assets/daybreak.webp') }
 body:not(.night) .moonlight { background:linear-gradient(transparent 60%,#f5eeff77 84%,var(--base)) }
-@media(max-width:760px){body:not(.night) .sky::before { background-size:128% 71%; background-position:59% top; background-color:#cbbbf2 } body:not(.night) .moonlight { background:linear-gradient(transparent 42%,#f9f5ffba 61%,var(--base) 68%) }}
 .sky::after { background-image:url('assets/stardust.webp'); opacity:0; transition:opacity .85s ease; animation-direction:alternate-reverse }
 .night .sky::after { opacity:1 }
 #sky,.moonlight { position:absolute; z-index:1; width:100%; height:100% }
 .moonlight { background:linear-gradient(transparent 54%,var(--base) 100%); opacity:.9; z-index:2 }
 @keyframes drift { from {transform:translate(-1.5%,-1%) scale(1.025)} to {transform:translate(1.5%,1%) scale(1.055)} }
 .sky.still::before,.sky.still::after,.still~main .actor *,body:has(dialog[open]) .sky::after { animation-play-state:paused }
-@media(max-width:760px){.sky::before,.sky::after{background-size:135% 100%;background-position:53% center}.sky {max-height:960px}.moonlight{background:linear-gradient(transparent 40%,var(--base) 96%)}}
+@media(max-width:760px){.sky {max-height:960px}.sky::before,.sky::after{inset:0;background-size:auto;animation:none;translate:none}.sky::before{background-image:radial-gradient(95% 45% at 78% 34%,#fff0d6b8,transparent 68%),linear-gradient(180deg,#c7c9f3 0%,#dfdcf8 34%,#f0e7fb 58%,#fbf4fb 78%,var(--base) 100%)}.sky::after{background-image:radial-gradient(80% 40% at 74% 30%,#7968ff4f,transparent 72%),linear-gradient(180deg,#090f26 0%,#121a45 36%,#241f57 62%,#372760 82%,var(--base) 100%)}body:not(.night) .moonlight { background:linear-gradient(transparent 64%,#f9f5ffd9 86%,var(--base) 100%) }.moonlight{background:linear-gradient(transparent 62%,var(--base) 100%)}}
 button,a { font:inherit; color:inherit; cursor:pointer; text-decoration:none }
 button { display:inline-flex; align-items:center; justify-content:center; border:0; background:none; padding:0; gap:8px }
 button:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
