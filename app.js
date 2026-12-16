@@ -34,11 +34,23 @@ const aspects = [
 const play = $('#play');
 const mirror = $('.mirror', figs);
 const panes = all('.pane', mirror);
-const ASSET_V = '20261216d';
+const ASSET_V = '20261216e';
 const take = i => `assets/studio/take-${i + 1}`;
 const smallScreen = matchMedia('(max-width:760px)');
 const takeFor = i => (smallScreen.matches ? `${take(i)}-m` : take(i));
 const videoUrl = i => `${takeFor(i)}.mp4?v=${ASSET_V}`;
+// Seconds skipped at the head of each take: 01 opens on a stiff arm raise, 02-05 already walk.
+const TRIM = [3.9, 0, 0, 0, 0];
+const trimStart = i => TRIM[i] || 0;
+function seekStart(video, i) {
+  const start = trimStart(i);
+  const apply = () => { try { video.currentTime = start; } catch (e) {} };
+  if (video.readyState >= 1) apply();
+  else video.addEventListener('loadedmetadata', apply, {once: true});
+}
+// The markup ships the first take so the browser can start it as early as possible.
+const leadVideo = $('video', panes[0]);
+if (leadVideo) leadVideo.dataset.src = videoUrl(0);
 let clip, turn, swipe;
 let side = 0;
 let inView = false;
@@ -49,10 +61,12 @@ let videosPrefetched = false;
 let poolBox = null;
 const pool = new Map();
 const posterCache = [];
-let userPaused = Boolean(motion.matches || navigator.connection?.saveData);
+let userPaused = Boolean(motion.matches);
 let playRetries = 0;
+let autoUnblockTries = 0;
 let retryTimer = 0;
 let playCheckTimer = 0;
+let unblockTimer = 0;
 function updatePlay() {
   const paused = userPaused || blocked;
   actor.classList.toggle('paused', paused);
@@ -101,7 +115,21 @@ bindUnlock();
 function clearPlayTimers() {
   clearTimeout(retryTimer);
   clearTimeout(playCheckTimer);
-  retryTimer = playCheckTimer = 0;
+  clearTimeout(unblockTimer);
+  retryTimer = playCheckTimer = unblockTimer = 0;
+}
+// Some in-app browsers refuse play() until the page has fully settled, so try again a little later.
+function retryAfterBlock(video) {
+  if (autoUnblockTries >= 2) return;
+  autoUnblockTries++;
+  clearTimeout(unblockTimer);
+  unblockTimer = setTimeout(() => {
+    if (video !== clip || !blocked || userPaused || clip.error) return;
+    blocked = false;
+    playRetries = 0;
+    updatePlay();
+    syncPlayback();
+  }, 1400 * autoUnblockTries);
 }
 function schedulePlayRetry(video, delay) {
   clearTimeout(retryTimer);
@@ -120,10 +148,10 @@ function watchPlayback(video) {
       return;
     }
     if (video.readyState < 2) return;
-    if (playRetries < 2) {
+    if (playRetries < 4) {
       playRetries++;
       tryWeixinUnlock();
-      schedulePlayRetry(video, 360 * playRetries);
+      schedulePlayRetry(video, 420 * playRetries);
       return;
     }
     blocked = true;
@@ -133,8 +161,6 @@ function watchPlayback(video) {
 function syncPlayback() {
   if (!clip || clip.error) return;
   if (!inView || document.hidden || current >= 0 || dialog.open || userPaused || swipe) {
-    clip.autoplay = false;
-    clip.removeAttribute('autoplay');
     clip.pause();
     return;
   }
@@ -161,10 +187,11 @@ function syncPlayback() {
       blocked = true;
       updatePlay();
       tryWeixinUnlock();
+      retryAfterBlock(video);
       return;
     }
     if (video.readyState < 2) return;
-    if (playRetries < 2) {
+    if (playRetries < 4) {
       playRetries++;
       schedulePlayRetry(video, 300 * playRetries);
       return;
@@ -172,6 +199,7 @@ function syncPlayback() {
     blocked = true;
     updatePlay();
     tryWeixinUnlock();
+    retryAfterBlock(video);
   });
 }
 function makeVideo(url, i) {
@@ -195,7 +223,10 @@ function makeVideo(url, i) {
 function preparePane(pane, i) {
   const url = videoUrl(i);
   const existing = $('video', pane);
-  if (existing && existing.dataset.src === url && !existing.error) return;
+  if (existing && existing.dataset.src === url && !existing.error) {
+    if (!existing.hasAttribute('src')) existing.src = url;
+    return;
+  }
   pane.classList.remove('ready');
   let video;
   if (smallScreen.matches) {
@@ -283,10 +314,11 @@ function loadMotion(i, direction) {
   blocked = false;
   playRetries = 0;
   bridgeTries = 0;
+  autoUnblockTries = 0;
   clip.muted = true;
   // Give the shorter takes a little more reading time.
   clip.defaultPlaybackRate = clip.playbackRate = i === 0 ? 1 : .8;
-  try { clip.currentTime = 0; } catch (e) {}
+  seekStart(clip, i);
   delete clip.dataset.retrying;
   clip.onloadeddata = clip.oncanplay = function () {
     if (this !== clip) return;
@@ -305,7 +337,9 @@ function loadMotion(i, direction) {
   clip.onended = syncPlayback;
   clip.ontimeupdate = function () {
     if (!this.duration) return;
-    facesBox.style.setProperty('--progress', `${360 * this.currentTime / this.duration}deg`);
+    const start = trimStart(state);
+    const span = this.duration - start;
+    facesBox.style.setProperty('--progress', `${360 * Math.max(0, this.currentTime - start) / span}deg`);
     if (this === clip && this.duration - this.currentTime < 1.4) warmNext();
   };
   clip.onerror = function () {
@@ -365,10 +399,10 @@ function computeInView() {
   const r = figs.getBoundingClientRect();
   const vh = innerHeight || document.documentElement.clientHeight;
   const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-  return r.height > 0 && visible >= r.height * .25;
+  return r.height > 0 && visible >= r.height * .1;
 }
 inView = computeInView();
-new IntersectionObserver(([entry]) => { inView = entry.intersectionRatio >= .25; syncPlayback(); }, {threshold:.25}).observe(figs);
+new IntersectionObserver(([entry]) => { inView = entry.intersectionRatio >= .1; syncPlayback(); }, {threshold:.1}).observe(figs);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && blocked) {
     bridgeTries = 0;
@@ -402,9 +436,8 @@ function applyPersona(i) {
     blocked = false;
     playRetries = 0;
     bridgeTries = 0;
-    if (clip.readyState) {
-      try { clip.currentTime = 0; } catch (e) {}
-    }
+    autoUnblockTries = 0;
+    if (clip.readyState) seekStart(clip, state);
     return syncPlayback();
   }
   state = (i + aspects.length) % aspects.length;

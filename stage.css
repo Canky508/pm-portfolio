@@ -8,20 +8,16 @@ body {
 }
 body.night { --base:#090f26; --ink:#fffaff; --secondary:#dae0ff; --blue:#bddcff; --edge:#e0deff38; --line:#c5d7ff38; --soft:#c7dbff18; --paper:#161f3b; --wash:#1a2253 }
 .sky { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; background:var(--wash); transition:background-color .65s }
-.sky::before,.sky::after { content:''; position:absolute; inset:-4%; background:center / 100% 100% no-repeat; translate:var(--pan-x,0) var(--pan-y,0); animation:drift 38s ease-in-out infinite alternate }
-.sky::before { background-image:url('assets/daybreak.webp') }
+.sky::before,.sky::after { content:''; position:absolute; inset:-4%; background:center / cover no-repeat; translate:var(--pan-x,0) var(--pan-y,0); animation:drift 38s ease-in-out infinite alternate }
+.sky::before { background-image:url('assets/sky-day.webp') }
 body:not(.night) .moonlight { background:linear-gradient(transparent 60%,#f5eeff77 84%,var(--base)) }
-.sky::after { background-image:url('assets/stardust.webp'); opacity:0; transition:opacity .85s ease; animation-direction:alternate-reverse }
+.sky::after { background-image:url('assets/sky-night.webp'); opacity:0; transition:opacity .85s ease; animation-direction:alternate-reverse }
 .night .sky::after { opacity:1 }
 #sky,.moonlight { position:absolute; z-index:1; width:100%; height:100% }
-#clouds-day,#clouds-night { position:absolute; z-index:1; inset:0; width:100%; height:100%; display:none; opacity:1; transition:opacity .85s ease }
-#clouds-night { opacity:0 }
-.night #clouds-day { opacity:0 }
-.night #clouds-night { opacity:1 }
 .moonlight { background:linear-gradient(transparent 54%,var(--base) 100%); opacity:.9; z-index:2 }
 @keyframes drift { from {transform:translate(-1.5%,-1%) scale(1.025)} to {transform:translate(1.5%,1%) scale(1.055)} }
 .sky.still::before,.sky.still::after,.still~main .actor *,body:has(dialog[open]) .sky::after { animation-play-state:paused }
-@media(max-width:760px){.sky {max-height:960px}#clouds-day,#clouds-night{display:block}.sky::before,.sky::after{inset:0;background-size:auto;animation:none;translate:none}.sky::before{background-image:radial-gradient(95% 45% at 78% 34%,#fff0d6b8,transparent 68%),linear-gradient(180deg,#b7b9f1 0%,#d3cff8 32%,#eadffb 56%,#fbf3fb 78%,var(--base) 100%)}.sky::after{background-image:radial-gradient(80% 40% at 74% 30%,#7968ff4f,transparent 72%),linear-gradient(180deg,#090f26 0%,#121a45 36%,#241f57 62%,#372760 82%,var(--base) 100%)}body:not(.night) .moonlight { background:linear-gradient(transparent 64%,#f9f5ffd9 86%,var(--base) 100%) }.moonlight{background:linear-gradient(transparent 62%,var(--base) 100%)}}
+@media(max-width:760px){.sky {max-height:960px}.sky::before,.sky::after{inset:0;background-size:cover;background-position:center;animation:none;translate:none}.sky::before{background-image:url('assets/sky-day-m.webp')}.sky::after{background-image:url('assets/sky-night-m.webp')}body:not(.night) .moonlight { background:linear-gradient(transparent 64%,#f9f5ffd9 86%,var(--base) 100%) }.moonlight{background:linear-gradient(transparent 62%,var(--base) 100%)}}
 button,a { font:inherit; color:inherit; cursor:pointer; text-decoration:none }
 button { display:inline-flex; align-items:center; justify-content:center; border:0; background:none; padding:0; gap:8px }
 button:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
@@ -84,8 +80,7 @@ em { font-style:normal }.intro em { color:var(--blue); font-weight:400 }
 .pane+.pane { transform:rotateX(180deg) translateZ(2px) }
 .pane>* { width:100%; height:100%; display:block; object-fit:cover }
 .pane>.poster { position:absolute; inset:0 }
-.pane>video { position:relative; z-index:1; opacity:0; transition:opacity .25s }
-.pane.ready>video { opacity:1 }
+.pane>video { position:relative; z-index:1 }
 .pane::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 32px #a693e757; background:linear-gradient(118deg, transparent 37%,#fff4 42%, transparent 45%,#fff5 46%, transparent 57%) 110% 0 / 320% 100% no-repeat; animation:sheen 7s ease-in-out infinite }
 @keyframes sheen { 0%,60% { background-position:110% 0 } 95%,100% { background-position:-10% 0 } }
 .flip-hint { position:absolute; top:calc(100% + 13px); left:50%; translate:-50% 0; color:#51447a; font:600 12px/1.3 'Microsoft YaHei',sans-serif; white-space:nowrap; text-shadow:0 1px 6px white; pointer-events:none }
