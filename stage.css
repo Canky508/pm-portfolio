@@ -53,6 +53,12 @@ h1 svg { width:66%; position:absolute; right:-5%; bottom:-13%; color:#ff7847; tr
 .intro h2 { font-size:clamp(23px,2.2vw,33px); letter-spacing:.025em; line-height:1.45 }
 em { font-style:normal }.intro em { color:var(--blue); font-weight:400 }
 .bio { max-width:455px; width:90%; color:var(--secondary); font-size:clamp(15px,1.35vw,18px); line-height:1.88; margin-top:16px; min-height:5.64em; text-wrap:pretty }
+.persona-meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px }
+.persona-meta .tag { font:600 11px/1 Arial,sans-serif; letter-spacing:.08em; padding:5px 10px; border-radius:999px; background:#ffffffb8; border:1px solid var(--line); color:var(--ink); white-space:nowrap }
+.night .persona-meta .tag { background:#ffffff14 }
+.hobbies { display:flex; flex-wrap:wrap; margin-top:8px; font-size:13px; line-height:1.7; color:var(--secondary); letter-spacing:.02em }
+.hobbies span { white-space:nowrap }
+.hobbies span:not(:last-child)::after { content:'\00a0·'; margin-right:.35em }
 .switcher { align-self:start; margin:21px 0 12px; gap:12px }
 .switcher .round { width:32px; height:32px; border:1px solid var(--line); background:transparent }
 .switcher svg { width:15px }
@@ -74,6 +80,9 @@ em { font-style:normal }.intro em { color:var(--blue); font-weight:400 }
 .pane { backface-visibility:hidden; transform:translateZ(2px); border-radius:52% 52% 46% 46% / 31% 31% 23% 23%; overflow:hidden; background:#f6f4ef; box-shadow:0 0 0 3px #fff,0 0 0 6px #dbc7ff,0 0 0 7px #fff6e5,0 14px 36px #6d3ea14f }
 .pane+.pane { transform:rotateX(180deg) translateZ(2px) }
 .pane>* { width:100%; height:100%; display:block; object-fit:cover }
+.pane>.poster { position:absolute; inset:0 }
+.pane>video { position:relative; z-index:1; opacity:0; transition:opacity .25s }
+.pane.ready>video { opacity:1 }
 .pane::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 32px #a693e757; background:linear-gradient(118deg, transparent 37%,#fff4 42%, transparent 45%,#fff5 46%, transparent 57%) 110% 0 / 320% 100% no-repeat; animation:sheen 7s ease-in-out infinite }
 @keyframes sheen { 0%,60% { background-position:110% 0 } 95%,100% { background-position:-10% 0 } }
 .flip-hint { position:absolute; top:calc(100% + 13px); left:50%; translate:-50% 0; color:#51447a; font:600 12px/1.3 'Microsoft YaHei',sans-serif; white-space:nowrap; text-shadow:0 1px 6px white; pointer-events:none }
@@ -203,6 +212,15 @@ dialog p { line-height:1.85; margin-top:14px }dialog h2 { margin-top:10px }dialo
   .school { font-size:clamp(11px,2.85vw,14px); letter-spacing:0; line-height:1.7 }
   h1 { font-size:clamp(46px,11.5vw,66px); margin:12px 0 20px }.intro h2 { font-size:clamp(17px,4.6vw,25px) }
   .bio { font-size:clamp(13px,3.5vw,16px); line-height:1.75; margin-top:12px; min-height:7em; width:93% }
+  .persona-meta { margin-top:10px; gap:5px }
+  .persona-meta .tag { font-size:10px; padding:4px 8px }
+  .hobbies { font-size:11.5px; line-height:1.65; margin-top:6px }
+  .pane::after { animation:none }
+  .sky::before,.sky::after,.pendulum,.glints i,.twinkle,.actor::before,.saturn { animation:none }
+  .glints { filter:none }
+  .glints i { transform:scale(.82) rotate(-8deg); opacity:.82 }
+  .night .pane>* { filter:none }
+  dialog::backdrop { backdrop-filter:none; background:#111c3ccc }
   .actor { grid-row:1; width:87%; max-width:180px; translate:none }.figs { perspective:780px }
   .flip-hint { top:calc(100% + 10px); font-size:11px }
   .pane { box-shadow:0 0 0 2px #fff,0 0 0 4px #dac7ff,0 0 0 5px #fff6e5,0 12px 20px #794e982e }

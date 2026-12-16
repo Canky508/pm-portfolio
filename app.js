@@ -35,16 +35,33 @@ const play = $('#play');
 const mirror = $('.mirror', figs);
 const panes = all('.pane', mirror);
 const take = i => `assets/studio/take-${i + 1}`;
+const takeFor = i => (matchMedia('(max-width:760px)').matches ? `${take(i)}-m` : take(i));
 let clip, turn, swipe;
 let side = 0;
 let inView = false;
+let blocked = false;
+let unlockBound = false;
 let userPaused = Boolean(motion.matches || navigator.connection?.saveData);
 function updatePlay() {
-  const paused = userPaused;
+  const paused = userPaused || blocked;
   actor.classList.toggle('paused', paused);
   play.title = paused ? '播放并自动翻面' : '暂停播放和自动翻面';
   play.setAttribute('aria-label', play.title);
   play.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${paused ? 'M6 4v16l14-8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'}"/></svg>`;
+}
+function bindUnlock() {
+  if (unlockBound) return;
+  unlockBound = true;
+  const retry = event => {
+    if (!blocked) return;
+    if (event.target instanceof Element && event.target.closest('#play')) return;
+    blocked = false;
+    updatePlay();
+    syncPlayback();
+  };
+  for (const type of ['pointerdown', 'touchstart', 'keydown', 'click']) {
+    addEventListener(type, retry, {capture: true, passive: true});
+  }
 }
 function syncPlayback() {
   if (!clip || clip.error) return;
@@ -53,13 +70,46 @@ function syncPlayback() {
     return;
   }
   if (clip.ended) return applyPersona(state + 1);
+  if (blocked) { updatePlay(); return; }
   const video = clip;
-  if (!video.hasAttribute('src')) video.src = take(state) + '.mp4';
-  video.play().catch(error => {
+  if (!video.hasAttribute('src')) video.src = video.dataset.src;
+  video.playbackRate = state === 0 ? 1 : .8;
+  const promise = video.play();
+  if (promise && promise.catch) promise.catch(error => {
     if (video !== clip || error.name === 'AbortError') return;
+    if (error.name === 'NotAllowedError') {
+      blocked = true;
+      bindUnlock();
+      updatePlay();
+      return;
+    }
     userPaused = true;
     updatePlay();
   });
+}
+function preparePane(pane, i) {
+  const url = takeFor(i) + '.mp4';
+  const existing = $('video', pane);
+  if (existing && existing.dataset.src === url) return;
+  pane.classList.remove('ready');
+  pane.innerHTML = `<img class="poster" src="${take(i)}.webp" alt="" decoding="async"><video muted playsinline webkit-playsinline x5-playsinline disablepictureinpicture preload="auto" aria-label="${aspects[i][0]} · 虚拟形象短片"></video>`;
+  const video = $('video', pane);
+  video.dataset.src = url;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.setAttribute('muted', '');
+  video.setAttribute('playsinline', '');
+  const markReady = () => pane.classList.add('ready');
+  video.addEventListener('loadeddata', markReady);
+  video.addEventListener('playing', markReady);
+  video.src = url;
+  if (video.readyState >= 2) markReady();
+}
+function warmNext() {
+  if (state >= 0 && inView && !document.hidden && current < 0 && !dialog.open && !swipe && !(turn && turn.playState === 'running')) {
+    preparePane(panes[1 - side], (state + 1) % aspects.length);
+  }
 }
 function loadMotion(i, direction) {
   turn?.cancel();
@@ -73,18 +123,25 @@ function loadMotion(i, direction) {
   const pane = panes[side];
   old.setAttribute('aria-hidden', 'true');
   pane.removeAttribute('aria-hidden');
-  pane.innerHTML = `<video muted playsinline preload="none" poster="${take(i)}.webp" aria-label="${aspects[i][0]} · 虚拟形象短片"></video>`;
+  preparePane(pane, i);
   clip = $('video', pane);
+  if (!clip) {
+    play.hidden = true;
+    return;
+  }
   clip.muted = true;
   // Give the shorter takes a little more reading time.
   clip.defaultPlaybackRate = clip.playbackRate = i === 0 ? 1 : .8;
   clip.onended = syncPlayback;
   clip.ontimeupdate = function () {
-    if (this.duration) facesBox.style.setProperty('--progress', `${360 * this.currentTime / this.duration}deg`);
+    if (!this.duration) return;
+    facesBox.style.setProperty('--progress', `${360 * this.currentTime / this.duration}deg`);
+    if (this === clip && this.duration - this.currentTime < 1.4) warmNext();
   };
   clip.onerror = function () {
     if (this !== clip) return;
-    pane.innerHTML = `<img src="${take(i)}.webp" alt="${aspects[i][0]} · 虚拟形象">`;
+    pane.classList.remove('ready');
+    this.remove();
     play.hidden = true;
   };
   mirror.style.transform = `rotateX(${side * 180}deg)`;
@@ -107,7 +164,12 @@ function loadMotion(i, direction) {
   syncPlayback();
 }
 play.onclick = () => {
-  userPaused = !userPaused;
+  if (blocked) {
+    blocked = false;
+    userPaused = false;
+  } else {
+    userPaused = !userPaused;
+  }
   updatePlay();
   syncPlayback();
 };
@@ -307,7 +369,7 @@ function renderSectionVisual(key) {
   const [caption, images] = galleries[key];
   return `
     <div class="gallery" data-key="${key}">
-      ${images.map((name, i) => `<button type="button" aria-label="放大${key}第${i + 1}张"><img src="assets/${name}.webp" alt="${caption} ${i + 1}"></button>`).join('')}
+      ${images.map((name, i) => `<button type="button" aria-label="放大${key}第${i + 1}张"><img loading="lazy" decoding="async" src="assets/${name}.webp" alt="${caption} ${i + 1}"></button>`).join('')}
     </div>
     <small>${caption} · 点图放大（支持左右切换）</small>`;
 }

@@ -14,9 +14,10 @@
   }));
   let width, height, frame, visible = true, last = 0, clock = 0, mix = +night();
   let x = 0, y = 0, targetX = 0, targetY = 0, burst = null;
+  let panX = 0, panY = 0;
   function size() {
     width = layer.clientWidth; height = layer.clientHeight;
-    const ratio = Math.min(1.6, devicePixelRatio || 1);
+    const ratio = Math.min(width < 760 ? 1 : 1.6, devicePixelRatio || 1);
     canvas.width = width * ratio; canvas.height = height * ratio;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     start();
@@ -46,19 +47,24 @@
   }
   function draw(now) {
     frame = 0;
-    if (!reduce.matches && now-last < 1000/45) { frame=requestAnimationFrame(draw); return; }
+    if (!reduce.matches && now-last < (width < 760 ? 1000/24 : 1000/45)) { frame=requestAnimationFrame(draw); return; }
     const dt = Math.min(.055,(now-last)/1000);last=now;
     if(!reduce.matches) clock+=dt;
     const target = +night();
     mix = reduce.matches ? target : mix + Math.sign(target-mix)*Math.min(dt*1.5,Math.abs(target-mix));
     x += (targetX-x)*.07; y += (targetY-y)*.07;
-    const panX = reduce.matches ? 0 : x*13, panY = reduce.matches ? 0 : y*9;
-    layer.style.setProperty('--pan-x',`${-panX}px`); layer.style.setProperty('--pan-y',`${-panY}px`);
-    stage.style.setProperty('--portrait-x',`${panX*.43}px`);stage.style.setProperty('--portrait-y',`${panY*.45}px`);
+    if (Math.abs(targetX-x) < .002) x = targetX;
+    if (Math.abs(targetY-y) < .002) y = targetY;
+    const nextX = reduce.matches ? 0 : x*13, nextY = reduce.matches ? 0 : y*9;
+    if (nextX !== panX || nextY !== panY) {
+      panX = nextX; panY = nextY;
+      layer.style.setProperty('--pan-x',`${-panX}px`); layer.style.setProperty('--pan-y',`${-panY}px`);
+      stage.style.setProperty('--portrait-x',`${panX*.43}px`);stage.style.setProperty('--portrait-y',`${panY*.45}px`);
+    }
     ctx.clearRect(0,0,width,height);
     if (burst && now-burst.time > 1350) burst=null;
     const warp = burst ? Math.sin(Math.PI*(now-burst.time)/1350) : 0;
-    const count = width < 720 ? 148 : stars.length;
+    const count = width < 720 ? 56 : stars.length;
     for(let i=0;i<count;i++) {
       const p = stars[i];
       const d = (p.z+clock*.013)%1, depth = .18 + d*d;
