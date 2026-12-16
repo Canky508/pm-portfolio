@@ -49,20 +49,17 @@ let side = 0;
 let inView = false;
 let blocked = false;
 let unlockBound = false;
-let bridgeTries = 0;
-let videosPrefetched = false;
-let poolBox = null;
-const pool = new Map();
+let wxKicks = 0;
+let wxTimer = 0;
 const posterCache = [];
 let userPaused = Boolean(motion.matches);
 let playRetries = 0;
-let autoUnblockTries = 0;
 let retryTimer = 0;
 let playCheckTimer = 0;
-let unblockTimer = 0;
 let dwellTimer = 0;
 let dwellSecs = 0;
 let clipRate = 1;
+const isWeixin = /MicroMessenger/i.test(navigator.userAgent);
 function updatePlay() {
   const paused = userPaused || blocked;
   actor.classList.toggle('paused', paused);
@@ -76,17 +73,43 @@ function resumePlayback(force = false) {
   updatePlay();
   syncPlayback();
 }
-function tryWeixinUnlock() {
-  if (!window.WeixinJSBridge || bridgeTries >= 2) return false;
-  bridgeTries++;
+function clearBridgeTimer() {
+  clearTimeout(wxTimer);
+  wxTimer = 0;
+}
+function wxInvoke(callback) {
+  if (!window.WeixinJSBridge || typeof window.WeixinJSBridge.invoke !== 'function') return false;
   try {
-    window.WeixinJSBridge.invoke('getNetworkType', {}, () => {
-      if (!userPaused) resumePlayback(true);
-    });
+    window.WeixinJSBridge.invoke('getNetworkType', {}, callback);
     return true;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
+}
+// XWEB only lets muted video start from inside a bridge callback while the page has no gesture yet.
+function bridgeAttempt() {
+  if (userPaused) return;
+  const video = clip;
+  if (!video || video.error) return;
+  if (!inView || document.hidden || current >= 0 || dialog.open || swipe) return;
+  if (!video.paused && video.currentTime > 0) return;
+  const run = () => {
+    if (video !== clip || userPaused) return;
+    if (!video.paused && video.currentTime > 0) return;
+    blocked = false;
+    updatePlay();
+    syncPlayback();
+  };
+  if (!wxInvoke(run)) run();
+}
+function scheduleBridgeRetry(video, delay = 500) {
+  if (!isWeixin || wxKicks >= 12) return false;
+  clearBridgeTimer();
+  wxTimer = setTimeout(() => {
+    wxTimer = 0;
+    if (video !== clip || userPaused) return;
+    wxKicks++;
+    bridgeAttempt();
+  }, delay);
+  return true;
 }
 function bindUnlock() {
   if (unlockBound) return;
@@ -94,25 +117,29 @@ function bindUnlock() {
   const retry = event => {
     if (!blocked) return;
     if (event.target instanceof Element && event.target.closest('#play')) return;
-    bridgeTries = 0;
+    wxKicks = 0;
     playRetries = 0;
     resumePlayback(true);
   };
   for (const type of ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'keydown', 'click']) {
     addEventListener(type, retry, {capture: true, passive: true});
   }
-  document.addEventListener('WeixinJSBridgeReady', () => {
-    bridgeTries = 0;
-    tryWeixinUnlock();
-    if (!userPaused) resumePlayback(true);
-  }, false);
+  if (!isWeixin) return;
+  const ready = () => {
+    clearBridgeTimer();
+    wxKicks = 0;
+    bridgeAttempt();
+  };
+  // index.html binds WeixinJSBridgeReady in <head>, so the hook fires even if the bridge appears before this script runs.
+  if (window.__wxReady || window.WeixinJSBridge) ready();
+  else if (Array.isArray(window.__wxHooks)) window.__wxHooks.push(ready);
+  else document.addEventListener('WeixinJSBridgeReady', ready, false);
 }
 bindUnlock();
 function clearPlayTimers() {
   clearTimeout(retryTimer);
   clearTimeout(playCheckTimer);
-  clearTimeout(unblockTimer);
-  retryTimer = playCheckTimer = unblockTimer = 0;
+  retryTimer = playCheckTimer = 0;
 }
 function applyRate(video, i) {
   clipRate = video.duration > 1 ? Math.max(.7, Math.min(1, video.duration / HOLD)) : (i ? .8 : 1);
@@ -141,19 +168,6 @@ function armDwell() {
     applyPersona(state + 1);
   }, secs * 1000);
 }
-// Some in-app browsers refuse play() until the page has fully settled, so try again a little later.
-function retryAfterBlock(video) {
-  if (autoUnblockTries >= 2) return;
-  autoUnblockTries++;
-  clearTimeout(unblockTimer);
-  unblockTimer = setTimeout(() => {
-    if (video !== clip || !blocked || userPaused || clip.error) return;
-    blocked = false;
-    playRetries = 0;
-    updatePlay();
-    syncPlayback();
-  }, 1400 * autoUnblockTries);
-}
 function schedulePlayRetry(video, delay) {
   clearTimeout(retryTimer);
   retryTimer = setTimeout(() => {
@@ -170,10 +184,13 @@ function watchPlayback(video) {
       playRetries = 0;
       return;
     }
-    if (video.readyState < 2) return;
+    if (video.readyState < 2) {
+      if (isWeixin) scheduleBridgeRetry(video, 600);
+      return;
+    }
+    if (isWeixin && scheduleBridgeRetry(video, 150)) return;
     if (playRetries < 4) {
       playRetries++;
-      tryWeixinUnlock();
       schedulePlayRetry(video, 420 * playRetries);
       return;
     }
@@ -209,10 +226,10 @@ function syncPlayback() {
   }).catch(error => {
     if (video !== clip || !error || error.name === 'AbortError') return;
     if (error.name === 'NotAllowedError') {
-      blocked = true;
-      updatePlay();
-      tryWeixinUnlock();
-      retryAfterBlock(video);
+      if (!scheduleBridgeRetry(video, 450)) {
+        blocked = true;
+        updatePlay();
+      }
       return;
     }
     if (video.readyState < 2) return;
@@ -221,10 +238,10 @@ function syncPlayback() {
       schedulePlayRetry(video, 300 * playRetries);
       return;
     }
-    blocked = true;
-    updatePlay();
-    tryWeixinUnlock();
-    retryAfterBlock(video);
+    if (!scheduleBridgeRetry(video, 500)) {
+      blocked = true;
+      updatePlay();
+    }
   });
 }
 function makeVideo(url, i) {
@@ -245,32 +262,35 @@ function makeVideo(url, i) {
   video.dataset.src = url;
   return video;
 }
+function releasePane(pane) {
+  for (const v of all('video', pane)) {
+    v.onloadeddata = v.oncanplay = v.onplaying = v.onended = v.ontimeupdate = v.onerror = null;
+    v.pause();
+    v.removeAttribute('src');
+    try { v.load(); } catch (e) {}
+  }
+  pane.replaceChildren();
+  delete pane.dataset.persona;
+}
 function preparePane(pane, i) {
   const url = videoUrl(i);
   const existing = $('video', pane);
-  if (existing && !existing.error && (existing.querySelector('source') || existing.dataset.src === url)) {
+  if (pane.dataset.persona === String(i) && existing && !existing.error && (existing.querySelector('source') || existing.dataset.src === url)) {
     if (!existing.querySelector('source') && existing.getAttribute('src') !== url) existing.src = url;
     return;
   }
   pane.classList.remove('ready');
-  let video;
-  if (smallScreen.matches) {
-    const entry = pool.get(i);
-    if (entry && entry.url === url && !entry.video.error) video = entry.video;
-    else {
-      video = makeVideo(url, i);
-      pool.set(i, {url, video});
-    }
-  } else {
-    video = makeVideo(url, i);
-  }
+  releasePane(pane);
+  // XWEB will not start a <video> that was built off-screen and then moved in, so each persona gets a fresh element inside its own pane.
+  const video = makeVideo(url, i);
   const poster = document.createElement('img');
   poster.className = 'poster';
   poster.src = posterUrl(i);
   poster.alt = '';
   poster.decoding = 'async';
+  pane.dataset.persona = String(i);
   pane.replaceChildren(poster, video);
-  if (!video.hasAttribute('src')) video.src = url;
+  video.src = url;
   const markReady = () => {
     if (video.parentNode === pane) pane.classList.add('ready');
   };
@@ -285,30 +305,6 @@ function prefetchPosters() {
     img.src = posterUrl(i);
     posterCache.push(img);
   });
-}
-function prefetchVideos() {
-  if (!smallScreen.matches || motion.matches || navigator.connection?.saveData) return;
-  if (!poolBox) {
-    poolBox = document.createElement('div');
-    poolBox.className = 'video-pool';
-    poolBox.setAttribute('aria-hidden', 'true');
-    body.appendChild(poolBox);
-  }
-  aspects.forEach((_, i) => {
-    const url = videoUrl(i);
-    const entry = pool.get(i);
-    if (entry && entry.url === url && !entry.video.error) return;
-    if (entry && entry.video && entry.video.parentNode) entry.video.remove();
-    const video = makeVideo(url, i);
-    pool.set(i, {url, video});
-    poolBox.appendChild(video);
-    video.src = url;
-  });
-}
-function prefetchMedia() {
-  if (videosPrefetched) return;
-  videosPrefetched = true;
-  prefetchVideos();
 }
 function warmNext() {
   if (state >= 0 && inView && !document.hidden && current < 0 && !dialog.open && !swipe && !(turn && turn.playState === 'running')) {
@@ -339,8 +335,8 @@ function loadMotion(i, direction) {
   }
   blocked = false;
   playRetries = 0;
-  bridgeTries = 0;
-  autoUnblockTries = 0;
+  wxKicks = 0;
+  clearBridgeTimer();
   clip.muted = true;
   rewind(clip);
   // Normal-takes play a touch slower so every persona gets the same reading time.
@@ -356,10 +352,11 @@ function loadMotion(i, direction) {
     if (this !== clip) return;
     blocked = false;
     playRetries = 0;
+    wxKicks = 0;
+    clearBridgeTimer();
     clearPlayTimers();
     pane.classList.add('ready');
     updatePlay();
-    if (!videosPrefetched) setTimeout(prefetchMedia, 300);
   };
   clip.onended = syncPlayback;
   clip.ontimeupdate = function () {
@@ -386,7 +383,7 @@ function loadMotion(i, direction) {
   };
   mirror.style.transform = `rotateX(${side * 180}deg)`;
   if (old !== pane) {
-    if (motion.matches) old.replaceChildren();
+    if (motion.matches) releasePane(old);
     else {
       const angle = from + direction * 180;
       turn = mirror.animate([
@@ -394,7 +391,7 @@ function loadMotion(i, direction) {
         {transform:`rotateX(${angle + direction * 6}deg)`, offset:.76},
         {transform:`rotateX(${angle}deg)`}
       ], {duration:820, easing:'cubic-bezier(.42,0,.27,1)'});
-      turn.onfinish = () => { if (old !== panes[side]) old.replaceChildren(); };
+      turn.onfinish = () => { if (old !== panes[side]) releasePane(old); };
     }
   }
   tilt = 0;
@@ -409,10 +406,11 @@ play.onclick = () => {
     blocked = false;
     userPaused = false;
     playRetries = 0;
-    bridgeTries = 0;
+    wxKicks = 0;
   } else {
     userPaused = true;
   }
+  clearBridgeTimer();
   if (clip && clip.error) {
     delete clip.dataset.retrying;
     try { clip.load(); } catch (e) {}
@@ -429,22 +427,24 @@ function computeInView() {
 inView = computeInView();
 new IntersectionObserver(([entry]) => { inView = entry.intersectionRatio >= .1; syncPlayback(); }, {threshold:.1}).observe(figs);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && blocked) {
-    bridgeTries = 0;
-    tryWeixinUnlock();
+  if (!document.hidden) {
+    wxKicks = 0;
+    clearBridgeTimer();
   }
   syncPlayback();
+  if (!document.hidden && isWeixin && blocked && !userPaused) bridgeAttempt();
 });
 addEventListener('pageshow', () => {
-  if (blocked) {
-    bridgeTries = 0;
-    tryWeixinUnlock();
-  }
+  wxKicks = 0;
+  clearBridgeTimer();
   syncPlayback();
+  if (isWeixin && blocked && !userPaused) bridgeAttempt();
 });
 motion.addEventListener('change', () => {
   userPaused = motion.matches || Boolean(navigator.connection?.saveData);
   turn?.finish();
+  wxKicks = 0;
+  clearBridgeTimer();
   updatePlay();
   syncPlayback();
 });
@@ -460,8 +460,8 @@ function applyPersona(i) {
   if (clip && i === state && !clip.error) {
     blocked = false;
     playRetries = 0;
-    bridgeTries = 0;
-    autoUnblockTries = 0;
+    wxKicks = 0;
+    clearBridgeTimer();
     rewind(clip);
     return syncPlayback();
   }
