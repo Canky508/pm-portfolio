@@ -12,7 +12,10 @@
         window.__wxHooks.splice(0).forEach(function (fn) { try { fn(); } catch (e) {} });
       }
       if (window.WeixinJSBridge) ready();
-      else document.addEventListener('WeixinJSBridgeReady', ready, false);
+      else {
+        document.addEventListener('WeixinJSBridgeReady', ready, false);
+        window.addEventListener('WeixinJSBridgeReady', ready, false);
+      }
     })();
   </script>
   <title>谭倩琪 · Canky | 用户洞察与增长实践</title>
@@ -20,7 +23,7 @@
   <link rel="icon" href="assets/favicon.svg">
   <link rel="preload" as="image" href="assets/studio/take-1.webp?v=20261216i">
   <link rel="preload" as="image" href="assets/sky-day.webp">
-  <link rel="stylesheet" href="stage.css?v=20261216f">
+  <link rel="stylesheet" href="stage.css?v=20261217a">
   <link rel="stylesheet" href="reader.css?v=20261216e">
 </head>
 <body>
@@ -71,7 +74,7 @@
     <div class="saturn" aria-hidden="true"><i></i></div>
     <div class="glints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="figs" id="figs" tabindex="0" role="group" aria-roledescription="轮播" aria-label="五种形象，上下滑动或按方向键翻面">
-      <div class="pendulum"><div class="mirror"><div class="pane" data-persona="0"><img class="poster" src="assets/studio/take-1.webp?v=20261216i" alt=""><video autoplay muted playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" disablepictureinpicture preload="auto" aria-label="行动派 · 虚拟形象短片"><source src="assets/studio/take-1-m.mp4?v=20261216i" media="(max-width:760px)"><source src="assets/studio/take-1.mp4?v=20261216i"></video></div><div class="pane"></div></div></div>
+      <div class="pendulum"><div class="mirror"><div class="pane" data-persona="0"><img class="poster" src="assets/studio/take-1.webp?v=20261216i" alt=""><video autoplay muted playsinline webkit-playsinline x5-video-player-type="h5-page" x5-video-player-fullscreen="false" disablepictureinpicture preload="auto" aria-label="行动派 · 虚拟形象短片"><source src="assets/studio/take-1-m.mp4?v=20261216i" media="(max-width:760px)"><source src="assets/studio/take-1.mp4?v=20261216i"></video></div><div class="pane"></div></div></div>
     </div>
     <span class="flip-hint" aria-hidden="true">↕　上下翻面</span>
     <svg class="twinkle" viewBox="-20 -25 62 70" aria-hidden="true"><use href="#spark"/><use href="#spark" transform="translate(26 22) scale(.55)"/></svg>
@@ -90,7 +93,7 @@
 
 <script src="projects.js?v=20261216h"></script>
 <script src="exhibit.js?v=20261216e"></script>
-<script src="app.js?v=20261216k"></script>
+<script src="app.js?v=20261217a"></script>
 <script src="sky.js?v=20261216e"></script>
 </body>
 </html>

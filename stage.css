@@ -81,6 +81,9 @@ em { font-style:normal }.intro em { color:var(--blue); font-weight:400 }
 .pane>* { width:100%; height:100%; display:block; object-fit:cover }
 .pane>.poster { position:absolute; inset:0 }
 .pane>video { position:relative; z-index:1 }
+.pane>.motion { position:absolute; inset:0; z-index:2; pointer-events:none; opacity:0; transition:opacity .25s }
+.pane.fallback>.motion { opacity:1 }
+.pane.live>.motion,.actor.user-paused .pane>.motion { opacity:0 }
 .pane::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 32px #a693e757; background:linear-gradient(118deg, transparent 37%,#fff4 42%, transparent 45%,#fff5 46%, transparent 57%) 110% 0 / 320% 100% no-repeat; animation:sheen 7s ease-in-out infinite }
 @keyframes sheen { 0%,60% { background-position:110% 0 } 95%,100% { background-position:-10% 0 } }
 .flip-hint { position:absolute; top:calc(100% + 13px); left:50%; translate:-50% 0; color:#51447a; font:600 12px/1.3 'Microsoft YaHei',sans-serif; white-space:nowrap; text-shadow:0 1px 6px white; pointer-events:none }

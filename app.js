@@ -35,12 +35,14 @@ const play = $('#play');
 const mirror = $('.mirror', figs);
 const panes = all('.pane', mirror);
 const ASSET_V = '20261216i';
+const MOTION_V = '20261217a';
 const HOLD = 5.6;
 const take = i => `assets/studio/take-${i + 1}`;
 const smallScreen = matchMedia('(max-width:760px)');
 const takeFor = i => (smallScreen.matches ? `${take(i)}-m` : take(i));
 const videoUrl = i => `${takeFor(i)}.mp4?v=${ASSET_V}`;
 const posterUrl = i => `${take(i)}.webp?v=${ASSET_V}`;
+const motionUrl = i => `assets/studio/motion-${i + 1}.webp?v=${MOTION_V}`;
 // The markup ships the first take with its own <source> picks so the browser can start it as early as possible.
 const leadVideo = $('video', panes[0]);
 if (leadVideo && !leadVideo.querySelector('source')) leadVideo.dataset.src = videoUrl(0);
@@ -63,6 +65,7 @@ const isWeixin = /MicroMessenger/i.test(navigator.userAgent);
 function updatePlay() {
   const paused = userPaused || blocked;
   actor.classList.toggle('paused', paused);
+  actor.classList.toggle('user-paused', userPaused);
   play.title = paused ? '播放并自动翻面' : '暂停播放和自动翻面';
   play.setAttribute('aria-label', play.title);
   play.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${paused ? 'M6 4v16l14-8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'}"/></svg>`;
@@ -130,10 +133,11 @@ function bindUnlock() {
     wxKicks = 0;
     bridgeAttempt();
   };
-  // index.html binds WeixinJSBridgeReady in <head>, so the hook fires even if the bridge appears before this script runs.
-  if (window.__wxReady || window.WeixinJSBridge) ready();
-  else if (Array.isArray(window.__wxHooks)) window.__wxHooks.push(ready);
-  else document.addEventListener('WeixinJSBridgeReady', ready, false);
+  // Listen on both targets and always keep the hook: an early WeixinJSBridge can exist before the first clip does.
+  if (window.__wxReady) ready();
+  if (Array.isArray(window.__wxHooks)) window.__wxHooks.push(ready);
+  document.addEventListener('WeixinJSBridgeReady', ready, false);
+  window.addEventListener('WeixinJSBridgeReady', ready, false);
 }
 bindUnlock();
 function clearPlayTimers() {
@@ -253,8 +257,7 @@ function makeVideo(url, i) {
   video.setAttribute('muted', '');
   video.setAttribute('playsinline', '');
   video.setAttribute('webkit-playsinline', 'true');
-  video.setAttribute('x5-playsinline', 'true');
-  video.setAttribute('x5-video-player-type', 'h5');
+  video.setAttribute('x5-video-player-type', 'h5-page');
   video.setAttribute('x5-video-player-fullscreen', 'false');
   video.setAttribute('disablepictureinpicture', '');
   video.setAttribute('preload', 'auto');
@@ -263,14 +266,42 @@ function makeVideo(url, i) {
   return video;
 }
 function releasePane(pane) {
+  clearTimeout(pane._fbTimer);
+  pane._fbTimer = 0;
   for (const v of all('video', pane)) {
     v.onloadeddata = v.oncanplay = v.onplaying = v.onended = v.ontimeupdate = v.onerror = null;
     v.pause();
     v.removeAttribute('src');
     try { v.load(); } catch (e) {}
   }
+  pane.classList.remove('ready', 'live', 'fallback');
   pane.replaceChildren();
   delete pane.dataset.persona;
+}
+// Some WeChat builds reject every scripted play() and only start a clip on a real tap; a looping image keeps the stage moving meanwhile.
+function showMotionFallback(pane, i) {
+  if (!pane.isConnected) return;
+  let img = $('.motion', pane);
+  if (!img) {
+    img = document.createElement('img');
+    img.className = 'motion';
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = motionUrl(i);
+    pane.appendChild(img);
+  }
+  pane.classList.add('fallback');
+}
+function scheduleMotionFallback(pane, video, i) {
+  clearTimeout(pane._fbTimer);
+  pane._fbTimer = 0;
+  if (!(smallScreen.matches || isWeixin) || userPaused) return;
+  pane._fbTimer = setTimeout(() => {
+    pane._fbTimer = 0;
+    if (video !== clip || video !== $('video', pane) || userPaused) return;
+    if (!video.paused) return;
+    showMotionFallback(pane, i);
+  }, 900);
 }
 function preparePane(pane, i) {
   const url = videoUrl(i);
@@ -279,7 +310,7 @@ function preparePane(pane, i) {
     if (!existing.querySelector('source') && existing.getAttribute('src') !== url) existing.src = url;
     return;
   }
-  pane.classList.remove('ready');
+  pane.classList.remove('ready', 'live', 'fallback');
   releasePane(pane);
   // XWEB will not start a <video> that was built off-screen and then moved in, so each persona gets a fresh element inside its own pane.
   const video = makeVideo(url, i);
@@ -355,7 +386,7 @@ function loadMotion(i, direction) {
     wxKicks = 0;
     clearBridgeTimer();
     clearPlayTimers();
-    pane.classList.add('ready');
+    pane.classList.add('ready', 'live');
     updatePlay();
   };
   clip.onended = syncPlayback;
@@ -399,6 +430,7 @@ function loadMotion(i, direction) {
   play.hidden = false;
   updatePlay();
   syncPlayback();
+  scheduleMotionFallback(pane, clip, i);
 }
 play.onclick = () => {
   const stop = userPaused || blocked;
@@ -463,6 +495,7 @@ function applyPersona(i) {
     wxKicks = 0;
     clearBridgeTimer();
     rewind(clip);
+    scheduleMotionFallback(panes[side], clip, state);
     return syncPlayback();
   }
   state = (i + aspects.length) % aspects.length;
