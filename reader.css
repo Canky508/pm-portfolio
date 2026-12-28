@@ -408,6 +408,14 @@ dialog.proto-modal #popup {
   border: 0;
   background: #f4f7fc;
 }
+dialog.proto-modal.is-mobile #popup {
+  background: #070812;
+}
+dialog.proto-modal.is-mobile .proto-frame {
+  width: min(410px, 100%);
+  margin: 0 auto;
+  background: #06070d;
+}
 
 body:not(.night) #reader[data-project=nuola] { --blue:#b04424 }
 body:not(.night) #reader[data-project=starfun] { --blue:#266653 }
@@ -428,7 +436,7 @@ body:not(.night) #reader[data-project=tea] { --blue:#456126 }
   #reader { inset: 8px; padding: 0 14px 6vh; border-radius: 20px; }
   .readbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; padding: 12px 0 10px; }
   .readbar .exit { justify-self:start }
-  .stats b { font-size:clamp(18px,5vw,30px); white-space:nowrap }
+  .stats b { font-size:clamp(15px,4.3vw,26px); line-height:1.25; white-space:normal; word-break:keep-all }
   .block { scroll-margin-top:105px }
   .case-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
   .case-tabs button { padding: 8px 10px; font-size: 11px; }

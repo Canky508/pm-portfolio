@@ -5,39 +5,168 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; object-src 'none'">
-<title>哒乐星 · 校园组局交互原型</title>
+<title>哒乐星 · StarFun｜AI 原生校园陪伴与智能成局平台</title>
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<style>
-*{box-sizing:border-box} [hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 30% 35%,#d6ebde,#f5f4ed 75%);color:#284d42;font:14px 'Microsoft YaHei',sans-serif;display:flex;align-items:center;justify-content:center;gap:7vw;height:100dvh;overflow:hidden}
-button,input{font:inherit;color:inherit}button{background:none;border:none;padding:0;cursor:pointer}button:focus-visible{outline:2px solid #d59133}h1,h2,p{margin:0}h1{font-size:26px;margin:12px 0}p{line-height:1.8}small{color:#537369}
-.phone{--primary:#3e6f60;--surface:#fffef9;--accent:#edb749;position:relative;width:min(390px,55vw);height:min(800px,95dvh);border:6px solid #fffdf8;border-radius:38px;overflow:hidden;background:#eff3ea;box-shadow:0 18px 48px #18493025;isolation:isolate;color:var(--primary);user-select:none}
-.status{position:absolute;top:12px;left:23px;right:23px;display:flex;justify-content:space-between;font-size:11px;font-weight:700;z-index:20;pointer-events:none}
-.bottom-nav{display:flex;position:absolute;bottom:0;left:0;right:0;padding:7px 8px max(10px,env(safe-area-inset-bottom));z-index:12;background:var(--surface);border-top:1px solid #23453616;align-items:center}
-.bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;opacity:.7}.bottom-nav [aria-pressed=true]{opacity:1;font-weight:bold}.bottom-nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.bottom-nav .new{opacity:1}.new span{width:41px;height:41px;border-radius:50%;background:var(--primary);color:white;font-size:26px;display:grid;place-items:center}
-#phone .t2-full{bottom:65px;padding-bottom:12px}#phone .t2-hi-layer,#phone .t2-list{bottom:65px}#phone .t2-hi-layer{z-index:35}#phone .t2-full,#phone .t2-list{touch-action:pan-y}#phone .t2-quick{touch-action:pan-x}#phone .t2-macts button:disabled{opacity:.45}
-.guide{width:260px}.guide p{margin:0 0 20px}.guide button,.choice,.solid,.back{border-radius:14px;padding:12px 14px;font-weight:600;display:block;background:#ffffffca;margin:9px 0;width:100%;text-align:left}.guide button:hover,.choice:hover,.back:hover{background:#f5e8bf}.guide small{display:block;margin-top:20px;line-height:1.7}
-#sheet{position:absolute;z-index:9;inset:0 0 62px;overflow:auto;overscroll-behavior:contain;padding:50px 16px 24px;background:linear-gradient(#e3ecd8,#fbfbf5 165px);touch-action:pan-y}#sheet p{margin:12px 0;color:#526d62}#sheet h2{margin:8px 0 12px}.solid{background:#376c5c;color:white;text-align:center}.back{width:auto;border-radius:24px;padding:9px 15px}.choice{line-height:1.6;box-shadow:0 4px 20px #2446370b}.choice img{width:100%;aspect-ratio:1.9;object-fit:cover;border-radius:12px;display:block;margin-bottom:12px}.choice small{display:block;font-weight:400;margin-top:5px}
-@media(max-width:690px){.guide{display:none}.phone{height:100dvh;width:100vw;border:0;border-radius:0}}@media(max-height:500px){.guide{display:none}.phone{height:100dvh;border:0;border-radius:0}}
-</style>
+<link rel="stylesheet" href="shell.css?v=20261228a">
 </head>
 <body>
 <main id="phone" class="phone" data-current-page="map">
-  <div class="status">9:41 <span>▂▄▆　◉　▰</span></div>
-  <section class="app-page" id="sheet" hidden></section>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></symbol>
+      <symbol id="ico-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16"/></symbol>
+      <symbol id="ico-square" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+      <symbol id="ico-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4ZM8 8h8M8 12h5"/></symbol>
+      <symbol id="ico-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="status"><span>9:41</span><span>5G &nbsp; ◉ &nbsp; 🔋</span></div>
+
+  <section id="page-square" class="app-page" hidden aria-label="广场页面">
+    <header class="page-head">
+      <span class="small-title">GOOD TIMES, TOGETHER</span>
+      <h2>广场</h2>
+      <p>把好时光，分享给同路人。</p>
+    </header>
+    <div class="main-tabs" role="tablist" aria-label="广场内容">
+      <button type="button" class="on" data-square-tab="activities" role="tab" aria-selected="true">活动</button>
+      <button type="button" data-square-tab="posts" role="tab" aria-selected="false">动态</button>
+    </div>
+    <label class="page-search">
+      <svg class="icon" aria-hidden="true"><use href="#ico-search"/></svg>
+      <input id="square-query" placeholder="找场活动，或一段好时光" aria-label="搜索广场">
+    </label>
+    <div id="square-filters"></div>
+    <div id="square-activities"></div>
+    <div id="square-posts" hidden></div>
+  </section>
+
+  <section id="page-messages" class="app-page" hidden aria-label="消息页面">
+    <header class="page-head">
+      <span class="small-title">A LITTLE CLOSER</span>
+      <h2>消息</h2>
+      <p>每一次回应，都是新的相遇。</p>
+    </header>
+    <div class="hub-icons">
+      <button type="button" data-hub="likes"><span class="hub-icon">♡</span><span class="unread-dot"></span>赞与收藏</button>
+      <button type="button" data-hub="follows"><span class="hub-icon"><svg class="icon"><use href="#ico-user"/></svg></span>新增关注</button>
+      <button type="button" data-hub="comments"><span class="hub-icon"><svg class="icon"><use href="#ico-chat"/></svg></span><span class="unread-dot"></span>评论与回复</button>
+    </div>
+    <label class="page-search">
+      <svg class="icon" aria-hidden="true"><use href="#ico-search"/></svg>
+      <input id="thread-query" placeholder="搜索联系人或群聊" aria-label="搜索会话">
+    </label>
+    <div class="mg-region"></div>
+    <div class="manage-links">
+      <button type="button" data-manage="activities"><svg class="icon"><use href="#ico-square"/></svg>我的活动<span>›</span></button>
+      <button type="button" data-manage="mates"><svg class="icon"><use href="#ico-map"/></svg>我的搭子<span>›</span></button>
+    </div>
+    <div class="page-section-title">
+      <span>最近聊天</span>
+      <button type="button" id="unread-only" aria-pressed="false" style="font-size:11px;opacity:.65">只看未读</button>
+    </div>
+    <div id="thread-list"></div>
+    <p class="messages-footer">有空的时候，和朋友说声嗨。</p>
+  </section>
+
+  <section id="page-profile" class="app-page" hidden aria-label="我的页面">
+    <div class="profile-header">
+      <div class="profile-scenery" aria-hidden="true"></div>
+      <div class="profile-top">
+        <span>MY SUNNY CLEARING</span>
+        <button type="button" class="quiet-icon" id="profile-settings" aria-label="设置"><span style="font-size:18px">⚙</span></button>
+      </div>
+      <div class="profile-identity">
+        <span class="round-avatar"><img src="assets/rc-avFemale.webp" alt="小禾头像"></span>
+        <div>
+          <h2 id="profile-name">小禾</h2>
+          <p>南京大学 · 2028 届 · 已认证</p>
+        </div>
+        <button type="button" class="edit-profile" id="edit-profile">编辑资料</button>
+      </div>
+      <div id="profile-fact-groups">
+        <section class="personal-information">
+          <div class="personal-tags">
+            <span data-info="gender">♀ 女生</span>
+            <span data-info="age">20 岁</span>
+            <span data-info="mbti">INFP</span>
+            <span data-info="zodiac">双鱼座</span>
+          </div>
+        </section>
+        <section class="profile-interests-group">
+          <h3>兴趣标签</h3>
+          <div class="interest-tags"><span>户外散步</span><span>胶片摄影</span><span>草坪民谣</span></div>
+        </section>
+      </div>
+      <p class="profile-bio" id="profile-bio">喜欢散步、拍照，和有意思的人一起，发现日常里小小的快乐。</p>
+    </div>
+
+    <div class="profile-stats">
+      <button type="button" data-profile-list="关注"><strong>36</strong>关注</button>
+      <button type="button" data-profile-list="粉丝"><strong>128</strong>粉丝</button>
+      <button type="button" data-profile-list="评价"><strong>98</strong>评价</button>
+    </div>
+
+    <div id="sia-me-inject">
+      <div class="sia-slots">
+        <button type="button" class="sia-slot-card highlight" data-me-act="cert">
+          <svg width="18" height="18" viewBox="0 0 24 24"></svg>
+          <span class="sia-slot-t">认证中心</span>
+        </button>
+        <button type="button" class="sia-slot-card" data-me-toast="加入我们">
+          <svg width="18" height="18" viewBox="0 0 24 24"></svg>
+          <span class="sia-slot-t">加入我们</span>
+        </button>
+        <button type="button" class="sia-slot-card" data-me-toast="产品建议">
+          <svg width="18" height="18" viewBox="0 0 24 24"></svg>
+          <span class="sia-slot-t">产品建议</span>
+        </button>
+      </div>
+      <div class="sia-invite-strip">
+        <div class="sia-strip-ip"><img src="assets/rc-leleEnv.webp" alt="乐乐捧邀请函"></div>
+        <div class="sia-strip-copy">
+          <div class="sia-strip-t">邀请同校好友加入</div>
+          <div class="sia-strip-s">剩余 3 张邀请函 · 发给微信里的 TA 吧</div>
+        </div>
+        <button type="button" class="sia-strip-cta" data-me-act="send">去邀请 →</button>
+      </div>
+    </div>
+
+    <div class="main-tabs profile-content-tabs" role="tablist" aria-label="我的内容">
+      <button type="button" class="on" data-profile-tab="saved" role="tab" aria-selected="true">收藏</button>
+      <button type="button" data-profile-tab="posts" role="tab" aria-selected="false">动态</button>
+      <button type="button" data-profile-tab="activities" role="tab" aria-selected="false">活动</button>
+      <button type="button" data-profile-tab="mates" role="tab" aria-selected="false">搭子贴</button>
+    </div>
+    <div id="profile-records"></div>
+  </section>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
   <nav class="bottom-nav" aria-label="校园导航">
-    <button data-page="map" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>地图</button>
-    <button data-page="square"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>广场</button>
-    <button class="new" data-page="create" aria-label="发起组局"><span>＋</span></button>
-    <button data-page="messages"><svg viewBox="0 0 24 24"><path d="M3 4h18v14H9l-6 4zM8 9h8m-8 4h5"/></svg>消息</button>
-    <button data-page="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>我的</button>
+    <button type="button" class="active" data-tab="地图" data-page="map" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>地图</button>
+    <button type="button" data-tab="广场" data-page="square" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>广场</button>
+    <button type="button" class="publish" data-page="create" aria-label="AI 帮发布"><span>＋</span></button>
+    <button type="button" data-tab="消息" data-page="messages" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h18v14H9l-6 4zM8 9h8m-8 4h5"/></svg>消息</button>
+    <button type="button" data-tab="我的" data-page="profile" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>我的</button>
   </nav>
 </main>
+
 <aside class="guide">
-  <small>STARFUN　/　交互原型</small><h1>在校园里找个搭子</h1>
-  <p>拖动地图，点开附近的邀约。可以先打个招呼，也可以在详情里申请加入，体验双方确认的过程。</p>
-  <button data-route="invite">01　查看羽毛球邀约　↗</button><button data-route="list">02　按兴趣筛选搭子　↗</button><button data-route="world">03　俯瞰整座校园　↗</button><button data-route="map">↺　回到出发点</button>
-  <small>虚拟校园 · 仅演示，不获取定位、不发送消息。退出预览后清空本次操作。</small>
+  <small>哒乐星 · STARFUN &nbsp;/&nbsp; 交互原型</small>
+  <h1>AI 原生校园陪伴与智能成局平台</h1>
+  <p>体验 2.5D 四季浮岛校园地图、双 IP 场景 AI 助手（乐乐 &amp; 哒哒）、广场许愿池、群聊智能嘴替与 @乐乐 破冰游戏、以及校园星图 3D 手账。</p>
+  <button type="button" data-tour="lele">01　唤起地图 AI 助手乐乐　↗</button>
+  <button type="button" data-tour="fly">02　俯瞰 2.5D 六域浮岛世界　↗</button>
+  <button type="button" data-tour="wish">03　广场许愿池 &amp; 哒哒助手　↗</button>
+  <button type="button" data-tour="chat">04　群聊私人嘴替 &amp; @乐乐 破冰　↗</button>
+  <button type="button" data-tour="star">05　校园星图 &amp; 3D 手账相册　↗</button>
+  <button type="button" data-tour="reset">↺　回到出发点</button>
+  <small>纯前端离线交互演示（虚构样例 · 零外部请求）。退出预览后状态自动重置。</small>
 </aside>
-<script src="map.js"></script>
-<script src="flow.js"></script>
-</body></html>
+
+<script src="map.js?v=20261228a"></script>
+<script src="flow.js?v=20261228a"></script>
+</body>
+</html>

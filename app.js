@@ -26,7 +26,7 @@ const aspects = [
   ['行动派', '用户洞察 × 增长思维', '我喜欢从一句「为什么」开始。把想法做成产品，再回到用户身边，听听他们怎么说。'],
   ['故事编织者', '想象力 × 叙事感', '我喜欢摄影和漫画。做漫芽时，我先写下一个悬念，再把英语练习藏进剧情里。'],
   ['田野观察者', '好奇心 × 共情力', '调研柑普茶时，除了问「买过吗」，我还想知道：最早是谁向你推荐了柑普茶？'],
-  ['产品造梦师', '结构感 × 执行力', '我爱把想法画成能点的原型。在哒乐星，我把「先聊聊」和「确定参加」拆成了两步。'],
+  ['产品造梦师', '结构感 × 执行力', '我爱把想法画成能点的原型，再把场景化 AI 智能体融进使用流程。在哒乐星 StarFun AI，我把「先聊聊」和「确定参加」拆成两步，并加上了能帮大家选局和破冰的校园智能体。'],
   ['增长探路者', '商业直觉 × 数据判断', '回访挪啦用户时，42 人提到 AI 推荐。我顺着这条线索，调整了内容获客方向。']
 ];
 
@@ -586,11 +586,13 @@ function renderLightbox() {
 
 function openProtoModal(title, url) {
   resetDialogClasses();
+  const isMobileProto = url.startsWith('demo/koi/') || url.startsWith('demo/gift/');
   dialog.classList.add('proto-modal');
+  if (isMobileProto) dialog.classList.add('is-mobile');
   $('#popup').innerHTML = `
     <div class="proto-bar">
       <strong>${title} · 站内交互预览</strong>
-      ${title === '哒乐星' ? '<small>拖动地图 · 点邀约试报名</small>' : title === '金灵酒鬼' ? '<small>示例数据</small>' : ''}
+      ${title.startsWith('哒乐星') ? '<small>拖动 2.5D 浮岛 · 体验双 IP 场景 AI 智能体</small>' : title === '金灵酒鬼' ? '<small>示例数据</small>' : isMobileProto ? '<small>小红书小工具新版首页预览</small>' : ''}
     </div>
     <iframe class="proto-frame" src="${url}" title="${title} 交互原型"></iframe>`;
   dialog.showModal();
@@ -637,8 +639,8 @@ $('.jump').onclick = () => {
 const galleries = {
   '先看全貌，再挑重点': ['研迹 · 分析总览 / 主题聚类 / 研究趋势与方法', ['yanji-overview','yanji-topics','yanji-trends']],
   产品定位: ['挪啦 · 应用商店展示', ['nuola-2', 'nuola-3', 'nuola-4']],
-  机制与原型: ['哒乐星 · 设计室地图 / 邀约 / 打招呼', ['sf-map', 'sf-event', 'sf-chat']],
-  两种开场: ['抖音兴趣卡 · 求职与圣诞宣传海报', ['card-koi', 'card-gift']],
+  '机制与原型': ['哒乐星 · 地图 / 邀约 / 打招呼', ['sf-map', 'sf-event', 'sf-chat']],
+  两种开场: ['双平台兴趣卡 · 求职与圣诞宣传海报', ['card-koi', 'card-gift']],
   从酒标到邀请卡: ['金灵酒鬼 · 首页 / 识酒 / 配菜 / 邀请卡', ['jl-home', 'jl-wine', 'jl-food', 'jl-share']],
   学习设计: ['漫芽 · 首页 / 漫画阅读 / 词义训练', ['yaya-home', 'yaya-comic', 'yaya-meaning']]
 };
