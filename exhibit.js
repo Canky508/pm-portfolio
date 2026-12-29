@@ -1,7 +1,7 @@
 // Each cover uses its own visual evidence. Product screens and posters are local exports.
 function cover(key) {
   const img = (file, alt = '') => `<img decoding="async" fetchpriority="low" src="${file}" alt="${alt}">`;
-  const shot = (name, alt) => img(`assets/${name}.webp`, alt);
+  const shot = (name, alt) => img(`assets/${name}.webp${name.startsWith('yaya-') ? '?v=20261229a' : ''}`, alt);
   const device = (name, alt) => `<span class="device">${shot(name, alt)}</span>`;
   switch (key) {
     case 'nuola': return `<span class="pulse"></span>${device('nuola-price-before', '现行价格页')}${device('nuola-price-after', '会员页重构设计稿')}<span class="bell">${shot('icon-nuola')}<b>挪啦</b>重要短信提醒</span>`;

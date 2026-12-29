@@ -676,7 +676,7 @@ function renderSectionVisual(key) {
   const [caption, images] = galleries[key];
   return `
     <div class="gallery" data-key="${key}">
-      ${images.map((name, i) => `<button type="button" aria-label="放大${key}第${i + 1}张"><img loading="lazy" decoding="async" src="assets/${name}.webp" alt="${caption} ${i + 1}"></button>`).join('')}
+      ${images.map((name, i) => `<button type="button" aria-label="放大${key}第${i + 1}张"><img loading="lazy" decoding="async" src="assets/${name}.webp${name.startsWith('yaya-') ? '?v=20261229a' : ''}" alt="${caption} ${i + 1}"></button>`).join('')}
     </div>
     <small>${caption} · 点图放大（支持左右切换）</small>`;
 }

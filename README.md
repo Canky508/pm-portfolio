@@ -2,7 +2,7 @@
 
 一个纯静态、无构建步骤的个人作品集网站：首屏是五态人格与镜像翻面短片，下方是精选作品墙，点击任一作品进入同页阅读抽屉，站内可直接打开交互原型。
 
-线上地址：<https://canky508.github.io/pm-portfolio/>
+线上主地址：<https://dalexing-starfun.site/portfolio/>（自托管，需单独同步 `/opt/portfolio`）；GitHub Pages 备用地址：<https://canky508.github.io/pm-portfolio/>（推送 `master` 后自动更新）。
 
 ## 页面内容
 
@@ -62,7 +62,7 @@ python -m http.server 8080
 
 ## 部署
 
-本站由 `master` 分支根目录通过 GitHub Pages 发布。更新后：
+本站由 `master` 分支根目录通过 GitHub Pages 发布备用镜像；`dalexing-starfun.site/portfolio/` 是独立静态托管，推送 GitHub **不会**自动同步主站。更新 GitHub Pages：
 
 ```bash
 git add <改动文件>
