@@ -28,7 +28,7 @@
 
 ## 本地预览
 
-直接双击 `index.html` 即可打开；所有资源都在本地，不依赖构建或 CDN。也可以起一个静态服务：
+首页可直接双击 `index.html` 打开；第一话试读需要加载本地 `story.json`，请用静态 HTTP 服务运行（`file://` 下浏览器通常会拦截 JSON 读取）。所有资源均在本地，不依赖构建或 CDN：
 
 ```bash
 python -m http.server 8080
@@ -48,7 +48,7 @@ python -m http.server 8080
 - `assets/studio/take-*.mp4`、`take-*.webp`、`face-*.webp`：五态人格短片、海报与切换头像
 - `demo/`：六个可离线运行的站内交互原型
   - `demo/starfun/`：哒乐星 · StarFun 交互原型（AI 原生校园陪伴与智能成局平台：2.5D 六域浮岛地图、双 IP 场景 AI 助手乐乐/哒哒、广场许愿池、群聊嘴替与 @乐乐 破冰游戏、校园星图 3D 手账）
-  - `demo/yaya/`：漫芽学英语 H5 试读
+  - `demo/yaya/first-episode.html`：漫芽学英语第一话网页版入口（书卡与 35 屏条漫、配音、学习练习；网页进度不与微信同步）；`demo/yaya/episode-01/` 为从项目本地试读素材挑选的静态资源，原 `demo/yaya/index.html` 保留为旧版 H5 原型
   - `demo/jinling/`：金灵酒鬼示例流程（示例数据，不调用真实 AI）
   - `demo/koi/`：轻互动兴趣卡 · 求职锦鲤抽签（小红书小工具新版「锦鲤洞洞乐」）
   - `demo/gift/`：轻互动兴趣卡 · 抽象圣诞盲盒屋（小红书小工具新版）

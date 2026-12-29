@@ -7,7 +7,7 @@ function cover(key) {
     case 'nuola': return `<span class="pulse"></span>${device('nuola-price-before', '现行价格页')}${device('nuola-price-after', '会员页重构设计稿')}<span class="bell">${shot('icon-nuola')}<b>挪啦</b>重要短信提醒</span>`;
     case 'starfun': return `${shot('sf-map', '设计室新版校园地图')}${device('sf-event', '地图中的羽毛球邀约')}${device('sf-list', '搭子列表')}`;
     case 'cards': return `<span class="constellation">✦　 ·　 ✧</span>${shot('card-koi', '今日求职锦鲤签海报')}${shot('card-gift', '快来拆你的圣诞礼物海报')}`;
-    case 'yaya': return `${img('demo/yaya/assets/mina.webp')}${device('yaya-comic', '漫画中的语境猜义')}${img('demo/yaya/assets/leo.webp')}<span class="speech">evidence of ...</span>${img('assets/yaya-sticker.webp')}`;
+    case 'yaya': return `${img('demo/yaya/episode-01/book-cover.jpg', '斯居戴里小姐封面')}${device('yaya-comic', '第一话漫画听读')}${img('demo/yaya/episode-01/reading-cat.png', '芽芽陪读形象')}`;
     case 'jinling': return `<span class="bar-title">JINLING<br><i>After Hours</i></span>${img('assets/ip-jinling.webp','金灵酒鬼调酒师形象')}${device('jl-home', '拍照识酒入口')}`;
     case 'review': return `<span class="graph-label">知识图谱<small>13 个议题<br>30 条跨议题连线</small></span>${shot('review-graph', '服务企业国际化研究中的 13 个议题及其联系')}`;
     case 'yanji': return `${shot('yanji-overview', '研迹分析总览')}${shot('yanji-topics', '研迹主题聚类')}`;

@@ -1,0 +1,2869 @@
+{
+ "pages": [
+  {
+   "key": "S1-01",
+   "speaker": "旁白",
+   "parts": [
+    {
+     "en": "The royal capital, autumn.",
+     "zh": "王都，秋夜。",
+     "box": [
+      276,
+      26,
+      528,
+      118
+     ],
+     "shape": "narration",
+     "words": [
+      {
+       "id": "royal",
+       "box": [
+        113,
+        41,
+        90,
+        40
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S1-01-1.png",
+      "box": [
+       276,
+       26,
+       529,
+       119
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S1-01.mp3",
+   "base": "S1-01.webp",
+   "hard": null,
+   "seconds": 2.086
+  },
+  {
+   "key": "S1-02",
+   "speaker": "少女",
+   "parts": [
+    {
+     "en": "Take it back, Henri. It is too precious for a soldier's pay.",
+     "zh": "拿回去吧，亨利。太贵重了，光靠那点军饷，你哪儿买得起？",
+     "box": [
+      44,
+      26,
+      690,
+      206
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "precious",
+       "box": [
+        95,
+        111,
+        159,
+        44
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S1-02-1.png",
+      "box": [
+       44,
+       26,
+       691,
+       242
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S1-02.mp3",
+   "base": "S1-02.webp",
+   "hard": null,
+   "seconds": 5.0455
+  },
+  {
+   "key": "S1-03",
+   "speaker": "亨利",
+   "parts": [
+    {
+     "en": "Keep it.",
+     "zh": "留着。",
+     "box": [
+      776,
+      26,
+      260,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S1-03-1.png",
+      "box": [
+       776,
+       26,
+       261,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "I would rather see it on you than a medal on my chest.",
+     "zh": "比起自己胸前挂着勋章，我更想看你戴着它。",
+     "box": [
+      380,
+      170,
+      656,
+      196
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "medal",
+       "box": [
+        217,
+        106,
+        113,
+        42
+       ]
+      },
+      {
+       "id": "chest",
+       "box": [
+        452,
+        106,
+        96,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S1-03-2.png",
+      "box": [
+       380,
+       170,
+       657,
+       232
+      ]
+     },
+     "cue": 1.035
+    }
+   ],
+   "audio": "S1-03.mp3",
+   "base": "S1-03.webp",
+   "hard": {
+    "clauses": [
+     {
+      "text": "Keep it. ",
+      "role": "祈使句（先把吊坠按回对方掌心）"
+     },
+     {
+      "text": "I would rather see it on you ",
+      "role": "主句：would rather do sth＝宁愿做某事"
+     },
+     {
+      "text": "than a medal on my chest.",
+      "role": "比较的另一项：[see] a medal on my chest"
+     }
+    ],
+    "skeleton": "would rather see it on you",
+    "skeletonZh": "宁愿看它戴在你身上",
+    "note": "比较的是两幅画面：see it on you（看你戴着吊坠），和 [see] a medal on my chest（看自己胸前挂着勋章）。than 后省去了重复的 see。"
+   },
+   "seconds": 5.09
+  },
+  {
+   "key": "S1-04",
+   "speaker": "少女",
+   "parts": [
+    {
+     "en": "Henri—!",
+     "zh": "亨利——！",
+     "box": [
+      636,
+      904,
+      400,
+      208
+     ],
+     "shape": "burst",
+     "words": [],
+     "layer": {
+      "src": "S1-04-1.png",
+      "box": [
+       633,
+       901,
+       407,
+       215
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S1-04.mp3",
+   "base": "S1-04.webp",
+   "hard": null,
+   "seconds": 1.373
+  },
+  {
+   "key": "S1-05",
+   "speaker": "巡夜队长",
+   "parts": [
+    {
+     "en": "I heard a scream!",
+     "zh": "我听见一声尖叫！",
+     "box": [
+      596,
+      26,
+      440,
+      244
+     ],
+     "shape": "burst",
+     "words": [
+      {
+       "id": "scream",
+       "box": [
+        231,
+        103,
+        132,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S1-05-1.png",
+      "box": [
+       593,
+       23,
+       447,
+       251
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Halt! Who goes there?",
+     "zh": "站住！什么人？",
+     "box": [
+      520,
+      286,
+      516,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "halt",
+       "box": [
+        63,
+        45,
+        78,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S1-05-2.png",
+      "box": [
+       520,
+       286,
+       517,
+       164
+      ]
+     },
+     "cue": 0.855
+    }
+   ],
+   "audio": "S1-05.mp3",
+   "base": "S1-05.webp",
+   "hard": null,
+   "seconds": 2.3683
+  },
+  {
+   "key": "S1-06",
+   "speaker": "旁白",
+   "parts": [
+    {
+     "en": "Three robbed, three dead—before dawn.",
+     "zh": "天亮前，三人遭劫，三人丧命。",
+     "box": [
+      172,
+      14,
+      736,
+      116
+     ],
+     "shape": "narration",
+     "words": [
+      {
+       "id": "dawn",
+       "box": [
+        593,
+        41,
+        93,
+        38
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S1-06-1.png",
+      "box": [
+       172,
+       14,
+       737,
+       117
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S1-06.mp3",
+   "base": "S1-06.webp",
+   "hard": null,
+   "seconds": 3.5344
+  },
+  {
+   "key": "S2-01",
+   "speaker": "旁白",
+   "parts": [
+    {
+     "en": "The next morning. The palace.",
+     "zh": "次日清晨，王宫。",
+     "box": [
+      241,
+      26,
+      598,
+      118
+     ],
+     "shape": "narration",
+     "words": [],
+     "layer": {
+      "src": "S2-01-1.png",
+      "box": [
+       241,
+       26,
+       599,
+       119
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S2-01.mp3",
+   "base": "S2-01.webp",
+   "hard": null,
+   "seconds": 1.9849
+  },
+  {
+   "key": "S2-02",
+   "speaker": "拉雷尼",
+   "parts": [
+    {
+     "en": "Sire, the thief strikes in darkness and vanishes in it.",
+     "zh": "陛下，贼在暗处下手，又消失在暗处。",
+     "box": [
+      388,
+      26,
+      648,
+      196
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "darkness",
+       "box": [
+        88,
+        106,
+        157,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S2-02-1.png",
+      "box": [
+       388,
+       26,
+       649,
+       197
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Give me a special court, and I will burn his shadow out of this city.",
+     "zh": "赐我一个特别法庭，我要把他的影子从城里烧干净。",
+     "box": [
+      252,
+      238,
+      784,
+      200
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "shadow",
+       "box": [
+        264,
+        108,
+        139,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S2-02-2.png",
+      "box": [
+       252,
+       238,
+       785,
+       236
+      ]
+     },
+     "cue": 3.435
+    }
+   ],
+   "audio": "S2-02.mp3",
+   "base": "S2-02.webp",
+   "hard": null,
+   "seconds": 7.0461
+  },
+  {
+   "key": "S2-03",
+   "speaker": "国王",
+   "parts": [
+    {
+     "en": "And the poets, Mademoiselle de Scudéri?",
+     "zh": "那诗人们呢，斯居戴里小姐？",
+     "box": [
+      44,
+      26,
+      628,
+      194
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-03-1.png",
+      "box": [
+       44,
+       26,
+       629,
+       195
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "While the city bolts its doors, what poem do you write?",
+     "zh": "全城都在闩门的时候，您写什么诗？",
+     "box": [
+      44,
+      236,
+      692,
+      198
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "poem",
+       "box": [
+        219,
+        106,
+        106,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S2-03-2.png",
+      "box": [
+       44,
+       236,
+       693,
+       234
+      ]
+     },
+     "cue": 3.435
+    }
+   ],
+   "audio": "S2-03.mp3",
+   "base": "S2-03.webp",
+   "hard": {
+    "clauses": [
+     {
+      "text": "And the poets, Mademoiselle de Scudéri? ",
+      "role": "承上省略的问句 + 称呼语（“那诗人呢？”）"
+     },
+     {
+      "text": "While the city bolts its doors, ",
+      "role": "while 时间状语从句：全城闩门的时候"
+     },
+     {
+      "text": "what poem do you write?",
+      "role": "特殊疑问句（what + 助动词 do + 主语）"
+     }
+    ],
+    "skeleton": "what poem do you write",
+    "skeletonZh": "您写什么诗",
+    "note": "And the poets? 是口语里的省略问法，补全为 And what about the poets?；while 从句放句首，先交代背景，再抛出正题。"
+   },
+   "seconds": 8.1562
+  },
+  {
+   "key": "S2-04",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "A lamp, Sire.",
+     "zh": "一盏灯，陛下。",
+     "box": [
+      44,
+      26,
+      324,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-04-1.png",
+      "box": [
+       44,
+       26,
+       325,
+       123
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "A lamp shows what it burns.",
+     "zh": "灯照见自己烧的是什么。",
+     "box": [
+      44,
+      164,
+      566,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-04-2.png",
+      "box": [
+       44,
+       164,
+       567,
+       123
+      ]
+     },
+     "cue": 1.175
+    },
+    {
+     "en": "Your president offers fire.",
+     "zh": "您的庭长递上来的却是火。",
+     "box": [
+      44,
+      302,
+      526,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-04-3.png",
+      "box": [
+       44,
+       302,
+       527,
+       158
+      ]
+     },
+     "cue": 3.055
+    }
+   ],
+   "audio": "S2-04.mp3",
+   "base": "S2-04.webp",
+   "hard": null,
+   "seconds": 4.7181
+  },
+  {
+   "key": "S2-05",
+   "speaker": "拉雷尼",
+   "parts": [
+    {
+     "en": "And when your lamp finds nothing, Mademoiselle?",
+     "zh": "要是您的灯什么也照不出来呢，小姐？",
+     "box": [
+      370,
+      26,
+      666,
+      204
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-05-1.png",
+      "box": [
+       370,
+       26,
+       667,
+       240
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S2-05.mp3",
+   "base": "S2-05.webp",
+   "hard": null,
+   "seconds": 2.6517
+  },
+  {
+   "key": "S2-06",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "Then you have saved an innocent man.",
+     "zh": "那您就救下了一个无辜的人。",
+     "box": [
+      526,
+      26,
+      510,
+      188
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "innocent",
+       "box": [
+        155,
+        102,
+        157,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S2-06-1.png",
+      "box": [
+       526,
+       26,
+       511,
+       189
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Is that not the purpose?",
+     "zh": "难道这不是目的？",
+     "box": [
+      494,
+      230,
+      542,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-06-2.png",
+      "box": [
+       494,
+       230,
+       543,
+       164
+      ]
+     },
+     "cue": 2.355
+    }
+   ],
+   "audio": "S2-06.mp3",
+   "base": "S2-06.webp",
+   "hard": null,
+   "seconds": 3.7207
+  },
+  {
+   "key": "S2-07",
+   "speaker": "国王",
+   "parts": [
+    {
+     "en": "Give us a line, Mademoiselle.",
+     "zh": "给我们一句吧，小姐。",
+     "box": [
+      408,
+      26,
+      628,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-07-1.png",
+      "box": [
+       408,
+       26,
+       629,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Something to laugh at before we hang someone.",
+     "zh": "在把谁送上绞架之前，先逗我们笑一笑。",
+     "box": [
+      412,
+      170,
+      624,
+      194
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-07-2.png",
+      "box": [
+       412,
+       170,
+       625,
+       230
+      ]
+     },
+     "cue": 2.815
+    }
+   ],
+   "audio": "S2-07.mp3",
+   "base": "S2-07.webp",
+   "hard": null,
+   "seconds": 6.6164
+  },
+  {
+   "key": "S2-08",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "“He who fears a thief does not deserve to love.”",
+     "zh": "“怕贼的情人，不配爱。”",
+     "box": [
+      376,
+      26,
+      660,
+      204
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-08-1.png",
+      "box": [
+       376,
+       26,
+       661,
+       240
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S2-08.mp3",
+   "base": "S2-08.webp",
+   "hard": null,
+   "seconds": 3.626
+  },
+  {
+   "key": "S2-09",
+   "speaker": "拉雷尼",
+   "parts": [
+    {
+     "en": "A pretty line.",
+     "zh": "好句子。",
+     "box": [
+      684,
+      1082,
+      352,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S2-09-1.png",
+      "box": [
+       684,
+       1082,
+       353,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Pray the city never takes it seriously.",
+     "zh": "但愿全城永远别把它当真。",
+     "box": [
+      578,
+      1226,
+      458,
+      184
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "pray",
+       "box": [
+        67,
+        46,
+        81,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S2-09-2.png",
+      "box": [
+       578,
+       1226,
+       459,
+       220
+      ]
+     },
+     "cue": 0.935
+    }
+   ],
+   "audio": "S2-09.mp3",
+   "base": "S2-09.webp",
+   "hard": null,
+   "seconds": 3.2865
+  },
+  {
+   "key": "S3-01",
+   "speaker": "旁白",
+   "parts": [
+    {
+     "en": "That night.",
+     "zh": "当夜。",
+     "box": [
+      403,
+      26,
+      274,
+      118
+     ],
+     "shape": "narration",
+     "words": [],
+     "layer": {
+      "src": "S3-01-1.png",
+      "box": [
+       403,
+       26,
+       275,
+       119
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S3-01.mp3",
+   "base": "S3-01.webp",
+   "hard": null,
+   "seconds": 1.0634
+  },
+  {
+   "key": "S3-02",
+   "speaker": "奥利维耶",
+   "parts": [
+    {
+     "en": "Please.",
+     "zh": "求您。",
+     "box": [
+      788,
+      26,
+      248,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S3-02-1.png",
+      "box": [
+       788,
+       26,
+       249,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "They are behind me. I mean no harm.",
+     "zh": "他们就在后面。我没有恶意。",
+     "box": [
+      536,
+      170,
+      500,
+      186
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "harm",
+       "box": [
+        289,
+        100,
+        96,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S3-02-2.png",
+      "box": [
+       536,
+       170,
+       501,
+       222
+      ]
+     },
+     "cue": 1.055
+    }
+   ],
+   "audio": "S3-02.mp3",
+   "base": "S3-02.webp",
+   "hard": null,
+   "seconds": 3.6342
+  },
+  {
+   "key": "S3-03",
+   "speaker": "奥利维耶",
+   "parts": [
+    {
+     "en": "Take this.",
+     "zh": "拿着这个。",
+     "box": [
+      758,
+      26,
+      278,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S3-03-1.png",
+      "box": [
+       758,
+       26,
+       279,
+       123
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "If I do not come back—keep it safe.",
+     "zh": "如果我没回来——替我收好。",
+     "box": [
+      362,
+      164,
+      674,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S3-03-2.png",
+      "box": [
+       362,
+       164,
+       675,
+       123
+      ]
+     },
+     "cue": 0.955
+    },
+    {
+     "en": "Do not give it to anyone.",
+     "zh": "别交给任何人。",
+     "box": [
+      524,
+      302,
+      512,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S3-03-3.png",
+      "box": [
+       524,
+       302,
+       513,
+       158
+      ]
+     },
+     "cue": 3.515
+    }
+   ],
+   "audio": "S3-03.mp3",
+   "base": "S3-03.webp",
+   "hard": null,
+   "seconds": 5.5384
+  },
+  {
+   "key": "S3-04",
+   "speaker": "拉玛蒂妮埃尔",
+   "parts": [
+    {
+     "en": "Mademoiselle?",
+     "zh": "小姐？",
+     "box": [
+      646,
+      26,
+      390,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S3-04-1.png",
+      "box": [
+       646,
+       26,
+       391,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "What is it?",
+     "zh": "这是什么？",
+     "box": [
+      724,
+      170,
+      312,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S3-04-2.png",
+      "box": [
+       724,
+       170,
+       313,
+       164
+      ]
+     },
+     "cue": 1.835
+    }
+   ],
+   "audio": "S3-04.mp3",
+   "base": "S3-04.webp",
+   "hard": null,
+   "seconds": 2.9999
+  },
+  {
+   "key": "S3-05",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "A stranger, a knife at his back,",
+     "zh": "一个陌生人，身后紧逼着一把刀，",
+     "box": [
+      390,
+      26,
+      646,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "stranger",
+       "box": [
+        99,
+        45,
+        149,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S3-05-1.png",
+      "box": [
+       390,
+       26,
+       647,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "and a box he would die for.",
+     "zh": "还有一只他拼了命也要护住的盒子。",
+     "box": [
+      434,
+      170,
+      602,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S3-05-2.png",
+      "box": [
+       434,
+       170,
+       603,
+       164
+      ]
+     },
+     "cue": 3.175
+    }
+   ],
+   "audio": "S3-05.mp3",
+   "base": "S3-05.webp",
+   "hard": null,
+   "seconds": 4.8424
+  },
+  {
+   "key": "S4-01",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "A treasure of diamonds and jewels,",
+     "zh": "一盒珍宝，尽是钻石和珠玉，",
+     "box": [
+      286,
+      876,
+      750,
+      130
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "treasure",
+       "box": [
+        107,
+        46,
+        146,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-01-1.png",
+      "box": [
+       286,
+       876,
+       751,
+       131
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "too gorgeous for a gift with no name—and a mystery.",
+     "zh": "这么华美，送礼的人却不留名——真是个谜。",
+     "box": [
+      370,
+      1022,
+      666,
+      196
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "gorgeous",
+       "box": [
+        160,
+        52,
+        170,
+        42
+       ]
+      },
+      {
+       "id": "mystery",
+       "box": [
+        405,
+        106,
+        142,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-01-2.png",
+      "box": [
+       370,
+       1022,
+       667,
+       232
+      ]
+     },
+     "cue": 2.855
+    }
+   ],
+   "audio": "S4-01.mp3",
+   "base": "S4-01.webp",
+   "hard": null,
+   "seconds": 6.0651
+  },
+  {
+   "key": "S4-02",
+   "speaker": "拉玛蒂妮埃尔",
+   "parts": [
+    {
+     "en": "There is a note, mademoiselle.",
+     "zh": "有张字条，小姐。",
+     "box": [
+      438,
+      26,
+      598,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S4-02-1.png",
+      "box": [
+       438,
+       26,
+       599,
+       123
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "It is signed... “The Invisible One.”",
+     "zh": "落款是……“无形者”。",
+     "box": [
+      402,
+      164,
+      634,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "invisible",
+       "box": [
+        343,
+        44,
+        133,
+        38
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-02-2.png",
+      "box": [
+       402,
+       164,
+       635,
+       123
+      ]
+     },
+     "cue": 1.955
+    },
+    {
+     "en": "And there is perfume on it—something strange.",
+     "zh": "纸上还有股香水味——很古怪。",
+     "box": [
+      512,
+      302,
+      524,
+      176
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "perfume",
+       "box": [
+        266,
+        47,
+        137,
+        38
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-02-3.png",
+      "box": [
+       512,
+       302,
+       525,
+       212
+      ]
+     },
+     "cue": 3.895
+    }
+   ],
+   "audio": "S4-02.mp3",
+   "base": "S4-02.webp",
+   "hard": null,
+   "seconds": 7.0267
+  },
+  {
+   "key": "S4-03",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "“Driven by cruel fate, I beg you to keep these.",
+     "zh": "“迫于残酷的命运，恳请您代为保管这些珠宝。",
+     "box": [
+      482,
+      26,
+      554,
+      190
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "cruel",
+       "box": [
+        273,
+        50,
+        90,
+        42
+       ]
+      },
+      {
+       "id": "fate",
+       "box": [
+        367,
+        50,
+        73,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-03-1.png",
+      "box": [
+       482,
+       26,
+       555,
+       191
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "By my knife I swear to return for them.”",
+     "zh": "我以手中之刀起誓，定会回来取走。”",
+     "box": [
+      550,
+      232,
+      486,
+      186
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "swear",
+       "box": [
+        306,
+        48,
+        105,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-03-2.png",
+      "box": [
+       550,
+       232,
+       487,
+       222
+      ]
+     },
+     "cue": 3.635
+    }
+   ],
+   "audio": "S4-03.mp3",
+   "base": "S4-03.webp",
+   "hard": {
+    "clauses": [
+     {
+      "text": "“Driven by cruel fate, ",
+      "role": "过去分词短语作原因状语：为残酷的命运所逼"
+     },
+     {
+      "text": "I beg you to keep these. ",
+      "role": "主句：beg sb to do sth＝恳求某人做某事"
+     },
+     {
+      "text": "By my knife I swear to return for them.”",
+      "role": "以刀起誓：swear to do sth＝发誓做某事"
+     }
+    ],
+    "skeleton": "I beg you to keep these",
+    "skeletonZh": "恳请您代为保管这些珠宝",
+    "note": "两句都用了“状语提前”：Driven by... 和 By my knife 放到句首，先强调原因和誓言的分量，再给出主句。"
+   },
+   "seconds": 5.9863
+  },
+  {
+   "key": "S4-04",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "There is dust in the clasp, and a maker's mark.",
+     "zh": "链扣里有灰，还有一枚工匠的印记。",
+     "box": [
+      430,
+      828,
+      606,
+      194
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "dust",
+       "box": [
+        227,
+        52,
+        81,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-04-1.png",
+      "box": [
+       430,
+       828,
+       607,
+       195
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "We shall ask the police for an identification.",
+     "zh": "我们请警方做个鉴定。",
+     "box": [
+      482,
+      1038,
+      554,
+      190
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "identification",
+       "box": [
+        211,
+        102,
+        235,
+        42
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S4-04-2.png",
+      "box": [
+       482,
+       1038,
+       555,
+       226
+      ]
+     },
+     "cue": 4.035
+    }
+   ],
+   "audio": "S4-04.mp3",
+   "base": "S4-04.webp",
+   "hard": null,
+   "seconds": 7.25
+  },
+  {
+   "key": "S5-01",
+   "speaker": "旁白",
+   "parts": [
+    {
+     "en": "That afternoon. The palace.",
+     "zh": "当日午后，王宫。",
+     "box": [
+      265,
+      26,
+      550,
+      118
+     ],
+     "shape": "narration",
+     "words": [],
+     "layer": {
+      "src": "S5-01-1.png",
+      "box": [
+       265,
+       26,
+       551,
+       119
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S5-01.mp3",
+   "base": "S5-01.webp",
+   "hard": null,
+   "seconds": 1.9251
+  },
+  {
+   "key": "S5-02",
+   "speaker": "曼特农",
+   "parts": [
+    {
+     "en": "There is one hand in the capital that can cut an emerald lizard's eye so.",
+     "zh": "整个王都，只有一个人能把这只祖母绿蜥蜴的眼睛琢成这样。",
+     "box": [
+      192,
+      26,
+      844,
+      202
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-02-1.png",
+      "box": [
+       192,
+       26,
+       845,
+       203
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "This is Cardillac's work.",
+     "zh": "这是卡迪亚克的手艺。",
+     "box": [
+      508,
+      244,
+      528,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-02-2.png",
+      "box": [
+       508,
+       244,
+       529,
+       164
+      ]
+     },
+     "cue": 4.575
+    }
+   ],
+   "audio": "S5-02.mp3",
+   "base": "S5-02.webp",
+   "hard": {
+    "clauses": [
+     {
+      "text": "There is one hand in the capital ",
+      "role": "there be 主句：王都里只有一双手"
+     },
+     {
+      "text": "that can cut an emerald lizard's eye so. ",
+      "role": "that 引导的定语从句，修饰 one hand"
+     },
+     {
+      "text": "This is Cardillac's work.",
+      "role": "主句：直接给出判断"
+     }
+    ],
+    "skeleton": "one hand in the capital",
+    "skeletonZh": "王都里的一双手",
+    "note": "There is one hand... that can...：先把“只有一双手”抛出来，再用定语从句说明这双手能做什么，最后一句点出名字。"
+   },
+   "seconds": 5.8464
+  },
+  {
+   "key": "S5-03",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "The King's goldsmith?",
+     "zh": "国王御用的金匠？",
+     "box": [
+      510,
+      26,
+      526,
+      130
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-03-1.png",
+      "box": [
+       510,
+       26,
+       527,
+       166
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S5-03.mp3",
+   "base": "S5-03.webp",
+   "hard": null,
+   "seconds": 1.7392
+  },
+  {
+   "key": "S5-04",
+   "speaker": "曼特农",
+   "parts": [
+    {
+     "en": "He is not a pleasant man, and not a generous one.",
+     "zh": "他这人不好相处，也谈不上大方。",
+     "box": [
+      496,
+      26,
+      540,
+      176
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "generous",
+       "box": [
+        235,
+        95,
+        150,
+        38
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S5-04-1.png",
+      "box": [
+       496,
+       26,
+       541,
+       177
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Send for him.",
+     "zh": "传他来。",
+     "box": [
+      696,
+      218,
+      340,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-04-2.png",
+      "box": [
+       696,
+       218,
+       341,
+       123
+      ]
+     },
+     "cue": 3.295
+    },
+    {
+     "en": "Let him tell you whose hands these are.",
+     "zh": "让他亲自告诉您，这是谁的手艺。",
+     "box": [
+      290,
+      356,
+      746,
+      124
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-04-3.png",
+      "box": [
+       290,
+       356,
+       747,
+       160
+      ]
+     },
+     "cue": 4.295
+    }
+   ],
+   "audio": "S5-04.mp3",
+   "base": "S5-04.webp",
+   "hard": null,
+   "seconds": 6.4136
+  },
+  {
+   "key": "S5-05",
+   "speaker": "卡迪亚克",
+   "parts": [
+    {
+     "en": "Where did you get that?",
+     "zh": "这东西从哪儿来的？",
+     "box": [
+      468,
+      26,
+      568,
+      130
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-05-1.png",
+      "box": [
+       468,
+       26,
+       569,
+       166
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S5-05.mp3",
+   "base": "S5-05.webp",
+   "hard": null,
+   "seconds": 1.4272
+  },
+  {
+   "key": "S5-06",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "It was left at my door.",
+     "zh": "有人放在我门口的。",
+     "box": [
+      44,
+      26,
+      508,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-06-1.png",
+      "box": [
+       44,
+       26,
+       509,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Do you know it?",
+     "zh": "您认得它？",
+     "box": [
+      44,
+      170,
+      410,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-06-2.png",
+      "box": [
+       44,
+       170,
+       411,
+       164
+      ]
+     },
+     "cue": 2.715
+    }
+   ],
+   "audio": "S5-06.mp3",
+   "base": "S5-06.webp",
+   "hard": null,
+   "seconds": 3.8424
+  },
+  {
+   "key": "S5-07",
+   "speaker": "卡迪亚克",
+   "parts": [
+    {
+     "en": "I made it.",
+     "zh": "我做的。",
+     "box": [
+      44,
+      26,
+      276,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-07-1.png",
+      "box": [
+       44,
+       26,
+       277,
+       123
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "I made every stone of it.",
+     "zh": "上头每一颗宝石都出自我的手。",
+     "box": [
+      44,
+      164,
+      502,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-07-2.png",
+      "box": [
+       44,
+       164,
+       503,
+       123
+      ]
+     },
+     "cue": 1.215
+    },
+    {
+     "en": "Name your price—I will buy it back.",
+     "zh": "开个价——我买回来。",
+     "box": [
+      44,
+      302,
+      680,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-07-3.png",
+      "box": [
+       44,
+       302,
+       681,
+       158
+      ]
+     },
+     "cue": 2.675
+    }
+   ],
+   "audio": "S5-07.mp3",
+   "base": "S5-07.webp",
+   "hard": null,
+   "seconds": 4.7469
+  },
+  {
+   "key": "S5-08",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "box": [
+      56,
+      262,
+      492,
+      142
+     ],
+     "en": "It is not mine to sell.",
+     "zh": "这不是我的东西，我无权卖它。",
+     "layer": {
+      "src": "S5-08-1.png",
+      "box": [
+       53,
+       259,
+       498,
+       148
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "box": [
+      50,
+      431,
+      638,
+      218
+     ],
+     "en": "And you have not asked who left it.",
+     "zh": "而且您还没问是谁留下的。",
+     "layer": {
+      "src": "S5-08-2.png",
+      "box": [
+       47,
+       395,
+       644,
+       365
+      ]
+     },
+     "cue": 1.675
+    }
+   ],
+   "audio": "S5-08.mp3",
+   "base": "S5-08.webp",
+   "hard": null,
+   "seconds": 3.6532
+  },
+  {
+   "key": "S5-09",
+   "speaker": "卡迪亚克",
+   "parts": [
+    {
+     "en": "Then keep them.",
+     "zh": "那就留着。",
+     "box": [
+      648,
+      26,
+      388,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-09-1.png",
+      "box": [
+       648,
+       26,
+       389,
+       123
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "Keep them, Mademoiselle.",
+     "zh": "留着吧，小姐。",
+     "box": [
+      498,
+      164,
+      538,
+      122
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-09-2.png",
+      "box": [
+       498,
+       164,
+       539,
+       123
+      ]
+     },
+     "cue": 1.035
+    },
+    {
+     "en": "Do not give them to another living hand.",
+     "zh": "千万别把这些珠宝交到任何人手里。",
+     "box": [
+      596,
+      302,
+      440,
+      170
+     ],
+     "shape": "dialogue",
+     "words": [
+      {
+       "id": "living",
+       "box": [
+        193,
+        92,
+        90,
+        38
+       ]
+      }
+     ],
+     "layer": {
+      "src": "S5-09-3.png",
+      "box": [
+       596,
+       302,
+       441,
+       206
+      ]
+     },
+     "cue": 2.835
+    }
+   ],
+   "audio": "S5-09.mp3",
+   "base": "S5-09.webp",
+   "hard": null,
+   "seconds": 5.0008
+  },
+  {
+   "key": "S5-10",
+   "speaker": "曼特农",
+   "parts": [
+    {
+     "en": "He did not ask who left it.",
+     "zh": "他没问是谁留下的。",
+     "box": [
+      440,
+      26,
+      596,
+      130
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-10-1.png",
+      "box": [
+       440,
+       26,
+       597,
+       166
+      ]
+     },
+     "cue": 0
+    }
+   ],
+   "audio": "S5-10.mp3",
+   "base": "S5-10.webp",
+   "hard": null,
+   "seconds": 1.9266
+  },
+  {
+   "key": "S5-11",
+   "speaker": "斯居戴里",
+   "parts": [
+    {
+     "en": "No.",
+     "zh": "没有。",
+     "box": [
+      812,
+      26,
+      224,
+      128
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-11-1.png",
+      "box": [
+       812,
+       26,
+       225,
+       129
+      ]
+     },
+     "cue": 0
+    },
+    {
+     "en": "He only asked that no one else should have it.",
+     "zh": "他只求一件事：别让它落到旁人手里。",
+     "box": [
+      470,
+      170,
+      566,
+      192
+     ],
+     "shape": "dialogue",
+     "words": [],
+     "layer": {
+      "src": "S5-11-2.png",
+      "box": [
+       470,
+       170,
+       567,
+       228
+      ]
+     },
+     "cue": 1.215
+    }
+   ],
+   "audio": "S5-11.mp3",
+   "base": "S5-11.webp",
+   "hard": null,
+   "seconds": 4.2127
+  }
+ ],
+ "terms": {
+  "precious": {
+   "id": "precious",
+   "word": "precious",
+   "ipa": "/ˈpreʃəs/",
+   "meaning": "珍贵的；贵重的",
+   "structure": "形容词；可修饰物品或时光：a precious jewel / precious time",
+   "example": "It is too precious for a soldier's pay.",
+   "spelling": {
+    "answer": "precious",
+    "tokens": [
+     "ous",
+     "pre",
+     "ci"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "stone",
+     "precious",
+     "metal",
+     "a"
+    ],
+    "answer": [
+     "precious",
+     "stone"
+    ],
+    "zh": "珍贵的宝石"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p2",
+     "prompt": "Take it back, Henri. It is too ____ for a soldier's pay.",
+     "options": [
+      "precious",
+      "generous",
+      "invisible"
+     ],
+     "answer": "precious",
+     "explain": "precious＝珍贵的；吊坠太贵重，士兵的军饷买不起。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "She kept every ____ letter her mother had written.",
+     "options": [
+      "precious",
+      "generous",
+      "careless"
+     ],
+     "answer": "precious",
+     "explain": "precious letter＝珍贵的信；careless 是“粗心的”。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "Water is ____ in the desert; travellers carry every drop with care.",
+     "options": [
+      "precious",
+      "generous",
+      "comfortable"
+     ],
+     "answer": "precious",
+     "explain": "新语境：沙漠里的水极其珍贵。"
+    }
+   ]
+  },
+  "generous": {
+   "id": "generous",
+   "word": "generous",
+   "ipa": "/ˈdʒenərəs/",
+   "meaning": "慷慨的；大方的",
+   "structure": "形容词；be generous with sth / be generous to sb",
+   "example": "He is not a pleasant man, and not a generous one.",
+   "spelling": {
+    "answer": "generous",
+    "tokens": [
+     "ous",
+     "ge",
+     "ner"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "gift",
+     "a",
+     "generous",
+     "rich"
+    ],
+    "answer": [
+     "a",
+     "generous",
+     "gift"
+    ],
+    "zh": "一份慷慨的礼物"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p28",
+     "prompt": "He is not a pleasant man, and not a ____ one.",
+     "options": [
+      "generous",
+      "invisible",
+      "precious"
+     ],
+     "answer": "generous",
+     "explain": "generous＝慷慨的、大方的；曼特农说卡迪亚克不好相处，也谈不上大方。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "The old merchant was ____ to every poor family in the lane.",
+     "options": [
+      "generous",
+      "strict",
+      "gentle"
+     ],
+     "answer": "generous",
+     "explain": "be generous to sb＝对某人很大方。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "She was ____ with her time, always ready to help a stranger.",
+     "options": [
+      "generous",
+      "invisible",
+      "precious"
+     ],
+     "answer": "generous",
+     "explain": "新语境：be generous with one's time＝乐于花时间帮人。"
+    }
+   ]
+  },
+  "mystery": {
+   "id": "mystery",
+   "word": "mystery",
+   "ipa": "/ˈmɪstri/",
+   "meaning": "谜；无法解释的事",
+   "structure": "名词；a mystery / remain a mystery；复数 mysteries",
+   "example": "A gift with no name—and a mystery.",
+   "spelling": {
+    "answer": "mystery",
+    "tokens": [
+     "ry",
+     "mys",
+     "te"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "solve",
+     "the",
+     "mystery",
+     "a"
+    ],
+    "answer": [
+     "solve",
+     "the",
+     "mystery"
+    ],
+    "zh": "解开这个谜"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p21",
+     "prompt": "A gift with no name—and a ____.",
+     "options": [
+      "mystery",
+      "treasure",
+      "fate"
+     ],
+     "answer": "mystery",
+     "explain": "mystery＝谜；没有署名的珠宝让人捉摸不透。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "The missing box remained a ____ for many years.",
+     "options": [
+      "mystery",
+      "history",
+      "medal"
+     ],
+     "answer": "mystery",
+     "explain": "remain a mystery＝一直是个谜。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "How the thief got in is still a ____ ; no door was broken.",
+     "options": [
+      "mystery",
+      "treasure",
+      "invisible"
+     ],
+     "answer": "mystery",
+     "explain": "新语境：门没坏，贼怎么进来的仍是个谜。"
+    }
+   ]
+  },
+  "fate": {
+   "id": "fate",
+   "word": "fate",
+   "ipa": "/feɪt/",
+   "meaning": "命运；天意",
+   "structure": "名词；cruel fate / be driven by fate；动词形式少见",
+   "example": "Driven by cruel fate, I beg you to keep these.",
+   "spelling": {
+    "answer": "fate",
+    "tokens": [
+     "te",
+     "a",
+     "f"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "fate",
+     "cruel",
+     "kind",
+     "by"
+    ],
+    "answer": [
+     "cruel",
+     "fate"
+    ],
+    "zh": "残酷的命运"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p23",
+     "prompt": "Driven by cruel ____, I beg you to keep these.",
+     "options": [
+      "fate",
+      "faith",
+      "fear"
+     ],
+     "answer": "fate",
+     "explain": "fate＝命运；faith 是“信念、信仰”，fear 是“害怕”。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "He believed it was ____ that brought him to the capital.",
+     "options": [
+      "fate",
+      "faith",
+      "fame"
+     ],
+     "answer": "fate",
+     "explain": "fate＝命运；fame 是“名声”。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "By a strange twist of ____, the two strangers met again in the palace.",
+     "options": [
+      "fate",
+      "faith",
+      "fame"
+     ],
+     "answer": "fate",
+     "explain": "新语境：a twist of fate＝命运的转折。"
+    }
+   ]
+  },
+  "invisible": {
+   "id": "invisible",
+   "word": "invisible",
+   "surface": "Invisible",
+   "ipa": "/ɪnˈvɪzəbl/",
+   "meaning": "看不见的；隐形的",
+   "structure": "形容词；in-（不）+ visible（看得见的）；invisible to sb/sth",
+   "example": "It is signed... “The Invisible One.”",
+   "spelling": {
+    "answer": "invisible",
+    "tokens": [
+     "si",
+     "in",
+     "ble",
+     "vi"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "invisible",
+     "to",
+     "from",
+     "by"
+    ],
+    "answer": [
+     "invisible",
+     "to"
+    ],
+    "zh": "对……来说看不见"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p22",
+     "prompt": "It is signed... “The ____ One.”",
+     "options": [
+      "Invisible",
+      "Impossible",
+      "Generous"
+     ],
+     "answer": "Invisible",
+     "explain": "invisible＝看不见的；The Invisible One＝“无形者”，字条上的落款。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "The ____ man left no name—only a strange perfume on the note.",
+     "options": [
+      "invisible",
+      "impossible",
+      "innocent"
+     ],
+     "answer": "invisible",
+     "explain": "invisible＝看不见的；impossible 是“不可能的”。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "These tiny bacteria are ____ to the naked eye.",
+     "options": [
+      "invisible",
+      "invaluable",
+      "impossible"
+     ],
+     "answer": "invisible",
+     "explain": "新语境：invisible to the naked eye＝肉眼看不见。"
+    }
+   ]
+  },
+  "identification": {
+   "id": "identification",
+   "word": "identification",
+   "ipa": "/aɪˌdentɪfɪˈkeɪʃn/",
+   "meaning": "鉴定；身份确认",
+   "structure": "名词，源自动词 identify（辨认、鉴定）。例如 send a sample for identification（送样鉴定）。",
+   "example": "We shall ask the police for an identification.",
+   "spelling": {
+    "answer": "identification",
+    "tokens": [
+     "ti",
+     "i",
+     "ca",
+     "den",
+     "tion",
+     "fi"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "for",
+     "ask",
+     "identification",
+     "an",
+     "who"
+    ],
+    "answer": [
+     "ask",
+     "for",
+     "an",
+     "identification"
+    ],
+    "zh": "请求做鉴定"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p24",
+     "prompt": "There is dust in the clasp, and a maker's mark. We shall ask the police for an ____.",
+     "options": [
+      "identification",
+      "invitation",
+      "invention"
+     ],
+     "answer": "identification",
+     "explain": "identification＝鉴定；invitation 是“邀请”，invention 是“发明”。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "The museum sent the ring to an expert for ____.",
+     "options": [
+      "identification",
+      "invitation",
+      "invention"
+     ],
+     "answer": "identification",
+     "explain": "send sth for identification＝送去鉴定。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "Please bring some ____, such as a passport or a licence.",
+     "options": [
+      "identification",
+      "information",
+      "invitation"
+     ],
+     "answer": "identification",
+     "explain": "新语境：identification 也可指证明身份的证件。"
+    }
+   ]
+  },
+  "treasure": {
+   "id": "treasure",
+   "word": "treasure",
+   "ipa": "/ˈtreʒə/",
+   "meaning": "财宝；珍宝",
+   "structure": "名词：珍宝，财宝。也可以作动词，表示珍爱、珍视。",
+   "example": "A treasure of diamonds and jewels.",
+   "spelling": {
+    "answer": "treasure",
+    "tokens": [
+     "sure",
+     "tre",
+     "a"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "hidden",
+     "treasure",
+     "street",
+     "a"
+    ],
+    "answer": [
+     "hidden",
+     "treasure"
+    ],
+    "zh": "隐藏的宝藏"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p21",
+     "prompt": "A ____ of diamonds and jewels, too gorgeous for a gift with no name.",
+     "options": [
+      "treasure",
+      "pleasure",
+      "measure"
+     ],
+     "answer": "treasure",
+     "explain": "treasure＝珍宝；pleasure 是“快乐”，measure 是“措施、测量”。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "The old sailor told stories about a ____ buried on a far island.",
+     "options": [
+      "treasure",
+      "pleasure",
+      "measure"
+     ],
+     "answer": "treasure",
+     "explain": "buried treasure＝埋藏的宝藏。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "Her letters are a family ____ that no one is allowed to sell.",
+     "options": [
+      "treasure",
+      "measure",
+      "pleasure"
+     ],
+     "answer": "treasure",
+     "explain": "新语境：家族珍藏的信件。"
+    }
+   ]
+  },
+  "swear": {
+   "id": "swear",
+   "word": "swear",
+   "ipa": "/sweə/",
+   "meaning": "发誓；起誓",
+   "structure": "动词；swear to do sth / swear by sth；过去式 swore，过去分词 sworn",
+   "example": "By my knife I swear to return for them.",
+   "spelling": {
+    "answer": "swear",
+    "tokens": [
+     "ea",
+     "sw",
+     "r"
+    ]
+   },
+   "collocation": {
+    "tokens": [
+     "return",
+     "swear",
+     "to",
+     "never",
+     "by"
+    ],
+    "answer": [
+     "swear",
+     "to",
+     "return"
+    ],
+    "zh": "发誓要回来"
+   },
+   "review": [
+    {
+     "stage": "d1",
+     "panelId": "p23",
+     "prompt": "By my knife I ____ to return for them.",
+     "options": [
+      "swear",
+      "answer",
+      "wear"
+     ],
+     "answer": "swear",
+     "explain": "swear＝发誓；swear to do sth＝发誓做某事。"
+    },
+    {
+     "stage": "d3",
+     "prompt": "He had to ____ that he would tell the whole truth.",
+     "options": [
+      "swear",
+      "sweat",
+      "wear"
+     ],
+     "answer": "swear",
+     "explain": "swear 与 sweat（出汗）、wear（穿戴）拼写相近，注意词尾是 -ear。"
+    },
+    {
+     "stage": "d7",
+     "prompt": "Witnesses must ____ to tell the truth in court.",
+     "options": [
+      "swear",
+      "sweat",
+      "sweep"
+     ],
+     "answer": "swear",
+     "explain": "新语境：swear to tell the truth＝发誓说实话。"
+    }
+   ]
+  },
+  "royal": {
+   "id": "royal",
+   "word": "royal",
+   "ipa": "/ˈrɔɪəl/",
+   "meaning": "王室的；国王的",
+   "structure": "形容词；常修饰宫廷、家族等：the royal capital / the royal family",
+   "example": "The royal capital, autumn."
+  },
+  "medal": {
+   "id": "medal",
+   "word": "medal",
+   "ipa": "/ˈmedl/",
+   "meaning": "勋章；奖牌",
+   "structure": "名词；a medal on my chest＝胸前的一枚勋章",
+   "example": "I would rather see it on you than a medal on my chest."
+  },
+  "chest": {
+   "id": "chest",
+   "word": "chest",
+   "ipa": "/tʃest/",
+   "meaning": "胸部；胸腔",
+   "structure": "名词；on one's chest＝在某人胸前",
+   "example": "A medal on my chest."
+  },
+  "scream": {
+   "id": "scream",
+   "word": "scream",
+   "ipa": "/skriːm/",
+   "meaning": "尖叫；尖声喊叫",
+   "structure": "名词/动词；hear a scream＝听见一声尖叫",
+   "example": "I heard a scream!"
+  },
+  "halt": {
+   "id": "halt",
+   "word": "halt",
+   "ipa": "/hɔːlt/",
+   "meaning": "停止；站住",
+   "structure": "动词/感叹词；Halt!＝站住！（巡逻口令）",
+   "example": "Halt! Who goes there?"
+  },
+  "dawn": {
+   "id": "dawn",
+   "word": "dawn",
+   "ipa": "/dɔːn/",
+   "meaning": "黎明；拂晓",
+   "structure": "名词；before dawn＝天亮之前 / at dawn＝在黎明",
+   "example": "Three robbed, three dead—before dawn."
+  },
+  "darkness": {
+   "id": "darkness",
+   "word": "darkness",
+   "ipa": "/ˈdɑːknəs/",
+   "meaning": "黑暗；暗处",
+   "structure": "名词；in darkness＝在暗处",
+   "example": "The thief strikes in darkness and vanishes in it."
+  },
+  "shadow": {
+   "id": "shadow",
+   "word": "shadow",
+   "ipa": "/ˈʃædəʊ/",
+   "meaning": "影子；阴影",
+   "structure": "名词；cast a shadow / burn his shadow out of the city",
+   "example": "I will burn his shadow out of this city."
+  },
+  "poem": {
+   "id": "poem",
+   "word": "poem",
+   "ipa": "/ˈpəʊɪm/",
+   "meaning": "诗；诗歌",
+   "structure": "名词；write a poem / a line of poetry",
+   "example": "What poem do you write?"
+  },
+  "innocent": {
+   "id": "innocent",
+   "word": "innocent",
+   "ipa": "/ˈɪnəsnt/",
+   "meaning": "无辜的；无罪的",
+   "structure": "形容词；an innocent man＝一个无辜的人；名词 innocence",
+   "example": "Then you have saved an innocent man."
+  },
+  "pray": {
+   "id": "pray",
+   "word": "pray",
+   "ipa": "/preɪ/",
+   "meaning": "祈祷；但愿",
+   "structure": "动词；祈使句 Pray + 句子＝但愿……",
+   "example": "Pray the city never takes it seriously."
+  },
+  "harm": {
+   "id": "harm",
+   "word": "harm",
+   "ipa": "/hɑːm/",
+   "meaning": "伤害；损害",
+   "structure": "名词/动词；mean no harm＝没有恶意",
+   "example": "I mean no harm."
+  },
+  "stranger": {
+   "id": "stranger",
+   "word": "stranger",
+   "ipa": "/ˈstreɪndʒə/",
+   "meaning": "陌生人",
+   "structure": "名词；a stranger＝一个陌生人；形容词 strange 奇怪的",
+   "example": "A stranger, a knife at his back, and a box he would die for."
+  },
+  "gorgeous": {
+   "id": "gorgeous",
+   "word": "gorgeous",
+   "ipa": "/ˈɡɔːdʒəs/",
+   "meaning": "非常漂亮的；绚丽的",
+   "structure": "形容词；口语里常用来夸珠宝、衣服、天气",
+   "example": "Too gorgeous for a gift with no name."
+  },
+  "perfume": {
+   "id": "perfume",
+   "word": "perfume",
+   "ipa": "/ˈpɜːfjuːm/",
+   "meaning": "香水",
+   "structure": "名词；wear perfume / a strange perfume on the note",
+   "example": "There is perfume on it—something strange."
+  },
+  "cruel": {
+   "id": "cruel",
+   "word": "cruel",
+   "ipa": "/ˈkruːəl/",
+   "meaning": "残忍的；残酷的",
+   "structure": "形容词；cruel fate＝残酷的命运；名词 cruelty",
+   "example": "Driven by cruel fate, I beg you to keep these."
+  },
+  "dust": {
+   "id": "dust",
+   "word": "dust",
+   "ipa": "/dʌst/",
+   "meaning": "灰尘；尘土",
+   "structure": "名词；dust in the clasp＝扣子里的灰",
+   "example": "There is dust in the clasp."
+  },
+  "living": {
+   "id": "living",
+   "word": "living",
+   "ipa": "/ˈlɪvɪŋ/",
+   "meaning": "活着的；有生命的",
+   "structure": "形容词；another living hand＝另一只活人的手",
+   "example": "Do not give them to another living hand."
+  }
+ },
+ "quiz": [
+  {
+   "word": "precious",
+   "key": "S1-02",
+   "kind": "词义",
+   "prompt": "It is too precious for a soldier’s pay.\n这里的 precious 是什么意思？",
+   "answer": "贵重的",
+   "options": [
+    "精巧的",
+    "贵重的",
+    "罕见的"
+   ],
+   "why": "她担心亨利的军饷买不起这份礼物。"
+  },
+  {
+   "word": "fate",
+   "key": "S4-03",
+   "kind": "拼写",
+   "prompt": "Driven by cruel ____ …\n命运 · 4 个字母",
+   "answer": "fate",
+   "options": [],
+   "why": "cruel fate 是“残酷的命运”。"
+  },
+  {
+   "word": "generous",
+   "key": "S5-04",
+   "kind": "搭配",
+   "prompt": "He was generous ___ his money.\n他花钱很大方。",
+   "answer": "with",
+   "options": [
+    "for",
+    "at",
+    "with"
+   ],
+   "why": "be generous with sth 表示在某物上很大方。"
+  },
+  {
+   "word": "mystery",
+   "key": "S4-01",
+   "kind": "词义",
+   "prompt": "Who sent the jewels remains a mystery.\nmystery 指什么？",
+   "answer": "谜团",
+   "options": [
+    "谜团",
+    "秘密约定",
+    "误会"
+   ],
+   "why": "remain a mystery：依然是个谜。"
+  },
+  {
+   "word": "invisible",
+   "key": "S4-02",
+   "kind": "拼写",
+   "prompt": "The mark was ____ to the naked eye.\n看不见的 · 9 个字母",
+   "answer": "invisible",
+   "options": [],
+   "why": "in- 表示否定，visible 表示看得见的。"
+  },
+  {
+   "word": "swear",
+   "key": "S4-03",
+   "kind": "搭配",
+   "prompt": "I swear ___ return for them.\n我发誓会回来取走它们。",
+   "answer": "to",
+   "options": [
+    "on",
+    "to",
+    "by"
+   ],
+   "why": "swear to do sth：发誓做某事。"
+  },
+  {
+   "word": "identification",
+   "key": "S4-04",
+   "kind": "词义",
+   "prompt": "She sent the clasp to an expert for identification.\n这里为什么把链扣交给专家？",
+   "answer": "请他鉴定",
+   "options": [
+    "请他估价",
+    "请他修补",
+    "请他鉴定"
+   ],
+   "why": "for identification 在这里表示“以便鉴定”。"
+  },
+  {
+   "word": "treasure",
+   "key": "S4-01",
+   "kind": "拼写",
+   "prompt": "A hidden ____ lay in the box.\n珍宝 · 8 个字母",
+   "answer": "treasure",
+   "options": [],
+   "why": "hidden treasure：隐藏的珍宝。"
+  }
+ ],
+ "core": [
+  "precious",
+  "generous",
+  "mystery",
+  "fate",
+  "invisible",
+  "identification",
+  "treasure",
+  "swear"
+ ]
+}

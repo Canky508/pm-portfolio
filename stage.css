@@ -156,10 +156,10 @@ sup { color:var(--blue); font:600 14px Arial; margin-left:10px; vertical-align:t
 .cards .art img { top:8%; width:36%; box-shadow:0 8px 24px #0008; border-radius:2cqw; transform:rotate(-7deg); left:14% }
 .cards .art img:last-child { left:51%; transform:rotate(7deg) }
 .constellation { font-size:11cqw; color:#ffc566; width:100%; top:20%; text-align:center; word-spacing:16cqw }
-.yaya .art { background:#ffe2a0 }
-.yaya .art>img { width:38%; left:0; top:-1%; mix-blend-mode:multiply; filter:sepia(.27) }
+.yaya .art { background:#fff0d1 }
+.yaya .art>img:first-child { width:44%; height:100%; left:0; top:0; object-fit:cover; object-position:45% center; border-radius:0 18px 18px 0 }
 .yaya .art>img:nth-child(3) { left:64% }
-.yaya .device { top:6%; left:32%; z-index:1; transform:rotate(4deg); border-color:#282c36 }
+.yaya .device { top:6%; left:32%; z-index:1; transform:rotate(4deg); border-color:#242424 }
 .yaya .art>img:last-child { width:24%; left:58%; top:60%; z-index:2; mix-blend-mode:normal; filter:none }
 .speech { background:white; color:#2a2634; padding:1.5cqw 3cqw; border:2px solid; border-radius:5cqw; font:bold italic 3.5cqw Georgia; left:4%; bottom:17%; z-index:2; transform:rotate(-6deg) }
 .jinling .art { background:radial-gradient(ellipse at 28% 88%,#fff6ee,#ffa6a2 58%,#bd394f); color:#471328 }

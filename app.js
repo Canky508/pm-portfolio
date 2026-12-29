@@ -586,13 +586,14 @@ function renderLightbox() {
 
 function openProtoModal(title, url) {
   resetDialogClasses();
-  const isMobileProto = url.startsWith('demo/koi/') || url.startsWith('demo/gift/');
+  const isYaya = url.startsWith('demo/yaya/first-episode.html');
+  const isMobileProto = isYaya || url.startsWith('demo/koi/') || url.startsWith('demo/gift/');
   dialog.classList.add('proto-modal');
   if (isMobileProto) dialog.classList.add('is-mobile');
   $('#popup').innerHTML = `
     <div class="proto-bar">
       <strong>${title} · 站内交互预览</strong>
-      ${title.startsWith('哒乐星') ? '<small>拖动 2.5D 浮岛 · 体验双 IP 场景 AI 智能体</small>' : title === '金灵酒鬼' ? '<small>示例数据</small>' : isMobileProto ? '<small>小红书小工具新版首页预览</small>' : ''}
+      ${title.startsWith('哒乐星') ? '<small>拖动 2.5D 浮岛 · 体验双 IP 场景 AI 智能体</small>' : title === '金灵酒鬼' ? '<small>示例数据</small>' : isYaya ? '<small>第一话网页版 · 与微信小程序进度不互通</small>' : isMobileProto ? '<small>小红书小工具新版首页预览</small>' : ''}
     </div>
     <iframe class="proto-frame" src="${url}" title="${title} 交互原型"></iframe>`;
   dialog.showModal();
@@ -642,7 +643,7 @@ const galleries = {
   '机制与原型': ['哒乐星 · 地图 / 邀约 / 打招呼', ['sf-map', 'sf-event', 'sf-chat']],
   两种开场: ['双平台兴趣卡 · 求职与圣诞宣传海报', ['card-koi', 'card-gift']],
   从酒标到邀请卡: ['金灵酒鬼 · 首页 / 识酒 / 配菜 / 邀请卡', ['jl-home', 'jl-wine', 'jl-food', 'jl-share']],
-  学习设计: ['漫芽 · 首页 / 漫画阅读 / 词义训练', ['yaya-home', 'yaya-comic', 'yaya-meaning']]
+  学习设计: ['漫芽 · 第一话首页 / 条漫听读 / 语境词卡', ['yaya-home', 'yaya-comic', 'yaya-meaning']]
 };
 
 function renderSectionVisual(key) {
