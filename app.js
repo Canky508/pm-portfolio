@@ -593,7 +593,7 @@ function openProtoModal(title, url) {
   $('#popup').innerHTML = `
     <div class="proto-bar">
       <strong>${title} · 站内交互预览</strong>
-      ${title.startsWith('哒乐星') ? '<small>拖动 2.5D 浮岛 · 体验双 IP 场景 AI 智能体</small>' : title === '金灵酒鬼' ? '<small>示例数据</small>' : isYaya ? '<small>第一话网页版 · 与微信小程序进度不互通</small>' : isMobileProto ? '<small>小红书小工具新版首页预览</small>' : ''}
+      ${title.startsWith('哒乐星') ? '<small>拖动 2.5D 浮岛 · 体验双 IP 场景 AI 智能体</small>' : title.startsWith('团子') ? '<small>脱敏示例数据 · 含本地 GPT-SoVITS 预制音轨示范</small>' : title === '金灵酒鬼' ? '<small>示例数据</small>' : isYaya ? '<small>第一话网页版 · 与微信小程序进度不互通</small>' : isMobileProto ? '<small>小红书小工具新版首页预览</small>' : ''}
     </div>
     <iframe class="proto-frame" src="${url}" title="${title} 交互原型"></iframe>`;
   dialog.showModal();
@@ -641,6 +641,7 @@ const galleries = {
   '先看全貌，再挑重点': ['研迹 · 分析总览 / 主题聚类 / 研究趋势与方法', ['yanji-overview','yanji-topics','yanji-trends']],
   产品定位: ['挪啦 · 应用商店展示', ['nuola-2', 'nuola-3', 'nuola-4']],
   '机制与原型': ['哒乐星 · 地图 / 邀约 / 打招呼', ['sf-map', 'sf-event', 'sf-chat']],
+  '一岗一策与本地工作台': ['团子 · AI 求职 Agent：岗位看板 / 5×4 A4 简历换肤 / 语音模拟对练', ['tuanzi-home', 'tuanzi-resume', 'tuanzi-voice']],
   两种开场: ['双平台兴趣卡 · 求职与圣诞宣传海报', ['card-koi', 'card-gift']],
   从酒标到邀请卡: ['金灵酒鬼 · 首页 / 识酒 / 配菜 / 邀请卡', ['jl-home', 'jl-wine', 'jl-food', 'jl-share']],
   学习设计: ['漫芽 · 第一话首页 / 条漫听读 / 语境词卡', ['yaya-home', 'yaya-comic', 'yaya-meaning']]

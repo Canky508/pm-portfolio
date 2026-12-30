@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; form-action 'none'; object-src 'none'">
+<title>团子 · AI 求职 Agent | 交互原型预览</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css?v=20261230c">
+</head>
+<body>
+<!-- SVG 水粉纹理滤镜 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="gouache" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="gouacheL" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="meadow" aria-hidden="true"><svg id="meadow-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg></div>
+<div class="sun" aria-hidden="true"></div>
+<div class="dapple" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="bunting" id="bunting" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="dot">
+        <svg viewBox="0 0 100 100" width="34" height="34" aria-hidden="true">
+          <g filter="url(#gouache)">
+            <ellipse cx="50" cy="84" rx="28" ry="19" fill="#f2a46b"/>
+            <ellipse cx="50" cy="86" rx="16" ry="12" fill="#ffe6c4"/>
+            <circle cx="24" cy="29" r="12" fill="#f2a46b"/><circle cx="76" cy="29" r="12" fill="#f2a46b"/>
+            <circle cx="24" cy="29" r="6.5" fill="#c97a43"/><circle cx="76" cy="29" r="6.5" fill="#c97a43"/>
+            <circle cx="50" cy="47" r="30" fill="#f2a46b"/>
+            <ellipse cx="50" cy="57" rx="13" ry="10" fill="#ffe6c4"/>
+            <ellipse cx="50" cy="53" rx="4.4" ry="3.1" fill="#4a2c1c"/>
+            <path d="M50 56v3.5M50 59.5q-4 3.2-8 0M50 59.5q4 3.2 8 0" stroke="#4a2c1c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <circle cx="33" cy="55" r="4.4" fill="#f6a0a0" opacity="0.55"/><circle cx="67" cy="55" r="4.4" fill="#f6a0a0" opacity="0.55"/>
+          </g>
+          <circle cx="38" cy="44" r="3.3" fill="#3a2418"/><circle cx="62" cy="44" r="3.3" fill="#3a2418"/>
+          <circle cx="39" cy="42.8" r="1.1" fill="#fff"/><circle cx="63" cy="42.8" r="1.1" fill="#fff"/>
+        </svg>
+      </span>
+      <div>
+        <b>团子 · AI 求职 Agent</b>
+        <small>Local-First 交互原型 · 示例脱敏数据</small>
+      </div>
+    </div>
+    <div class="chips">
+      <button type="button" class="pill btn" id="btn-play-welcome">🔊 听团子原声</button>
+      <button type="button" class="pill btn" id="btn-pause-wind">🌿 微风动效</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- 左：1:1 还原真实工作台 8 个动物功能按键 -->
+    <nav class="dock" id="dock" aria-label="主导航">
+      <button type="button" class="dk" data-id="home" aria-label="首页" aria-current="page">
+        <span class="ico" style="--bg:#d8ecf8">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#gouache)">
+              <rect x="20" y="46" width="60" height="42" rx="3" fill="#f8e4b5"/>
+              <path d="M33 88V66q0-14 17-14t17 14v22z" fill="#5b3a22"/>
+              <g class="peek">
+                <circle cx="50" cy="72" r="11" fill="#fff3dc"/>
+                <ellipse cx="38" cy="70" rx="5" ry="8" fill="#7a4a2e"/><ellipse cx="62" cy="70" rx="5" ry="8" fill="#7a4a2e"/>
+                <ellipse cx="50" cy="76" rx="4" ry="3" fill="#fffaf0"/>
+                <circle cx="50" cy="74.5" r="1.8" fill="#3a2418"/><circle cx="45" cy="70" r="1.6" fill="#3a2418"/><circle cx="55" cy="70" r="1.6" fill="#3a2418"/>
+              </g>
+              <path d="M14 50L50 16l36 34z" fill="#e5503a" class="roof"/>
+              <path d="M14 50h72" stroke="#fff3dc" stroke-width="3" opacity="0.8"/>
+              <circle cx="50" cy="38" r="6" fill="#fff3dc"/>
+            </g>
+            <path class="heart-pop" d="M78 26c-3-6-10-2-6 4l6 6 6-6c4-6-3-10-6-4z" fill="#f4a8b8"/>
+          </svg>
+        </span>
+        <span class="lb">首页</span>
+      </button>
+
+      <button type="button" class="dk" data-id="factbank" aria-label="事实库">
+        <span class="ico" style="--bg:#e5f3d8">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#gouache)">
+              <ellipse cx="36" cy="24" rx="8" ry="18" fill="#fffaf0" transform="rotate(-10 36 24)"/>
+              <ellipse cx="64" cy="24" rx="8" ry="18" fill="#fffaf0" transform="rotate(10 64 24)"/>
+              <ellipse cx="36" cy="25" rx="4" ry="11" fill="#f9c2ce" transform="rotate(-10 36 25)"/>
+              <ellipse cx="64" cy="25" rx="4" ry="11" fill="#f9c2ce" transform="rotate(10 64 25)"/>
+              <circle cx="50" cy="52" r="24" fill="#fffaf0"/>
+              <ellipse cx="50" cy="82" rx="24" ry="15" fill="#fff3dc"/>
+              <circle cx="36" cy="57" r="4" fill="#f4a8b8" opacity=".6"/><circle cx="64" cy="57" r="4" fill="#f4a8b8" opacity=".6"/>
+              <rect x="28" y="66" width="44" height="24" rx="5" fill="#7dae5a"/>
+              <rect x="33" y="69" width="34" height="18" rx="3" fill="#fffaf0"/>
+              <path d="M39 76h22M39 82h14" stroke="#9ec57f" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+            <circle cx="41" cy="50" r="2.8" fill="#3a2418"/><circle cx="59" cy="50" r="2.8" fill="#3a2418"/>
+            <path d="M47 55q3 3 6 0" stroke="#3a2418" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="lb">事实库</span>
+      </button>
+
+      <button type="button" class="dk" data-id="ledger" aria-label="投递跟踪">
+        <span class="ico" style="--bg:#f3e3cc">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#gouache)">
+              <ellipse cx="50" cy="84" rx="28" ry="19" fill="#8a5632"/><ellipse cx="50" cy="86" rx="16" ry="12" fill="#d9b48a"/>
+              <g class="bearhead">
+                <circle cx="24" cy="29" r="12" fill="#8a5632"/><circle cx="76" cy="29" r="12" fill="#8a5632"/>
+                <circle cx="24" cy="29" r="6.5" fill="#5c3a22"/><circle cx="76" cy="29" r="6.5" fill="#5c3a22"/>
+                <circle cx="50" cy="47" r="30" fill="#8a5632"/><ellipse cx="50" cy="57" rx="13" ry="10" fill="#d9b48a"/>
+                <ellipse cx="50" cy="53" rx="4.4" ry="3.1" fill="#4a2c1c"/>
+                <circle cx="33" cy="55" r="4.4" fill="#f6a0a0" opacity="0.55"/><circle cx="67" cy="55" r="4.4" fill="#f6a0a0" opacity="0.55"/>
+              </g>
+              <rect x="46" y="66" width="42" height="30" rx="4" fill="#6fa8dc"/>
+              <rect x="50" y="69" width="35" height="24" rx="2" fill="#fffaf0"/>
+              <g class="page"><rect x="67" y="69" width="18" height="24" rx="2" fill="#f1e6c8"/></g>
+              <path d="M58 69v12l3-2.5 3 2.5V69z" fill="#e5503a"/>
+            </g>
+            <circle cx="38" cy="44" r="3.3" fill="#3a2418"/><circle cx="62" cy="44" r="3.3" fill="#3a2418"/>
+            <path class="tick" d="M72 80l4 4 8-9" stroke="#2f7a3a" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="lb">投递跟踪</span>
+      </button>
+
+      <button type="button" class="dk" data-id="resume" aria-label="简历">
+        <span class="ico" style="--bg:#fde0dc">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#gouache)">
+              <g class="paper">
+                <rect x="30" y="34" width="40" height="34" rx="3" fill="#fffaf0"/>
+                <path d="M37 44h26M37 51h26M37 58h16" stroke="#b9d3ee" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <path d="M24 56h52l-5 32q-1 4-5 4H34q-4 0-5-4z" fill="#fffaf0"/>
+              <path d="M27 66h46M29 76h42" stroke="#eadcbb" stroke-width="2.4"/>
+              <path d="M34 56V40q0-12 16-12t16 12v16" stroke="#e5503a" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <g class="lid">
+                <path d="M22 52q0-8 8-8h40q8 0 8 8v6H22z" fill="#e5503a"/>
+                <circle cx="38" cy="45" r="5.5" fill="#d9452f"/><circle cx="56" cy="47" r="5.5" fill="#d9452f"/>
+                <path d="M38 41q3-6 8-6M56 43q3-6 8-6" stroke="#3f8f3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+        </span>
+        <span class="lb">简历</span>
+      </button>
+
+      <button type="button" class="dk" data-id="greet" aria-label="招呼语">
+        <span class="ico" style="--bg:#fff0bd">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g class="chick">
+              <g filter="url(#gouache)">
+                <ellipse cx="50" cy="90" rx="22" ry="3" fill="rgba(0,0,0,.08)"/>
+                <circle cx="50" cy="60" r="30" fill="#fffaf0"/>
+                <circle cx="23" cy="64" r="8" fill="#fff3dc"/><circle cx="77" cy="64" r="8" fill="#fff3dc"/>
+                <path d="M28 44q2-24 22-24t22 24q-22-8-44 0z" fill="#e5503a"/>
+                <path d="M26 44q24-9 48 0" stroke="#d9452f" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <circle cx="50" cy="19" r="4" fill="#fff3dc"/>
+                <path d="M44 58q6-3 12 0q-6 8-12 0z" fill="#f2a46b"/>
+                <circle cx="35" cy="62" r="4.4" fill="#f6a0a0" opacity="0.6"/><circle cx="65" cy="62" r="4.4" fill="#f6a0a0" opacity="0.6"/>
+                <path d="M42 90v5M58 90v5" stroke="#f2a46b" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <circle cx="38" cy="54" r="3.2" fill="#3a2418"/><circle cx="62" cy="54" r="3.2" fill="#3a2418"/>
+              <circle cx="39" cy="53" r="1" fill="#fff"/><circle cx="63" cy="53" r="1" fill="#fff"/>
+            </g>
+            <g class="hi">
+              <path d="M60 4h34q4 0 4 4v14q0 4-4 4H80l-8 8v-8h-12q-4 0-4-4V8q0-4 4-4z" fill="#fff" stroke="#e3cfa0" stroke-width="1.5"/>
+              <text x="64" y="21" font-size="13" font-weight="700" fill="#d9452f" font-family="Microsoft YaHei,sans-serif">你好!</text>
+            </g>
+          </svg>
+        </span>
+        <span class="lb">招呼语</span>
+      </button>
+
+      <button type="button" class="dk" data-id="hunt" aria-label="企猎">
+        <span class="ico" style="--bg:#ffe6cf">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#gouache)">
+              <ellipse cx="50" cy="84" rx="28" ry="19" fill="#f2a46b"/><ellipse cx="50" cy="86" rx="16" ry="12" fill="#ffe6c4"/>
+              <circle cx="24" cy="29" r="12" fill="#f2a46b"/><circle cx="76" cy="29" r="12" fill="#f2a46b"/>
+              <circle cx="24" cy="29" r="6.5" fill="#c97a43"/><circle cx="76" cy="29" r="6.5" fill="#c97a43"/>
+              <circle cx="50" cy="47" r="30" fill="#f2a46b"/><ellipse cx="50" cy="57" rx="13" ry="10" fill="#ffe6c4"/>
+              <ellipse cx="50" cy="53" rx="4.4" ry="3.1" fill="#4a2c1c"/>
+              <circle cx="33" cy="55" r="4.4" fill="#f6a0a0" opacity="0.55"/><circle cx="67" cy="55" r="4.4" fill="#f6a0a0" opacity="0.55"/>
+            </g>
+            <circle cx="38" cy="44" r="3.3" fill="#3a2418"/><circle cx="62" cy="44" r="3.3" fill="#3a2418"/>
+            <g class="lens">
+              <circle cx="72" cy="72" r="13" fill="rgba(200,235,255,.65)" stroke="#6b4126" stroke-width="4"/>
+              <path d="M81 82l11 11" stroke="#6b4126" stroke-width="5" stroke-linecap="round"/>
+              <path d="M66 67q3-4 8-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="found">
+              <circle cx="82" cy="40" r="2.6" fill="#f4a8b8"/><circle cx="87" cy="45" r="2.6" fill="#f4a8b8"/><circle cx="82" cy="50" r="2.6" fill="#f4a8b8"/><circle cx="77" cy="45" r="2.6" fill="#f4a8b8"/><circle cx="82" cy="45" r="2" fill="#f7cd4d"/>
+            </g>
+          </svg>
+        </span>
+        <span class="lb">企猎</span>
+      </button>
+
+      <button type="button" class="dk" data-id="week" aria-label="周报">
+        <span class="ico" style="--bg:#f9d4dc">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g class="cup">
+              <g filter="url(#gouache)">
+                <path d="M26 56h48l-6 32q-1 4-5 4H37q-4 0-5-4z" fill="#e5503a"/>
+                <path d="M36 58l3 32M46 58v34M56 58v34M66 58l-3 32" stroke="#f6866f" stroke-width="2.2"/>
+                <path d="M22 56q-2-14 10-18q-2-12 12-14q4-10 14-2q14 0 14 14q12 4 8 20z" fill="#fff3dc"/>
+                <path d="M30 50q14 8 40 0" stroke="#f4a8b8" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <circle cx="50" cy="22" r="6" fill="#d9452f"/>
+                <path d="M50 17q4-7 9-6" stroke="#3f8f3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
+              <circle cx="41" cy="45" r="2.8" fill="#3a2418"/><circle cx="59" cy="45" r="2.8" fill="#3a2418"/>
+              <path d="M46 49q4 3.4 8 0" stroke="#3a2418" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="candle">
+              <rect x="48" y="6" width="4" height="12" rx="1.5" fill="#8ec5ee"/>
+              <path class="flame" d="M50 -1q5 5 0 8q-5-3 0-8z" fill="#f7cd4d"/>
+            </g>
+          </svg>
+        </span>
+        <span class="lb">周报</span>
+      </button>
+
+      <button type="button" class="dk" data-id="set" aria-label="设置">
+        <span class="ico" style="--bg:#e2f0d2">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g class="sdog">
+              <g filter="url(#gouache)">
+                <ellipse cx="46" cy="76" rx="32" ry="16" fill="#fff6e6"/>
+                <path d="M26 76q6-7 18-7" stroke="#f0e0c0" stroke-width="3" fill="none"/>
+                <circle cx="74" cy="66" r="17" fill="#fff3dc"/>
+                <ellipse cx="62" cy="60" rx="7" ry="12" fill="#7a4a2e" transform="rotate(14 62 60)"/>
+                <ellipse cx="78" cy="72" rx="7" ry="5" fill="#fffaf0"/>
+                <ellipse cx="82" cy="69" rx="3.4" ry="2.4" fill="#4a2c1c"/>
+                <circle cx="68" cy="75" r="4" fill="#f6a0a0" opacity="0.5"/>
+              </g>
+              <path class="sleye" d="M70 64q3 3 6 0" stroke="#3a2418" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <g class="wkeye"><circle cx="73" cy="63" r="2.6" fill="#3a2418"/><circle cx="74" cy="62" r="0.9" fill="#fff"/></g>
+            </g>
+            <g filter="url(#gouache)">
+              <circle cx="22" cy="34" r="12" fill="#b9d3ee"/><circle cx="22" cy="34" r="5" fill="#eaf3fb"/>
+              <path d="M22 18v5M22 45v5M6 34h5M33 34h5M11 23l4 4M29 41l4 4M33 23l-4 4M15 41l-4 4" stroke="#b9d3ee" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <g class="szz">
+              <text x="78" y="44" font-size="12" font-weight="700" fill="#5c8fc4" font-family="Microsoft YaHei">z</text>
+              <text x="86" y="34" font-size="9" font-weight="700" fill="#5c8fc4" font-family="Microsoft YaHei">z</text>
+            </g>
+          </svg>
+        </span>
+        <span class="lb">设置</span>
+      </button>
+    </nav>
+
+    <!-- 中：野餐布主工作区 -->
+    <main class="center">
+      <h1 id="center-title">今天的野餐布</h1>
+      <span class="sub" id="center-sub">点击餐盘或岗位卡片，直接进工作台定制 A4 简历与招呼语</span>
+
+      <div class="blanket">
+        <!-- 1. 首页 -->
+        <section class="view active" id="view-home">
+          <div class="plates" id="plates-row"></div>
+          <div class="sec">
+            <h2>为你挑出的岗位</h2>
+            <span class="note">规则打分 × 个人事实库自动匹配</span>
+            <div class="filters" id="home-filters" style="margin-left:auto;margin-bottom:0">
+              <button type="button" class="btn main" data-filter="all" style="height:30px;font-size:12.5px">全部</button>
+              <button type="button" class="btn" data-filter="high" style="height:30px;font-size:12.5px">高匹配 ≥85%</button>
+              <button type="button" class="btn" data-filter="ai" style="height:30px;font-size:12.5px">AI 应用</button>
+            </div>
+          </div>
+          <div class="jobs" id="job-list"></div>
+        </section>
+
+        <!-- 2. 事实库 -->
+        <section class="view" id="view-factbank">
+          <div class="panel-card">
+            <div class="sec" style="margin-top:0">
+              <h2>结构化个人事实库</h2>
+              <span class="note">浏览器原生目录直读 · 个人材料零上传</span>
+              <button type="button" class="btn main" id="btn-scan-ws" style="margin-left:auto;height:32px;font-size:12.5px">📂 模拟挂载并提炼本地资料</button>
+            </div>
+            <div class="ws-banner" id="ws-banner">
+              <span>📁 本地示例目录：<code>D:\个人求职资料库\</code>（产品复盘.md、作品集.pdf、项目台账.docx）</span>
+              <strong id="ws-status" style="color:#2f6a2a">✓ 已结构化 4 段经历</strong>
+            </div>
+            <div class="fact-grid" id="fact-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. 投递跟踪 -->
+        <section class="view" id="view-track">
+          <div class="panel-card">
+            <div class="sec" style="margin-top:0">
+              <h2>投递进度台账</h2>
+              <span class="note">点击阶段按钮切换状态，上方餐盘同步更新</span>
+            </div>
+            <div class="track-list" id="track-list"></div>
+          </div>
+        </section>
+
+        <!-- 4. 岗位工作区（简历 / 招呼语 / 模拟语音对练） -->
+        <section class="view" id="view-job">
+          <div class="jhead">
+            <button type="button" class="btn" id="btn-back-home">‹ 回野餐布</button>
+            <h2 id="ws-job-title">星跃 AI · AI 产品运营实习生 <span>92% 匹配 · 值得看</span></h2>
+          </div>
+          <div class="filters" id="ws-job-switcher"></div>
+          <div class="tabs">
+            <button type="button" class="tab" data-wtab="resume" aria-selected="true">定制简历（5模板 × 4配色）</button>
+            <button type="button" class="tab" data-wtab="greet">三风格招呼语</button>
+            <button type="button" class="tab" data-wtab="iv">语音对练与 JD 拆解</button>
+          </div>
+
+          <div class="wtab-pane active" id="wtab-resume">
+            <div class="a4bar">
+              <div class="chip-row" id="tpl-chips"></div>
+              <div class="chip-row" id="theme-chips"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
+                <button type="button" class="btn main" id="btn-ai-tailor" style="height:32px;font-size:12.5px">✨ AI 对齐该 JD</button>
+                <button type="button" class="btn" id="btn-voice-resume" style="height:32px;font-size:12.5px">▶ 听团子讲亮点</button>
+              </div>
+            </div>
+            <div class="a4stage">
+              <div class="a4-sheet tpl-executive theme-navy" id="a4-sheet"></div>
+            </div>
+          </div>
+
+          <div class="wtab-pane" id="wtab-greet">
+            <div class="panel-card">
+              <div class="gbar">
+                <div class="seg3" id="greet-styles">
+                  <button type="button" class="btn main" data-style="brief">简明直球</button>
+                  <button type="button" class="btn" data-style="data">数据实证</button>
+                  <button type="button" class="btn" data-style="story">动机故事</button>
+                </div>
+                <button type="button" class="btn" id="btn-copy-greet" style="margin-left:auto;height:32px">📋 复制</button>
+                <span id="copy-tip" style="font-size:12px;color:#2f6a2a;font-weight:700"></span>
+              </div>
+              <div class="greet-box" id="greet-box"></div>
+            </div>
+          </div>
+
+          <div class="wtab-pane" id="wtab-iv">
+            <div class="panel-card" style="margin-bottom:12px">
+              <div class="sec" style="margin-top:0">
+                <h2>团子语音模拟对练</h2>
+                <span class="note">真实预制克隆音色 · 点回答触发追问</span>
+                <button type="button" class="btn" id="btn-reset-drill" style="margin-left:auto;height:30px;font-size:12px">↺ 重新对练</button>
+              </div>
+              <div class="drill-chat" id="drill-chat"></div>
+              <div class="drill-choices" id="drill-choices"></div>
+            </div>
+            <div class="panel-card" id="match-grid"></div>
+          </div>
+        </section>
+
+        <!-- 5. 企猎 -->
+        <section class="view" id="view-hunt">
+          <div class="panel-card">
+            <div class="sec" style="margin-top:0">
+              <h2>宝藏公司雷达 · 企猎</h2>
+              <span class="note">按你的画像与行业偏好筛出的高口碑团队</span>
+            </div>
+            <div class="hunt-list" id="hunt-list"></div>
+          </div>
+        </section>
+
+        <!-- 6. 周报 -->
+        <section class="view" id="view-week">
+          <div class="panel-card">
+            <h2 style="margin:0 0 6px;font-size:20px">本周野餐小结</h2>
+            <p style="margin:0 0 14px;font-size:13px;color:var(--ink-2)">只记录你自己的实际推进，不和别人比速度。</p>
+            <div class="week-grid" id="week-grid"></div>
+            <div class="ok-box" id="week-msg"></div>
+            <button type="button" class="btn main" id="btn-week-back">← 返回工作台</button>
+          </div>
+        </section>
+
+        <!-- 7. 设置 -->
+        <section class="view" id="view-settings">
+          <div class="panel-card" style="margin-bottom:12px">
+            <h3 style="margin:0 0 8px">AI 模型接入配置（BYO Key · 本地存储）</h3>
+            <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-2)">真实版由使用者自填 API Key 直连模型，不经任何中转服务器；当前原型为脱敏离线演示。</p>
+            <div class="form-grid">
+              <div class="field"><label>预设服务商</label><input type="text" readonly value="DeepSeek / 硅基流动 / 智谱 / 通义（OpenAI 兼容）"></div>
+              <div class="field"><label>当前模型</label><input type="text" readonly value="deepseek-flash（支持图文多模态解析）"></div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <h3 style="margin:0 0 8px">团子声音克隆示范（GPT-SoVITS 候选 B）</h3>
+            <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-2)">已选定「元气软萌甜妹风（候选 B）」作为团子专属参考母音，点下方按钮直接试听真实合成音轨。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn main" id="btn-set-voice-1">▶ 试听开场迎宾</button>
+              <button type="button" class="btn" id="btn-set-voice-2">▶ 试听简历点拨</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 右：陪伴灵宠小团子 -->
+    <aside class="pet" aria-label="陪伴灵宠团子">
+      <div class="bubble">
+        <div class="bubble-head">
+          <small>团子说</small>
+          <div class="bubble-tools">
+            <button type="button" class="call-pill" id="btn-live-call" title="切换到真实克隆音色模拟对练">📞 模拟对练</button>
+            <button type="button" class="voice-pill" id="btn-bubble-voice" title="播放或停止团子原声">▶</button>
+          </div>
+        </div>
+        <div id="tuanzi-said">你好呀，我是你的求职 Agent 团子！点击左侧 8 个动物图标可以逛遍工作台，或点上方「📞 模拟对练」听听我的真实声音～</div>
+        <div class="audio-wave" id="audio-wave" hidden>
+          <i></i><i></i><i></i><i></i><i></i>
+          <span id="audio-label">正在播放小团子克隆音色…</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="mat"></div>
+        <div class="dog" id="tuanzi-dog" data-s="idle" role="button" tabindex="0" title="戳戳或摸摸小团子" aria-label="戳戳小团子">
+          <svg viewBox="0 0 220 245" aria-hidden="true">
+            <ellipse cx="108" cy="230" rx="58" ry="11" fill="rgba(74,53,38,0.12)"/>
+            <g class="bodyg">
+              <path class="tail" d="M150 196q26-10 30-32q4-10-4-12q-12 8-22 28z" fill="#fff3dc"/>
+              <g filter="url(#gouacheL)">
+                <ellipse cx="108" cy="190" rx="52" ry="44" fill="#fff6e6"/>
+                <path d="M80 158q28 20 56 0l-8 24q-20 10-40 0z" fill="#e5503a"/>
+                <circle cx="96" cy="170" r="2.5" fill="#fff3dc"/><circle cx="110" cy="176" r="2.5" fill="#fff3dc"/><circle cx="124" cy="170" r="2.5" fill="#fff3dc"/>
+                <path d="M108 206v-34" stroke="#5ba23e" stroke-width="4" stroke-linecap="round"/>
+                <g transform="translate(108 164)">
+                  <g fill="#fff"><circle cx="0" cy="-9" r="6"/><circle cx="9" cy="-3" r="6"/><circle cx="6" cy="8" r="6"/><circle cx="-6" cy="8" r="6"/><circle cx="-9" cy="-3" r="6"/></g>
+                  <circle r="5.5" fill="#f7cd4d"/>
+                </g>
+                <ellipse cx="90" cy="198" rx="12" ry="9" fill="#fff3dc"/><ellipse cx="126" cy="198" rx="12" ry="9" fill="#fff3dc"/>
+              </g>
+              <g class="head">
+                <g filter="url(#gouacheL)">
+                  <path class="earl" d="M64 82q-36 4-32 50q2 24 24 17q16-6 14-42z" fill="#7a4a2e"/>
+                  <path class="earr" d="M156 82q36 4 32 50q-2 24-24 17q-16-6-14-42z" fill="#7a4a2e"/>
+                  <ellipse cx="110" cy="112" rx="54" ry="48" fill="#fff3dc"/>
+                  <ellipse cx="84" cy="102" rx="21" ry="19" fill="#8a5632"/>
+                  <ellipse cx="110" cy="130" rx="23" ry="16" fill="#fffaf0"/>
+                  <ellipse cx="110" cy="122" rx="8.5" ry="5.8" fill="#4a2c1c"/>
+                  <ellipse cx="107" cy="120" rx="2.6" ry="1.5" fill="#fff" opacity="0.8"/>
+                  <path d="M110 127v6M110 133q-7 7-15 1M110 133q7 7 15 1" stroke="#4a2c1c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                  <path class="tongue" d="M103 137q7 12 14 0z" fill="#f48a9a"/>
+                  <circle cx="70" cy="126" r="8.5" fill="#f6a5a5" opacity="0.55"/><circle cx="150" cy="126" r="8.5" fill="#f6a5a5" opacity="0.55"/>
+                  <circle class="blush2" cx="70" cy="126" r="11" fill="#f4a8b8" opacity="0.45"/><circle class="blush2" cx="150" cy="126" r="11" fill="#f4a8b8" opacity="0.45"/>
+                  <g class="hat">
+                    <ellipse cx="110" cy="72" rx="78" ry="17" fill="#f2d28c"/>
+                    <path d="M62 70q0-48 48-48t48 48z" fill="#f7dfa5"/>
+                    <path d="M62 70h96v-14q-48 10-96 0z" fill="#e8836a"/>
+                    <path d="M70 40q40-12 80 0M66 52q44-10 88 0" stroke="#e8c070" stroke-width="2" fill="none" opacity="0.8"/>
+                    <circle cx="150" cy="60" r="7" fill="#fff"/><circle cx="150" cy="60" r="3" fill="#f7cd4d"/>
+                  </g>
+                </g>
+                <g>
+                  <g class="eo">
+                    <circle cx="88" cy="108" r="6.6" fill="#3a2418"/><circle cx="132" cy="108" r="6.6" fill="#3a2418"/>
+                    <circle cx="90" cy="105.5" r="2.2" fill="#fff"/><circle cx="134" cy="105.5" r="2.2" fill="#fff"/>
+                  </g>
+                  <g class="eh">
+                    <path d="M80 111q8-11 17 0M124 111q8-11 17 0" stroke="#3a2418" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="ask" id="ask">
+        <button type="button" class="btn" data-chip="voice">🔊 迎宾语音</button>
+        <button type="button" class="btn" data-chip="resume">✨ 讲简历亮点</button>
+        <button type="button" class="btn" data-chip="drill">📞 语音对练</button>
+        <button type="button" class="btn" data-chip="cheer">🌼 鼓励一下</button>
+      </div>
+
+      <form class="say-box" id="say-form">
+        <textarea id="say-input" rows="2" placeholder="对团子说点什么（或点 🎙️ 体验只填框不误发）…"></textarea>
+        <div class="say-bar">
+          <div class="say-left">
+            <button type="button" class="btn icon-btn" id="btn-sim-mic" title="模拟语音听写（仅填入输入框）">🎙️</button>
+            <span class="say-mode">○ 离线演示</span>
+          </div>
+          <button type="submit" class="btn main" style="height:28px;padding:0 12px;font-size:12.5px">发送</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<div class="fg" aria-hidden="true"><svg id="fg-svg" viewBox="0 0 1600 74" preserveAspectRatio="none"></svg></div>
+
+<script src="app.js?v=20261230c"></script>
+</body>
+</html>

@@ -6,6 +6,33 @@ function cover(key) {
   switch (key) {
     case 'nuola': return `<span class="pulse"></span>${device('nuola-price-before', '现行价格页')}${device('nuola-price-after', '会员页重构设计稿')}<span class="bell">${shot('icon-nuola')}<b>挪啦</b>重要短信提醒</span>`;
     case 'starfun': return `${shot('sf-map', '设计室新版校园地图')}${device('sf-event', '地图中的羽毛球邀约')}${device('sf-list', '搭子列表')}`;
+    case 'tuanzi': return `
+      <span class="tuanzi-gingham" aria-hidden="true"></span>
+      ${device('tuanzi-home', '团子 AI 求职 Agent 界面')}
+      <span class="tuanzi-bubble">🐾 92% 匹配 · 语音对练</span>
+      <svg class="tuanzi-ip" viewBox="0 0 220 245" aria-hidden="true">
+        <ellipse cx="108" cy="230" rx="58" ry="11" fill="rgba(45,80,20,0.22)"/>
+        <ellipse cx="108" cy="190" rx="52" ry="44" fill="#fff6e6"/>
+        <path d="M80 158q28 20 56 0l-8 24q-20 10-40 0z" fill="#e5503a"/>
+        <circle cx="96" cy="170" r="2.5" fill="#fff3dc"/><circle cx="110" cy="176" r="2.5" fill="#fff3dc"/><circle cx="124" cy="170" r="2.5" fill="#fff3dc"/>
+        <path d="M108 206v-34" stroke="#5ba23e" stroke-width="4" stroke-linecap="round"/>
+        <g transform="translate(108 164)"><g fill="#fff"><circle cx="0" cy="-9" r="6"/><circle cx="9" cy="-3" r="6"/><circle cx="6" cy="8" r="6"/><circle cx="-6" cy="8" r="6"/><circle cx="-9" cy="-3" r="6"/></g><circle r="5.5" fill="#f7cd4d"/></g>
+        <ellipse cx="90" cy="198" rx="12" ry="9" fill="#fff3dc"/><ellipse cx="126" cy="198" rx="12" ry="9" fill="#fff3dc"/>
+        <path d="M64 82q-36 4-32 50q2 24 24 17q16-6 14-42z" fill="#7a4a2e"/>
+        <path d="M156 82q36 4 32 50q-2 24-24 17q-16-6-14-42z" fill="#7a4a2e"/>
+        <ellipse cx="110" cy="112" rx="54" ry="48" fill="#fff3dc"/>
+        <ellipse cx="84" cy="102" rx="21" ry="19" fill="#8a5632"/>
+        <ellipse cx="110" cy="130" rx="23" ry="16" fill="#fffaf0"/>
+        <ellipse cx="110" cy="122" rx="8.5" ry="5.8" fill="#4a2c1c"/>
+        <path d="M110 127v6M110 133q-7 7-15 1M110 133q7 7 15 1" stroke="#4a2c1c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <circle cx="70" cy="126" r="8.5" fill="#f6a5a5" opacity="0.55"/><circle cx="150" cy="126" r="8.5" fill="#f6a5a5" opacity="0.55"/>
+        <circle cx="88" cy="108" r="6.6" fill="#3a2418"/><circle cx="132" cy="108" r="6.6" fill="#3a2418"/>
+        <circle cx="90" cy="105.5" r="2.2" fill="#fff"/><circle cx="134" cy="105.5" r="2.2" fill="#fff"/>
+        <ellipse cx="110" cy="72" rx="78" ry="17" fill="#f2d28c"/>
+        <path d="M62 70q0-48 48-48t48 48z" fill="#f7dfa5"/>
+        <path d="M62 70h96v-14q-48 10-96 0z" fill="#e8836a"/>
+        <circle cx="150" cy="60" r="7" fill="#fff"/><circle cx="150" cy="60" r="3" fill="#f7cd4d"/>
+      </svg>`;
     case 'cards': return `<span class="constellation">✦　 ·　 ✧</span>${shot('card-koi', '今日求职锦鲤签海报')}${shot('card-gift', '快来拆你的圣诞礼物海报')}`;
     case 'yaya': return `${img('demo/yaya/episode-01/book-cover.jpg', '斯居戴里小姐封面')}${device('yaya-comic', '第一话漫画听读')}${img('demo/yaya/episode-01/reading-cat.png', '芽芽陪读形象')}`;
     case 'jinling': return `<span class="bar-title">JINLING<br><i>After Hours</i></span>${img('assets/ip-jinling.webp','金灵酒鬼调酒师形象')}${device('jl-home', '拍照识酒入口')}`;

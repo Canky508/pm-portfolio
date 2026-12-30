@@ -140,18 +140,21 @@ sup { color:var(--blue); font:600 14px Arial; margin-left:10px; vertical-align:t
 .work-item { color:var(--blue); white-space:nowrap; min-height:32px }
 .work-item::after { content:''; position:absolute; inset:0; border-radius:26px; z-index:3 }
 .work-item svg { transition:transform .25s }
-.nuola { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr }
-.nuola .art { height:100%; aspect-ratio:auto; min-height:385px; border-radius:26px 0 0 26px; background:linear-gradient(140deg,#ffdfcb,#ff936d) }
-.nuola .copy { align-self:center; padding:8% }
-.nuola .device:nth-child(2) { left:12%; top:18%; transform:rotate(-9deg) }
-.nuola .device:nth-child(3) { left:43%; width:40%; top:8%; transform:rotate(6deg) }
-.pulse { width:66%; aspect-ratio:1; border-radius:50%; border:2px solid #fff9; top:9%; left:17%; box-shadow:0 0 0 7cqw #ffffff25,0 0 0 15cqw #ffffff26 }
-.bell { display:grid; grid-template-columns:auto auto; align-items:center; column-gap:2.4cqw; padding:2.2cqw 3.8cqw 2.2cqw 2.2cqw; background:#fff; left:8%; bottom:12%; border-radius:3.8cqw; font-size:2.5cqw; color:#63524c; box-shadow:0 7px 24px #a62a1440 }
-.bell img { grid-row:span 2; width:10cqw; border-radius:25% }.bell b { font-size:3.8cqw; color:#1e2025 }
+.nuola .art { background:linear-gradient(140deg,#ffdfcb,#ff936d) }
+.nuola .device:nth-child(2) { width:31%; left:14%; top:14%; transform:rotate(-9deg) }
+.nuola .device:nth-child(3) { left:46%; width:36%; top:7%; transform:rotate(6deg) }
+.pulse { width:56%; aspect-ratio:1; border-radius:50%; border:2px solid #fff9; top:6%; left:22%; box-shadow:0 0 0 6cqw #ffffff25,0 0 0 13cqw #ffffff26 }
+.bell { display:grid; grid-template-columns:auto auto; align-items:center; column-gap:2.4cqw; padding:2cqw 3.4cqw 2cqw 2cqw; background:#fff; left:7%; bottom:10%; border-radius:3.6cqw; font-size:2.4cqw; color:#63524c; box-shadow:0 7px 24px #a62a1440; z-index:2 }
+.bell img { grid-row:span 2; width:9cqw; border-radius:25% }.bell b { font-size:3.5cqw; color:#1e2025 }
 .starfun .art { background:#b0d9bb }
 .starfun .art>img { top:-85%; opacity:.72; filter:blur(2px); transform:scale(1.09) }
 .starfun .device:nth-child(2) { width:35%; top:-12%; left:16%; z-index:1; transform:rotate(-5deg) }
 .starfun .device:last-child { right:13%; top:13%; transform:rotate(6deg) }
+.tuanzi .art { background:radial-gradient(circle at 18% 12%,#dff4a6 0,transparent 56%),linear-gradient(145deg,#a9d860,#79b842 62%,#5b9b36) }
+.tuanzi-gingham { width:84%; height:72%; left:-6%; bottom:-16%; border-radius:4cqw; border:5px solid rgba(255,255,255,0.92); background-color:#fbfdff; background-image:linear-gradient(90deg,rgba(116,178,232,0.48) 50%,transparent 50%),linear-gradient(rgba(116,178,232,0.48) 50%,transparent 50%); background-size:6cqw 6cqw; transform:rotate(-5deg); box-shadow:0 14px 32px rgba(34,74,18,0.28) }
+.tuanzi .device { width:58%; left:7%; top:11%; border-radius:2.8cqw; border:4px solid #fffaf0; transform:rotate(-4deg); box-shadow:0 18px 38px rgba(28,60,14,0.34); z-index:1 }
+.tuanzi-bubble { right:6%; top:11%; background:#fffaf0; color:#4a3526; padding:1.5cqw 3cqw; border-radius:999px; font:700 2.5cqw/1.2 'PingFang SC',sans-serif; border:2px solid #e5cfa0; box-shadow:0 6px 16px rgba(36,72,18,0.22); z-index:2; transform:rotate(3deg) }
+.tuanzi-ip { width:34%; right:5%; bottom:2%; z-index:2; filter:drop-shadow(0 10px 18px rgba(26,56,14,0.28)); transform:rotate(3deg) }
 .cards .art { background:radial-gradient(ellipse at 60% 100%,#855bbb,#272152 68%,#141233) }
 .cards .art img { top:8%; width:36%; box-shadow:0 8px 24px #0008; border-radius:2cqw; transform:rotate(-7deg); left:14% }
 .cards .art img:last-child { left:51%; transform:rotate(7deg) }
@@ -203,7 +206,7 @@ dialog p { line-height:1.85; margin-top:14px }dialog h2 { margin-top:10px }dialo
   .stage { padding-inline:1%; grid-template-columns:58% 42% }.actor { width:68% }
   .switcher { gap:8px }.faces { gap:4px }.serial { font-size:11px }
   #work-nav { gap:22px }.copy p { font-size:15px }.evidence { font-size:13px }
-  .nuola .device:nth-child(3) { width:46%; top:12% }.nuola .device:nth-child(2) { width:39% }
+  .nuola .device:nth-child(3) { width:37%; top:8% }.nuola .device:nth-child(2) { width:32% }
 }
 @media(max-width:760px) {
   main { width:min(91%,590px) }header { padding:18px 0 }.brand { font-size:23px; gap:5px }.brand svg { width:29px; height:29px }
