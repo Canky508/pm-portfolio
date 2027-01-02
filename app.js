@@ -643,7 +643,7 @@ const galleries = {
   产品定位: ['挪啦 · 应用商店展示', ['nuola-2', 'nuola-3', 'nuola-4']],
   '机制与原型': ['哒乐星 · 地图 / 邀约 / 打招呼', ['sf-map', 'sf-event', 'sf-chat']],
   '一岗一策与本地工作台': ['团子 · AI 求职 Agent：岗位看板 / 5×4 A4 简历换肤 / 语音模拟对练', ['tuanzi-home', 'tuanzi-resume', 'tuanzi-voice']],
-  '六关设计与收成归仓': ['一刀秋 · 封面 / 六关画面 / 实时切面', ['yilianqiu-cover', 'yilianqiu-fields', 'yilianqiu-cut']],
+  '六关设计与收成归仓': ['刀个大瓜 · 封面 / 六关画面 / 实时切面', ['yilianqiu-cover', 'yilianqiu-fields', 'yilianqiu-cut']],
   两种开场: ['双平台兴趣卡 · 求职与圣诞宣传海报', ['card-koi', 'card-gift']],
   从酒标到邀请卡: ['金灵酒鬼 · 首页 / 识酒 / 配菜 / 邀请卡', ['jl-home', 'jl-wine', 'jl-food', 'jl-share']],
   学习设计: ['漫芽 · 第一话首页 / 条漫听读 / 语境词卡', ['yaya-home', 'yaya-comic', 'yaya-meaning']]
@@ -679,7 +679,7 @@ function renderSectionVisual(key) {
   const [caption, images] = galleries[key];
   return `
     <div class="gallery" data-key="${key}">
-      ${images.map((name, i) => `<button type="button" aria-label="放大${key}第${i + 1}张"><img loading="lazy" decoding="async" src="assets/${name}.webp${name.startsWith('yaya-') ? '?v=20261229a' : name.startsWith('yilianqiu-') ? '?v=20270103a' : ''}" alt="${caption} ${i + 1}"></button>`).join('')}
+      ${images.map((name, i) => `<button type="button" aria-label="放大${key}第${i + 1}张"><img loading="lazy" decoding="async" src="assets/${name}.webp${name.startsWith('yaya-') ? '?v=20261229a' : name.startsWith('yilianqiu-') ? '?v=20270103b' : ''}" alt="${caption} ${i + 1}"></button>`).join('')}
     </div>
     <small>${caption} · 点图放大（支持左右切换）</small>`;
 }

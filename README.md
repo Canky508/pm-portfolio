@@ -20,7 +20,7 @@
 2. 哒乐星 · StarFun（AI 社交 · Agent 应用 / AI 原生校园陪伴与智能成局平台）
 3. 团子 · AI 求职 Agent（AI Agent · 效率工具与语音交互）
 4. 轻互动兴趣卡（内容增长 · 抖音 / 小红书）
-5. 一刀秋（H5 小游戏 · Three.js 3D）
+5. 刀个大瓜（H5 小游戏 · Three.js 3D）
 6. 漫芽学英语（学习产品 · 多模态 AIGC）
 7. 金灵酒鬼（AI 应用 · 黑客松）
 8. 文献综述 Skill（AI 工作流 · 证据核查）
@@ -49,7 +49,7 @@ python -m http.server 8080
 - `assets/`：封面、画廊截图、图标与 `studio/` 下的五段短片、海报和头像
 - `assets/studio/take-*.mp4`、`take-*.webp`、`face-*.webp`：五态人格短片、海报与切换头像
 - `demo/`：八个可离线运行的站内交互原型
-  - `demo/yilianqiu/`：一刀秋 · 单指择时 3D 秋收 H5 小游戏（Three.js r170 离线单文件包，6 关 50 份收成、实时倾斜切面、果汁飞溅与 Web Audio 拟音）
+  - `demo/yilianqiu/`：刀个大瓜 · 单指择时 3D 秋收 H5 小游戏（Three.js r170 离线单文件包，6 关 50 份收成、实时倾斜切面、果汁飞溅与 Web Audio 拟音）
   - `demo/starfun/`：哒乐星 · StarFun 交互原型（AI 原生校园陪伴与智能成局平台：2.5D 六域浮岛地图、双 IP 场景 AI 助手乐乐/哒哒、广场许愿池、群聊嘴替与 @乐乐 破冰游戏、校园星图 3D 手账）
   - `demo/tuanzi/`：团子 · AI 求职 Agent 交互原型（手绘水粉野餐风 8 图标工作台、结构化个人事实库、5×4 A4 简历换肤、三风格招呼语、企猎/周报/设置与真实 GPT-SoVITS 克隆音色对练示范）
   - `demo/yaya/first-episode.html`：漫芽学英语第一话网页版入口（书卡与 35 屏条漫、配音、学习练习；网页进度不与微信同步）；`demo/yaya/episode-01/` 为从项目本地试读素材挑选的静态资源，原 `demo/yaya/index.html` 保留为旧版 H5 原型

@@ -1,7 +1,7 @@
 // Each cover uses its own visual evidence. Product screens and posters are local exports.
 function cover(key) {
   const img = (file, alt = '') => `<img decoding="async" fetchpriority="low" src="${file}" alt="${alt}">`;
-  const shot = (name, alt) => img(`assets/${name}.webp${name.startsWith('yaya-') ? '?v=20261229a' : name.startsWith('yilianqiu-') ? '?v=20270103a' : ''}`, alt);
+  const shot = (name, alt) => img(`assets/${name}.webp${name.startsWith('yaya-') ? '?v=20261229a' : name.startsWith('yilianqiu-') ? '?v=20270103b' : ''}`, alt);
   const device = (name, alt) => `<span class="device">${shot(name, alt)}</span>`;
   switch (key) {
     case 'nuola': return `<span class="pulse"></span>${device('nuola-price-before', '现行价格页')}${device('nuola-price-after', '会员页重构设计稿')}<span class="bell">${shot('icon-nuola')}<b>挪啦</b>重要短信提醒</span>`;
@@ -34,7 +34,7 @@ function cover(key) {
         <circle cx="150" cy="60" r="7" fill="#fff"/><circle cx="150" cy="60" r="3" fill="#f7cd4d"/>
       </svg>`;
     case 'cards': return `<span class="constellation">✦　 ·　 ✧</span>${shot('card-koi', '今日求职锦鲤签海报')}${shot('card-gift', '快来拆你的圣诞礼物海报')}`;
-    case 'yilianqiu': return `<span class="harvest-sun" aria-hidden="true"></span>${shot('yilianqiu-cover', '一刀秋游戏封面')}${shot('yilianqiu-fields', '一刀秋六关金秋农场画面')}<span class="harvest-badge">${shot('yilianqiu-icon', '一刀秋图标')}<b>6 关 · 可试玩</b></span>`;
+    case 'yilianqiu': return `<span class="harvest-sun" aria-hidden="true"></span>${shot('yilianqiu-cover', '刀个大瓜游戏封面')}${shot('yilianqiu-fields', '刀个大瓜六关金秋农场画面')}<span class="harvest-badge">${shot('yilianqiu-icon', '刀个大瓜图标')}<b>6 关 · 可试玩</b></span>`;
     case 'yaya': return `${img('demo/yaya/episode-01/book-cover.jpg', '斯居戴里小姐封面')}${device('yaya-comic', '第一话漫画听读')}${img('demo/yaya/episode-01/reading-cat.png', '芽芽陪读形象')}`;
     case 'jinling': return `<span class="bar-title">JINLING<br><i>After Hours</i></span>${img('assets/ip-jinling.webp','金灵酒鬼调酒师形象')}${device('jl-home', '拍照识酒入口')}`;
     case 'review': return `<span class="graph-label">知识图谱<small>13 个议题<br>30 条跨议题连线</small></span>${shot('review-graph', '服务企业国际化研究中的 13 个议题及其联系')}`;
