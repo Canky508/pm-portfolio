@@ -1,0 +1,42 @@
+/* Physical edges and font fallbacks for older embedded Chromium. */
+body{-webkit-touch-callout:none}
+html.mini{--host-top:62px}
+main{--safe:var(--host-top,14px);--foot:var(--host-bottom,16px);--side:var(--host-side,14px)}
+@supports (top:max(0px,env(safe-area-inset-top))){
+  main{--safe:max(14px,var(--host-top,0px),var(--safe-area-inset-top,env(safe-area-inset-top,0px)));--foot:max(16px,var(--host-bottom,0px),var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));--side:max(14px,var(--host-side,0px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+}
+#controls{left:var(--side);right:var(--side)}#cup,#skip{right:var(--side)}
+#menu{padding-top:var(--safe);padding-bottom:var(--foot)}
+#hint{bottom:var(--foot)}#app[data-mode=result] #actions{bottom:var(--foot)}
+#ranks:not([open]){display:none}#ranks{z-index:8;top:var(--safe);bottom:var(--foot);max-height:calc(100% - var(--safe) - var(--foot))}
+#saveStatus:not(:empty){position:absolute;bottom:calc(125px + var(--foot));left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:20px;background:#173f39;color:white;font-size:13px;white-space:nowrap}
+@media(orientation:portrait){
+  #menu{padding-top:calc(var(--safe) + 12px)}
+  #cup{top:calc(var(--safe) + 90px)}
+  #app[data-mode=result] #board:not(:empty){top:calc(var(--safe) + 136px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #menu{left:var(--side);width:40%;padding-top:calc(var(--safe) + 32px);gap:10px}
+  #app[data-mode=result] #actions{right:var(--side)}
+  #app[data-mode=result] #words{top:calc(var(--safe) + 44px)}
+  #app[data-mode=result] #board:not(:empty){top:calc(var(--safe) + 128px)}
+  #app[data-mode=pause] #overlay{padding:var(--safe) 0 var(--foot)}
+  #app[data-mode=pause] #sheet{padding:6px 10px;max-height:calc(100vh - var(--safe) - var(--foot));overflow-y:auto}
+  #app[data-mode=pause] h2{font-size:22px}#app[data-mode=pause] #stats{font-size:13px;line-height:1.3}
+  #music{margin-bottom:4px!important}
+}
+@supports not (width:1cqw){
+  #menu,#hud,#overlay,#loading,#ranks,#app[data-mode=counting] #sheet,#app[data-mode=result] #sheet{top:0;left:0;right:0;bottom:0}
+  #menu h1{font:900 13vw/1.15 var(--brush)}#menu h1 small{font-size:15px}
+  .gold{font-size:19px;height:52px}.picker strong{font-size:14px}
+  .choices>*+*{margin-top:7px}.row button+button{margin-left:10px}
+  .progress{width:calc(100% - 140px);max-width:270px;font-size:12px;padding:9px}
+  #pop{top:calc(var(--safe) + 64px);font:900 25px var(--brush)}#hint{font-size:14px}
+  #sheet{width:87vw;max-width:350px}#loading,#overlay{align-items:center;justify-items:center}
+  #app[data-mode=counting] #overlay,#app[data-mode=result] #overlay{display:block;background:linear-gradient(#163f3999,transparent 45%)}
+  #app[data-mode=counting] #sheet,#app[data-mode=result] #sheet{position:absolute;width:auto;max-width:none;background:none;padding:0;box-shadow:none;pointer-events:none}
+  #app[data-mode=counting] #words,#app[data-mode=result] #words{position:absolute;top:calc(var(--safe) + 46px);left:0;right:0;color:white;text-shadow:0 2px 4px #402612}
+  #sheet #heading,#app[data-mode=result] #heading.long{font:900 26px var(--brush)}#app[data-mode=result] #actions{left:0;right:0}
+  #ranks{width:92vw;max-width:430px}#ranks .scroll{max-height:45vh;padding:0 10px}#rankTitle{font-size:24px}#keep{padding:0 12px}
+  @media(orientation:landscape){#menu h1{font-size:10vh}#app[data-mode=result] #actions{left:auto;right:var(--side)}#app[data-mode=result] #words{left:2%;width:33%}#menu .choices{margin-top:12px}}
+}

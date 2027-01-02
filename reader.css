@@ -417,11 +417,13 @@ dialog.proto-modal.is-mobile .proto-frame {
   background: #06070d;
 }
 dialog.proto-modal.is-mobile .proto-frame[src^="demo/yaya/"] { background: #fffaf3; }
+dialog.proto-modal.is-mobile .proto-frame[src^="demo/yilianqiu/"] { background: #68c8ca; }
 
 body:not(.night) #reader[data-project=nuola] { --blue:#b04424 }
 body:not(.night) #reader[data-project=starfun] { --blue:#266653 }
 body:not(.night) #reader[data-project=tuanzi] { --blue:#3c7a35 }
 body:not(.night) #reader[data-project=cards] { --blue:#6945ae }
+body:not(.night) #reader[data-project=yilianqiu] { --blue:#9e5612 }
 body:not(.night) #reader[data-project=yaya] { --blue:#7b5a23 }
 body:not(.night) #reader[data-project=jinling] { --blue:#942746 }
 body:not(.night) #reader[data-project=tea] { --blue:#456126 }

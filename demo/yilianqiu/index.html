@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#68c8ca">
+<title>一镰秋 · 曲径归仓</title>
+
+<link rel="icon" href="sickle.svg" type="image/svg+xml">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="homecoming.css">
+<link rel="stylesheet" href="ranks.css">
+<link rel="stylesheet" href="viewport.css">
+</head>
+<body>
+<main id="app" data-mode="boot">
+  <canvas id="world" aria-label="点击起跳，空中再点横扫，按住左右拖动控制方向"></canvas>
+  <div id="loading" role="status">正在铺开金色麦田…</div>
+  <div id="controls" hidden>
+    <button id="audio" class="circle" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path id="mute" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+    <button id="pause" class="circle" aria-label="暂停" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+  </div>
+  <button id="cup" hidden aria-label="查看六关丰收榜" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5H3v2q0 5 6 5m8-7h4v2q0 5-6 5M12 15v5m-4 1h8"/><path d="M6 3h12v4q0 8-6 8T6 7Z" fill="currentColor"/></svg>丰收榜</button>
+  <dialog id="ranks" aria-labelledby="rankTitle">
+    <div class="rank-head"><h2 id="rankTitle">六关丰收榜</h2><button id="dismiss" aria-label="关闭排行榜"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="scroll"><p id="record"></p>
+      <table><thead><tr><th>名次</th><th>轮次</th><th>收成</th><th>最长连切</th><th>撞栏</th></tr></thead><tbody id="rows"></tbody></table>
+      <p id="empty">还没有完整收成<br>从第一关连闯六关，留下第一笔。</p>
+    </div>
+    <div id="rankFoot"><p>收成多的在前，同分比连切，再比谁撞栏少。</p><span id="where"></span><button id="keep">记住本机进度和成绩</button></div>
+  </dialog>
+  <section id="menu" hidden>
+    <h1>一<span>镰</span>秋<small>丰收</small><img src="sickle.svg" alt=""></h1>
+    <div class="choices">
+      <span id="guide"></span>
+      <div class="picker"><button id="prev" class="circle" aria-label="上一关"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="title"></strong><button id="next" class="circle" aria-label="下一关"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+      <button id="play" class="gold">开始收割 <svg viewBox="0 0 24 24"><path d="M6 4Q6 1 9 3L21 11Q22 12 21 13L9 21Q6 23 6 20Z" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+  </section>
+  <section id="hud" hidden>
+    <div class="progress"><div><b id="stage"></b><span id="score"></span></div><div id="track"><i></i></div></div>
+    <div id="pop" role="status"></div>
+    <div id="hint"></div>
+  </section>
+  <section id="overlay" hidden>
+    <div id="sheet">
+      <div id="words"><h2 id="heading"></h2><div id="haul" aria-live="polite"></div><p id="stats"></p></div>
+      <button id="skip" hidden>跳过动画</button>
+      <div id="board"></div><div id="saveStatus" role="status"></div>
+      <div id="actions">
+      <div class="row" style="margin:0"><button id="music" style="margin:0 0 12px" hidden>配乐：开</button></div>
+      <button id="primary" class="gold"></button>
+      <div class="row"><button id="replay">再来一次</button><button id="home">回农场</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="./app.js"></script>
+</body></html>

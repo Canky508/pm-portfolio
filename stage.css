@@ -159,6 +159,13 @@ sup { color:var(--blue); font:600 14px Arial; margin-left:10px; vertical-align:t
 .cards .art img { top:8%; width:36%; box-shadow:0 8px 24px #0008; border-radius:2cqw; transform:rotate(-7deg); left:14% }
 .cards .art img:last-child { left:51%; transform:rotate(7deg) }
 .constellation { font-size:11cqw; color:#ffc566; width:100%; top:20%; text-align:center; word-spacing:16cqw }
+.yilianqiu .art { background:radial-gradient(circle at 22% 14%,#fff1b8 0,#f4c158 34%,transparent 68%),linear-gradient(145deg,#68c8ca 0,#2c8a88 48%,#1e5c5e 100%) }
+.yilianqiu .harvest-sun { width:56%; aspect-ratio:1; right:-12%; top:-18%; border-radius:50%; background:radial-gradient(circle,#fff6d0 0,rgba(255,214,102,.55) 48%,transparent 72%); pointer-events:none }
+.yilianqiu .art>img:nth-of-type(1) { width:47%; left:7%; top:7%; border-radius:2.6cqw; border:3px solid rgba(255,248,224,.92); transform:rotate(-5deg); box-shadow:0 16px 34px rgba(14,44,44,.38); z-index:2 }
+.yilianqiu .art>img:nth-of-type(2) { width:44%; right:6%; top:14%; border-radius:2.2cqw; border:3px solid rgba(255,248,224,.88); transform:rotate(5deg); box-shadow:0 14px 30px rgba(14,44,44,.34); z-index:1 }
+.yilianqiu .harvest-badge { right:6%; bottom:6%; display:inline-flex; align-items:center; gap:1.8cqw; padding:1.1cqw 2.8cqw 1.1cqw 1.2cqw; border-radius:999px; background:#fffaf0; color:#6b3b0f; border:2px solid #e9c472; box-shadow:0 8px 20px rgba(16,46,46,.3); z-index:3 }
+.yilianqiu .harvest-badge img { position:static; width:7.2cqw; height:7.2cqw; border-radius:50%; object-fit:cover }
+.yilianqiu .harvest-badge b { font:700 2.7cqw/1 'PingFang SC',sans-serif; white-space:nowrap }
 .yaya .art { background:#fff0d1 }
 .yaya .art>img:first-child { width:44%; height:100%; left:0; top:0; object-fit:cover; object-position:45% center; border-radius:0 18px 18px 0 }
 .yaya .art>img:nth-child(3) { left:64% }

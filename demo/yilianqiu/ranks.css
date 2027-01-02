@@ -1,0 +1,22 @@
+#cup{position:absolute;top:var(--safe);right:14px;z-index:4;padding:0 16px 0 12px;background:#173f39f5;color:var(--paper);font-size:15px;box-shadow:0 3px 7px #4727162a}
+#cup svg{color:#ffda58}
+@media(max-width:620px) and (orientation:portrait){#cup{top:calc(var(--safe) + 86px);right:10px;padding:0 11px;font-size:14px}}
+#ranks{position:absolute;inset:0;margin:auto;overflow:hidden;padding:0;width:min(92vw,430px);max-height:calc(100dvh - 32px);font:inherit;color:#372512;border:4px solid #673714;border-radius:18px;background:linear-gradient(103deg,#f7d996,#ffefbf 46%,#ffe1a2);box-shadow:0 14px 45px #2e190870,inset 0 0 0 3px #dc9236;text-align:center;font-variant-numeric:tabular-nums}
+#ranks[open]{display:flex;flex-direction:column}
+#ranks::backdrop{background:#072b25a6}
+.rank-head{background:#19483c;color:#ffdf6c;padding:15px 45px 14px;border-bottom:4px solid #d3933c;position:relative}
+.rank-head h2{font-size:clamp(25px,5vh,36px);letter-spacing:.05em}
+#dismiss{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#fff4cb;width:46px}
+#ranks .scroll{overflow-y:auto;scrollbar-color:#a66829 transparent;overscroll-behavior:contain;padding-inline:14px;min-height:90px;max-height:46dvh}
+#ranks table{margin:auto;width:100%;border-collapse:collapse;font-size:clamp(14px,2vh,17px)}
+#ranks td,#ranks th{height:42px;padding:0 3px;border-bottom:1px solid #b4783b63}
+#ranks th{font-size:13px;color:#6e411f;position:sticky;top:0;background:#ffe8ae}
+#ranks td:nth-child(3){color:#932c13;font-size:1.15em;font-weight:900}
+#ranks .current{background:#ffcf60;color:#692c10}
+#record{font-size:18px;font-weight:900;color:#8c3317;margin:13px 0 9px}
+#empty{font-size:15px;color:#663814;margin:24px 0}
+#rankFoot{padding:11px 9px 14px;font-size:13px;color:#714219}
+#rankFoot p{margin:0 0 7px;font-size:13px;line-height:1.4}
+#keep{font-size:14px;padding-inline:14px;background:var(--ink);color:var(--paper);margin-left:8px}
+@media(max-width:365px){#ranks .scroll{padding-inline:7px}#rankFoot{padding-inline:5px}#rankFoot p,#where{font-size:12px}#keep{padding-inline:10px;font-size:13px}}
+@media(max-height:480px){.rank-head{padding-block:8px}.rank-head h2{font-size:24px}#record{font-size:15px;margin:3px 0}#ranks td,#ranks th{height:32px}#rankFoot{padding-block:6px}#empty{margin:9px 0}}
